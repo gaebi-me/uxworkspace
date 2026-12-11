@@ -276,7 +276,7 @@ cut:store.get('cut',{hot:24,mild:16,cool:9}),rainPct:store.get('rainPct',40),
 mine:store.get('mine',[{id:'b1',name:'Water bottle',icon:'bottle',rule:'daily'}]),
 setupDone:store.get('setupDone',false),wov:store.get('wov',{date:'',map:{}}),ward:store.get('ward',{hot:['Short-sleeve shirt','Shorts','Sandals'],mild:['Cardigan','Tee','Chinos','Sneakers'],cool:['Sherpa jacket','Sweater','Jeans','Boots'],cold:['Wool coat','Knit sweater','Jeans','Boots'],rain:['Raincoat','Rain boots'],wind:['Windbreaker']})};
 if(st.offDate!==dkey()){st.off={};st.offDate=dkey();store.set('off2',{});store.set('offDate',st.offDate)}
-let W=null,idx=0,live=false,offline=false,dsel=new Date().getHours()>=18?1:0,speaking=false,tts=null;
+let W=null,idx=0,live=false,offline=false,dsel=0,speaking=false,tts=null;
 
 const deg=c=>Math.round(st.unit==='F'?c*9/5+32:c);
 const fmtT=c=>String(deg(c)).replace('-','−')+'°';
@@ -391,7 +391,7 @@ if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.a
 else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
 else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.</span>`;
 al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
-document.querySelectorAll('#dayseg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===dsel)));
+document.querySelectorAll('#dayseg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===dsel)));document.querySelector('#dayseg [data-d="0"]').textContent=hr>=18?'Tonight':'Today';
 const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
 $('check').hidden=!(hr>=17&&st.checkin!==dkey());
 const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play tomorrow':fresh?"Play today's brief":'Play my day';
