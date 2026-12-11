@@ -157,7 +157,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#F1F2F6}
 .seg button{height:36px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:13px;font-weight:700}
-.seg.week{width:100%;max-width:480px;overflow-x:auto;scrollbar-width:none}.seg.week::-webkit-scrollbar{display:none}.seg.week{gap:2px}.seg.week button{flex:1 1 0;min-width:0;height:46px;padding:0 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}.seg.week small{font-size:11px;font-weight:600;color:#6B6F7B}
+.seg.week{width:100%;max-width:480px;overflow-x:auto;scrollbar-width:none}.seg.week::-webkit-scrollbar{display:none}.seg.week{gap:2px}.seg.week button{flex:1 1 0;min-width:0;height:62px;padding:0 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}.seg.week .wi{display:block;width:18px;height:18px;margin:2px 0}.seg.week .wi svg{width:18px;height:18px}.seg.week small{font-size:11px;font-weight:600;color:#6B6F7B}
 .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .chk{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-weight:600}
 .chk input{width:22px;height:22px;accent-color:#1F2024}
@@ -298,6 +298,7 @@ return'sun'}
 
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function dayLab(d){return d===0?(new Date().getHours()>=18?'Tonight':'Today'):d===1?'Tom':WD[W.days[d].date.getDay()]}
+function dayCond(x){const hs=x.hours.filter(y=>y.h>=7&&y.h<=19&&y.c!=='night'),has=c=>hs.some(y=>y.c===c);for(const c of['heavy','snow','rain','wind'])if(has(c))return c;const sun=hs.filter(y=>y.c==='sun').length;return hs.length&&sun>=hs.length/2?'sun':'cloud'}
 function dayWord(d){return d===1?'tomorrow':WDL[W.days[d].date.getDay()]}
 function sample(){ // used only when live weather can't be fetched
 const T=[-1,0,0,1,2,2,3,4,3,2,1,0,-1,-2,-3,-3,-4,-5,-5],C=['cloud','cloud','cloud','cloud','cloud','cloud','cloud','snow','snow','snow','snow','snow','cloud','cloud','night','night','night','night','night'];
@@ -400,7 +401,7 @@ if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.a
 else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
 else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.</span>`;
 al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
-if(dsel>=W.days.length)dsel=0;$('dayseg').innerHTML=W.days.map((x,d)=>`<button type="button" data-d="${d}" aria-pressed="${d===dsel}" aria-label="${d===0?dayLab(0):dayWord(d)}, high ${fmtT(x.hi)}, low ${fmtT(x.lo)}"><span>${dayLab(d)}</span><small>${fmtT(x.hi)}</small></button>`).join('');
+if(dsel>=W.days.length)dsel=0;$('dayseg').innerHTML=W.days.map((x,d)=>`<button type="button" data-d="${d}" aria-pressed="${d===dsel}" aria-label="${d===0?dayLab(0):dayWord(d)}, high ${fmtT(x.hi)}, low ${fmtT(x.lo)}"><span>${dayLab(d)}</span><i class="wi" title="${CN[dayCond(x)]}">${svg(dayCond(x)==='heavy'?'rain':dayCond(x))}</i><small>${fmtT(x.hi)}</small></button>`).join('');
 const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
 $('check').hidden=!(hr>=17&&st.checkin!==dkey());
 const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play '+dayWord(dsel):fresh?"Play today's brief":'Play my day';
