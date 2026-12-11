@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UXWorkspace · UI/UX &amp; service design</title>
+<meta name="claude:search" content="UXWorkspace, a design website about the stories behind good design, with UI/UX and service design projects, notes and an about section with a pencil portrait. It opens on a dark full-screen slider of projects with large serif headlines, then an edge-to-edge grid of project tiles, and a case study for Kion, a smart outfit planner app. A design studio style portfolio, like an agency homepage.">
+<link rel="preload" href="fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Variable.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:swap}
+/* VOICE: quiet confidence, agency-grade; few words, big type, lots of black and air
+   IDEA: a studio showreel: full-bleed project slides, then a wall of tiles
+   PICTURE: each project as a full-bleed field: Kion's seasonal scene with its character, type posters for the others
+   COLOUR and TYPE: near-black #0B0B0C and white, project colours as flat fields; Satoshi throughout, medium headlines, small caps labels
+   LAYOUT: fixed transparent header, 100vh slider, statement, 2-column edge-to-edge grid, case study route at #kion */
+:root{--ink:#0B0B0C;--paper:#FFFFFF;--mute:#6B6C73;--line:#E7E7EA;--aq:#85CED1;--serif:'Satoshi',system-ui,-apple-system,sans-serif;--sans:'Satoshi',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+.cap{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px clamp(16px,6vw,96px);color:var(--hc,#fff);transition:color .4s,background .4s}
+.top.solid{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);color:#0B0B0C}
+.top.solid .logo i{color:#1E6E72}
+.logo{font:500 24px/1 var(--serif);text-decoration:none;letter-spacing:-.01em}
+.logo i{font-style:normal;color:var(--dot,var(--aq));transition:color .4s}
+.top nav{display:flex;gap:clamp(14px,2.5vw,32px);flex-wrap:wrap}
+.top nav a{text-decoration:none;opacity:.9}
+@media(max-width:600px){.top nav .opt{display:none}}
+.top nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+</style>
+<header class="top">
+<a class="logo" href="#top" aria-label="UXWorkspace, home">UXWorkspace<i>.</i></a>
+<nav aria-label="Main"><a class="cap" href="#about">About</a><a class="cap" href="#work">Projects</a><a class="cap opt" href="#notes">Notes</a><a class="cap" href="#contact">Contact</a></nav>
+</header>
+
+<style>
+.hero{position:relative;height:100vh;min-height:560px;max-height:980px;overflow:hidden;background:var(--ink)}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;overflow:hidden;display:flex;align-items:center}
+.slide .txt{position:relative;z-index:2;padding:0 clamp(16px,6vw,96px);max-width:900px}
+.slide h2,.slide p.h{margin:18px 0 0;font:400 clamp(40px,6.2vw,84px)/1.02 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.slide .meta{display:flex;gap:14px;opacity:.85}
+.slide .meta b{font-weight:700}
+.slide a.more{display:inline-block;margin-top:28px;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,11,12,.72),rgba(11,11,12,.15) 60%,rgba(11,11,12,0))}
+.scene{position:absolute;inset:0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene img{position:absolute;bottom:4%;height:78%;right:16%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:clamp(16px,8vw,140px);font:700 clamp(90px,17vw,260px)/.85 var(--sans);letter-spacing:-.05em;text-transform:uppercase;text-align:right}
+.ctrl{position:absolute;z-index:3;left:0;right:0;bottom:28px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,6vw,96px)}
+.dots{display:flex;gap:8px}
+.dots button{width:40px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+.dots button::after{content:"";display:block;height:2px;background:rgba(255,255,255,.35)}
+.dots button[aria-current=true]::after{background:#fff}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;cursor:pointer;font-size:18px}
+@media(max-width:700px){.scene img{right:50%;transform:translateX(50%);height:62%;animation:none}.shade{background:linear-gradient(0deg,rgba(11,11,12,.8),rgba(11,11,12,0) 70%)}.slide{align-items:flex-end;padding-bottom:110px}}
+</style>
+<section class="hero" id="top" aria-label="Featured projects" aria-roledescription="carousel">
+<div class="slides" id="slides">
+<article class="slide" aria-label="Kion, slide 1 of 3" id="s1" data-ink="#FFFFFF" data-dot="#85CED1" style="background:#3F4FA3">
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><circle cx="1180" cy="150" r="70" fill="#fff" opacity=".5"/><path d="M0 600 C300 520 600 540 860 580 C1100 620 1300 580 1440 540 V900 H0Z" fill="#6E7FC4"/><path d="M1000 700 L1010 280 M1008 400 L960 320 M1008 360 L1060 290" stroke="#2A2460" stroke-width="22" stroke-linecap="round" fill="none"/><ellipse cx="1008" cy="320" rx="120" ry="150" fill="#9FB4E0" opacity=".55"/><path d="M0 700 C330 640 700 660 1000 700 C1220 730 1360 720 1440 700 V900 H0Z" fill="#EAF2F8"/><g fill="#fff" opacity=".9"><circle cx="420" cy="120" r="6"/><circle cx="700" cy="220" r="5"/><circle cx="1300" cy="380" r="6"/><circle cx="880" cy="90" r="4"/><circle cx="560" cy="420" r="5"/><circle cx="1220" cy="560" r="4"/></g></svg><img src="img/winter.webp" alt=""></div>
+<div class="shade"></div>
+<div class="txt"><p class="cap meta"><b>Kion</b><span>Product design · App</span></p><p class="h">Dressed for the weather, before you leave.</p><a class="cap more" href="#kion">View project</a></div>
+</article>
+<article class="slide" aria-label="Kaze UI Kit, slide 2 of 3" data-ink="#0B0B0C" data-dot="#1E6E72" style="background:#85CED1;color:#0B0B0C">
+<div class="poster" aria-hidden="true" style="color:#1E6E72">Kaze</div>
+<div class="txt"><p class="cap meta"><b>Kaze UI Kit</b><span>Design system</span></p><p class="h">Light, fast wireframes for web and mobile.</p><span class="cap more" style="opacity:.7">Case study in progress</span></div>
+</article>
+<article class="slide" aria-label="itrymo, slide 3 of 3" data-ink="#FFFFFF" data-dot="#85CED1" style="background:#16171B">
+<div class="poster" aria-hidden="true" style="color:#2A2C33">Try<br>Tokyo</div>
+<div class="txt"><p class="cap meta"><b>itrymo</b><span>Product · Travel</span></p><p class="h">Curated food, stays and things to do in Tokyo.</p><span class="cap more" style="opacity:.7">Case study in progress</span></div>
+</article>
+</div>
+<div class="ctrl"><div class="dots" id="dots" role="group" aria-label="Choose a slide"></div><div class="arrows"><button type="button" id="prev" aria-label="Previous slide">←</button><button type="button" id="next" aria-label="Next slide">→</button></div></div>
+</section>
+
+<main id="home">
+<style>
+.light{background:var(--paper);color:var(--ink)}
+.band{padding:clamp(64px,10vw,140px) clamp(16px,6vw,96px)}
+.state{max-width:1100px}
+.state h1{margin:0;font:400 clamp(34px,4.6vw,60px)/1.12 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.state p{max-width:620px;margin:28px 0 0;font-size:18px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{position:relative;display:block;aspect-ratio:16/11;overflow:hidden;text-decoration:none;color:#fff}
+.tile.wide{grid-column:1/-1;aspect-ratio:21/9}
+.tile .lab{position:absolute;z-index:2;left:clamp(16px,3vw,32px);top:clamp(16px,3vw,30px)}
+.tile .tag{position:absolute;z-index:2;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,30px);font:400 clamp(22px,2.6vw,34px)/1.15 var(--serif);max-width:80%}
+.tile .fill{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.tile:hover .fill{transform:scale(1.03)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.tile,.tile.wide{aspect-ratio:4/5}}
+</style>
+<section class="light band" id="intro" aria-labelledby="introH">
+<div class="state">
+<h1 id="introH">Behind every good design is a story.</h1>
+<p>A space for the thinking, making, mistakes and little discoveries that happen along the way. Not just the polished pieces. The messy middle, too.</p>
+</div>
+</section>
+
+<section class="light" id="work" aria-labelledby="workH">
+<div class="band" style="padding-bottom:clamp(28px,4vw,48px)"><p class="cap" style="color:var(--mute)">Projects</p><h2 class="sec" id="workH">Fresh from the workspace.</h2></div>
+<div class="grid">
+<a class="tile wide" href="#kion">
+<div class="fill" style="background:#D6EEF2"><svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 420 C300 360 600 380 860 410 C1100 440 1300 410 1440 380 V620 H0Z" fill="#BFD99A"/><ellipse cx="260" cy="240" rx="110" ry="140" fill="#C9DE8A"/><path d="M260 470 L264 250" stroke="#8A4B3C" stroke-width="18" stroke-linecap="round"/><path d="M0 500 C330 460 700 470 1000 500 C1220 520 1360 515 1440 500 V620 H0Z" fill="#7FB069"/></svg>
+<img src="img/rain.webp" alt="" style="position:absolute;bottom:6%;height:80%;left:44%"><img src="img/summer.webp" alt="" style="position:absolute;bottom:6%;height:74%;left:62%"><img src="img/autumn.webp" alt="" style="position:absolute;bottom:6%;height:76%;left:76%"></div>
+<span class="cap lab" style="color:#0B0B0C">Kion</span><span class="tag" style="color:#0B0B0C">What to wear, decided before you leave the house.</span></a>
+<div class="tile"><div class="fill" style="background:#85CED1"><div class="poster" style="justify-content:center;padding:0;color:#1E6E72;font-size:clamp(70px,10vw,150px)" aria-hidden="true">Kaze</div></div><span class="cap lab" style="color:#0B0B0C">Kaze UI Kit</span><span class="tag" style="color:#0B0B0C">A design system for fast wireframes. <span class="cap" style="display:block;margin-top:10px;opacity:.7">Case study in progress</span></span></div>
+<div class="tile"><div class="fill" style="background:#16171B"><div class="poster" style="justify-content:center;padding:0;color:#2A2C33;font-size:clamp(60px,8vw,130px);text-align:center" aria-hidden="true">Try<br>Tokyo</div></div><span class="cap lab">itrymo</span><span class="tag">Curated Tokyo for travellers. <span class="cap" style="display:block;margin-top:10px;opacity:.7">Case study in progress</span></span></div>
+</div>
+</section>
+
+<style>
+.sec{margin:12px 0 0;font:500 clamp(32px,4vw,52px)/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:center;max-width:1200px}
+.portrait{margin:0;background:#F3F1EC;border-radius:4px;overflow:hidden}
+.portrait img{display:block;width:100%;height:auto}
+.about .copy p{max-width:60ch;margin:16px 0 0;font-size:17px;color:#3F4047}
+.about .copy .by{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink)}
+@media(max-width:800px){.about{grid-template-columns:minmax(0,1fr)}.portrait{max-width:420px}}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:40px 32px;margin-top:40px}
+.notes article{border-top:1px solid var(--line);padding-top:20px}
+.notes h3{margin:10px 0 8px;font:400 24px/1.2 var(--serif)}
+.notes p{margin:0;color:var(--mute)}
+.contact{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.contact h2{margin:0;font:400 clamp(40px,6vw,80px)/1.02 var(--serif);max-width:820px;text-wrap:balance}
+.contact a.mail{font:400 clamp(20px,2vw,26px)/1.3 var(--serif);text-decoration:none;border-bottom:1px solid currentColor}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px clamp(16px,6vw,96px);border-top:1px solid #222;color:#8B8C93;font-size:13px}
+</style>
+<section class="light band" id="notes" aria-labelledby="notesH">
+<p class="cap" style="color:var(--mute)">Notes</p><h2 class="sec" id="notesH">Worth your time.</h2>
+<div class="notes">
+<article><span class="cap" style="color:var(--mute)">Process</span><h3>Why Kion dresses by temperature, not season</h3><p>A warm winter day needs autumn clothes. Season-based advice gets it wrong.</p></article>
+<article><span class="cap" style="color:var(--mute)">Design</span><h3>From hourly pills to one bar</h3><p>How a single coloured bar tells “sunny, then rain at 1 PM” at a glance.</p></article>
+<article><span class="cap" style="color:var(--mute)">Systems</span><h3>Building Kaze for speed</h3><p>A small kit that makes wireframes feel finished enough to test.</p></article>
+</div>
+<p style="margin-top:28px;font-size:13px;color:var(--mute)">Note titles are drafts.</p>
+</section>
+
+<section class="light band" id="about" aria-labelledby="aboutH">
+<div class="about">
+<figure class="portrait"><img src="img/raine.webp" alt="Pencil portrait of Raine smiling, making a finger heart, in a black tee that says hello" width="720" height="1032" loading="lazy"></figure>
+<div class="copy">
+<p class="cap" style="color:var(--mute)">About</p>
+<h2 class="sec" id="aboutH">A little about this space.</h2>
+<p>UX is a funny field. You can spend hours discussing a button, questioning a user flow or debating whether something really needs another step. That's part of the job.</p>
+<p>But there's much more to UX than what ends up in a portfolio: the research, the conversations, the compromises, the unexpected problems and what you learn along the way.</p>
+<p>UXWorkspace started with a simple thought: what if we talked more about that side of design? Here you'll find projects told with their messy middle, notes on what worked and what didn't, and things worth your time.</p>
+<p>No need to have all the answers. We're all figuring things out.</p>
+<p class="by">UXWorkspace is run by <b>Raine</b>, a UI/UX and service designer in Tokyo.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="contact" aria-labelledby="contactH">
+<div class="contact"><h2 id="contactH">Pull up a chair. Let’s talk design.</h2><div style="display:flex;flex-direction:column;gap:10px"><span class="cap" style="opacity:.6">Say hello</span><a class="mail" href="https://uxworkspace.com/about/">uxworkspace.com</a><span style="opacity:.6;font-size:14px">Tokyo, Japan</span></div></div>
+</section>
+</main>
+
+<style>
+.case{display:none;background:var(--paper);color:var(--ink)}
+.case.on{display:block}
+body.casing #home,body.casing .hero{display:none}
+.cover{padding:clamp(120px,14vw,180px) clamp(16px,6vw,96px) clamp(48px,6vw,80px)}
+.cover h1{margin:16px 0 0;max-width:1000px;font:400 clamp(42px,6.4vw,92px)/1.02 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:24px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
+.facts span{display:block}
+.facts .cap{color:var(--mute);margin-bottom:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.split h2,.block h2{margin:0;font:400 clamp(30px,3.6vw,48px)/1.1 var(--serif);text-wrap:balance}
+.split p,.block p{color:var(--mute);font-size:17px;max-width:62ch}
+.phone{justify-self:center;width:min(100%,330px);border-radius:36px;overflow:hidden;box-shadow:0 30px 60px rgba(11,11,12,.18);border:1px solid var(--line)}
+.phone img{display:block;width:100%;height:auto}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:40px}
+.trio h3{margin:0 0 8px;font:600 18px/1.3 var(--sans)}
+.trio p{margin:0}
+.looks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.looks figure{margin:0;aspect-ratio:3/5;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.looks img{height:84%;width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.2))}
+.looks figcaption{position:absolute;left:14px;top:14px}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:26px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.looks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.logo,.slide h2,.slide p.h,.state h1,.tile .tag,.notes h3,.contact h2,.contact a.mail,.cover h1,.split h2,.block h2{font-weight:500;letter-spacing:-.025em}
+.logo{font-weight:700;letter-spacing:-.03em}
+</style>
+<article class="case" id="kion" aria-labelledby="kionH">
+<header class="cover">
+<a class="cap" href="#work" style="color:var(--mute);text-decoration:none">← All projects</a>
+<p class="cap" style="margin-top:40px;color:#1E6E72">Kion · Smart outfit planner</p>
+<h1 id="kionH">What to wear, decided before you leave the house.</h1>
+<div class="facts"><div><span class="cap">Role</span><span>Product & service design, build</span></div><div><span class="cap">Platform</span><span>Web app, mobile first</span></div><div><span class="cap">Year</span><span>2026</span></div><div><span class="cap">Status</span><span>Working prototype</span></div></div>
+</header>
+<section class="band split" style="background:#F4F5F7">
+<div><p class="cap" style="color:var(--mute)">The problem</p><h2>Weather apps give numbers. You still have to decide.</h2><p>Tokyo can start at 2° and reach 13° by lunch, with rain at 1 PM. A forecast shows all of that, but the question at the door is simpler: what do I put on, and what do I take?</p></div>
+<div class="phone"><img src="img/app.webp" alt="Kion's Today screen: 2° and snowing in Tokyo, a character in a wool coat, scarf and beanie, item tiles for umbrella, boots, scarf, gloves and beanie, and a bar showing snow from 1 to 6 PM"></div>
+</section>
+<section class="band block" id="kion-system">
+<p class="cap" style="color:var(--mute)">The idea</p>
+<h2>One screen that makes the decision for you.</h2>
+<div class="trio">
+<div><h3>Your clothes, your temperature</h3><p>Outfits follow how warm it feels to you, not the season, so a mild winter day gets autumn clothes.</p></div>
+<div><h3>Only what today needs</h3><p>Umbrella, gloves or sunglasses appear only when the forecast calls for them.</p></div>
+<div><h3>The whole day in one bar</h3><p>A coloured bar shows sunny, then rain at 1 PM. Drag it for any hour, or tap Play to hear the brief.</p></div>
+</div>
+</section>
+<section class="looks" aria-label="Six looks from one system">
+<figure style="background:#3F4FA3"><img src="img/winter.webp" alt="Winter look: wool coat, beanie and scarf"><figcaption class="cap" style="color:#fff">Cold</figcaption></figure>
+<figure style="background:#D6EEF2"><img src="img/spring.webp" alt="Mild look: cardigan and chinos"><figcaption class="cap">Mild</figcaption></figure>
+<figure style="background:#8FD3CF"><img src="img/summer.webp" alt="Hot look: short-sleeve shirt and shorts"><figcaption class="cap">Hot</figcaption></figure>
+<figure style="background:#F2B27A"><img src="img/autumn.webp" alt="Cool look: sherpa jacket and jeans"><figcaption class="cap">Cool</figcaption></figure>
+<figure style="background:#9DB0BF"><img src="img/rain.webp" alt="Rain look: raincoat, boots and umbrella"><figcaption class="cap">Rain</figcaption></figure>
+<figure style="background:#E8A04E"><img src="img/wind.webp" alt="Wind look: windbreaker and beanie"><figcaption class="cap">Wind</figcaption></figure>
+</section>
+<section class="band block">
+<p class="cap" style="color:var(--mute)">Process</p>
+<h2>Three rounds, from useful to calm.</h2>
+<div class="trio">
+<div><h3>V1 · Functional</h3><p>Every feature in one long screen. Useful, but dated, and it needed scrolling.</p></div>
+<div><h3>V2 · Editorial</h3><p>A magazine restyle that still felt long and looked cheap.</p></div>
+<div><h3>V3 · One glance</h3><p>Sketched from scratch: a seasonal scene, the outfit at the centre, items down the side, the day in one bar.</p></div>
+</div>
+<p style="margin-top:56px"><a class="btn" href="https://uxworkspace.com/projects/kion/">Try Kion</a></p>
+</section>
+</article>
+
+<footer><span>© 2026 UXWorkspace</span><span>Run by Raine · Tokyo</span></footer>
+
+<script>
+{
+const sl=document.getElementById('slides'),slides=[...sl.children],dots=document.getElementById('dots');
+dots.innerHTML=slides.map((s,i)=>`<button type="button" aria-label="Go to slide ${i+1}"></button>`).join('');
+const db=[...dots.children];let cur=0,timer=null;
+const go=i=>{cur=(i+slides.length)%slides.length;sl.scrollTo({left:cur*sl.clientWidth,behavior:'smooth'})};
+const top=document.querySelector('.top'),hero=document.querySelector('.hero');
+const paint=()=>{const s=slides[cur];top.style.setProperty('--hc',s.dataset.ink);top.style.setProperty('--dot',s.dataset.dot);top.classList.toggle('solid',document.body.classList.contains('casing')||window.scrollY>hero.offsetHeight-70)};
+const mark=()=>{cur=Math.round(sl.scrollLeft/sl.clientWidth);db.forEach((b,i)=>b.setAttribute('aria-current',i===cur));paint()};
+addEventListener('scroll',()=>requestAnimationFrame(paint),{passive:true});
+sl.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
+db.forEach((b,i)=>b.onclick=()=>{go(i);stop()});
+document.getElementById('prev').onclick=()=>{go(cur-1);stop()};document.getElementById('next').onclick=()=>{go(cur+1);stop()};
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('casing'))return;if(e.key==='ArrowRight'){go(cur+1);stop()}if(e.key==='ArrowLeft'){go(cur-1);stop()}});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stop(){clearInterval(timer);timer=null}
+if(!reduce)timer=setInterval(()=>go(cur+1),6000);
+sl.addEventListener('pointerdown',stop);
+// hash routing: #kion opens the case study
+const kion=document.getElementById('kion');
+function route(){const h=location.hash.slice(1);const inCase=h==='kion'||h==='kion-system';document.body.classList.toggle('casing',inCase);kion.classList.toggle('on',inCase);
+if(inCase){stop();if(h==='kion')window.scrollTo(0,0);else document.getElementById(h).scrollIntoView()}else if(h){const t=document.getElementById(h);t&&t.scrollIntoView()}}
+addEventListener('hashchange',()=>{route();paint()});route();paint();
+}
+</script>
+</body>
+</html>
