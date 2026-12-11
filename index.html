@@ -184,6 +184,13 @@ body.casing #home,body.casing .hero{display:none}
 .looks figure{margin:0;aspect-ratio:3/5;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .looks img{height:84%;width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.2))}
 .looks figcaption{position:absolute;left:14px;top:14px}
+.pwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center}
+.proto h2{margin:0;font:500 clamp(30px,3.6vw,48px)/1.1 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.proto p{color:var(--mute);font-size:17px;max-width:56ch}
+.device{width:410px;max-width:100%;height:864px;max-height:82vh;border-radius:44px;overflow:hidden;border:10px solid #0B0B0C;box-shadow:0 30px 60px rgba(11,11,12,.18);background:#fff}
+.device iframe{display:block;width:100%;height:100%;border:0}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+@media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.device{justify-self:center}}
 .btn{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:26px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
 @media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.looks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .logo,.slide h2,.slide p.h,.state h1,.tile .tag,.notes h3,.contact h2,.contact a.mail,.cover h1,.split h2,.block h2{font-weight:500;letter-spacing:-.025em}
@@ -225,7 +232,18 @@ body.casing #home,body.casing .hero{display:none}
 <div><h3>V2 · Editorial</h3><p>A magazine restyle that still felt long and looked cheap.</p></div>
 <div><h3>V3 · One glance</h3><p>Sketched from scratch: a seasonal scene, the outfit at the centre, items down the side, the day in one bar.</p></div>
 </div>
-<p style="margin-top:56px"><a class="btn" href="https://uxworkspace.com/projects/kion/">Try Kion</a></p>
+</section>
+<section class="band proto" id="kion-wireframes" style="background:#F4F5F7">
+<div class="pwrap">
+<div>
+<p class="cap" style="color:var(--mute)">Clickable wireframes</p>
+<h2>Every scenario, tested before any colour.</h2>
+<p>25 lo-fi screens linked into a working prototype: first run, the morning routine, editing what to wear and bring, the wardrobe, settings, and the awkward days: high UV, a heavy rain warning, a 14° swing, offline, and the evening check-in.</p>
+<p>Pick a scenario and tap through it like a phone.</p>
+<p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/projects/kion/prototype/Start.html">Open full screen</a><a class="btn ghost" href="/projects/kion/">Try the real app</a></p>
+</div>
+<div class="device"><iframe src="/projects/kion/prototype/Start.html" title="Kion clickable wireframes" loading="lazy"></iframe></div>
+</div>
 </section>
 </article>
 
@@ -251,7 +269,7 @@ if(!reduce)timer=setInterval(()=>go(cur+1),6000);
 sl.addEventListener('pointerdown',stop);
 // hash routing: #kion opens the case study
 const kion=document.getElementById('kion');
-function route(){const h=location.hash.slice(1);const inCase=h==='kion'||h==='kion-system';document.body.classList.toggle('casing',inCase);kion.classList.toggle('on',inCase);
+function route(){const h=location.hash.slice(1);const inCase=h==='kion'||h.startsWith('kion-');document.body.classList.toggle('casing',inCase);kion.classList.toggle('on',inCase);
 if(inCase){stop();if(h==='kion')window.scrollTo(0,0);else document.getElementById(h).scrollIntoView()}else if(h){const t=document.getElementById(h);t&&t.scrollIntoView()}}
 addEventListener('hashchange',()=>{route();paint()});route();paint();
 }
