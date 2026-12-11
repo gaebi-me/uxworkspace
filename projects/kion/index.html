@@ -496,7 +496,7 @@ const BASICS=[['Down coat','cold'],['Wool coat','cold'],['Knit sweater','cold'],
 let su={step:1,picked:new Set()};
 function setupHTML(){const dots=[1,2,3].map(i=>`<i class="${i===su.step?'on':''}"></i>`).join('');
 const head=t=>`<div style="display:flex;justify-content:space-between;align-items:center"><span class="dots" aria-label="Step ${su.step} of 3">${dots}</span><button class="ghost" type="button" data-act="skip">Skip</button></div><h2>${t}</h2>`;
-if(su.step===1)return head('Where are you?')+`<p>We use it for your local forecast. Nothing else.</p><button class="opt" type="button" data-act="geo"><b style="font-size:15px">◎ Use my current location</b></button><ul class="list">${CITIES.slice(0,7).map((c,i)=>`<li><button type="button" data-city="${i}"><span>${esc(c[0])}<small>${esc(c[1])}</small></span><span aria-hidden="true">${c[0]===st.place.name?'✓':''}</span></button></li>`).join('')}</ul><p class="muted">More cities: search later from the location button.</p>`;
+if(su.step===1)return head('Where are you?')+`<p>We use it for your local forecast. Nothing else.</p><button class="opt" type="button" data-act="geo"><b style="font-size:15px">◎ Use my current location</b></button><ul class="list">${CITIES.slice(0,7).map((c,i)=>`<li><button type="button" data-city="${i}"><span>${esc(c[0])}<small>${esc(c[1])}</small></span><span aria-hidden="true">${c[0]===st.place.name?'✓':''}</span></button></li>`).join('')}</ul><p class="muted">More cities: search anytime from the location button.</p><div class="foot"><button class="big" type="button" data-act="next1">Continue with ${esc(st.place.name)}</button></div>`;
 if(su.step===2){const ex={cold:'warmer clothes 3° sooner',normal:'standard cut-offs',warm:'lighter clothes 3° sooner'};return head('How do you feel the cold?')+`<p>Kion picks clothes by how warm it feels to you, not by season.</p>${[['cold','I get cold easily'],['normal','About average'],['warm','I run warm']].map(([v,l])=>`<button class="opt" type="button" data-feel="${v}" aria-pressed="${st.feel===v}"><span style="flex:1"><b>${l}</b><span>${ex[v]}</span></span>${st.feel===v?'✓':''}</button>`).join('')}<div class="foot"><button class="big" type="button" data-act="next">Continue</button></div>`}
 return head('What do you own?')+`<p>Tap your basics. Kion builds outfits from these. Add more anytime in Styles.</p><div class="grid3">${BASICS.map(([n],i)=>`<button type="button" data-basic="${i}" aria-pressed="${su.picked.has(i)}">${esc(n)}</button>`).join('')}</div><div class="foot"><button class="big" type="button" data-act="finish">See today's look</button></div>`}
 function showSetup(){su={step:1,picked:new Set()};const el=$('setup');el.innerHTML=setupHTML();el.hidden=false}
@@ -505,7 +505,8 @@ st.setupDone=true;store.set('setupDone',true);$('setup').hidden=true;load()}
 $('setup').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
 if(a==='skip'){finishSetup();return}
 if(a==='geo'){locate(()=>{su.step=2;$('setup').innerHTML=setupHTML()});return}
-if(b.dataset.city!==undefined){const c=CITIES[+b.dataset.city];st.place={name:c[0],country:c[1],lat:c[2],lon:c[3]};store.set('place',st.place);su.step=2}
+if(b.dataset.city!==undefined){const c=CITIES[+b.dataset.city];st.place={name:c[0],country:c[1],lat:c[2],lon:c[3]};store.set('place',st.place)}
+if(a==='next1')su.step=2;
 if(b.dataset.feel){st.feel=b.dataset.feel;store.set('feel',st.feel)}
 if(b.dataset.basic!==undefined){const i=+b.dataset.basic;su.picked.has(i)?su.picked.delete(i):su.picked.add(i)}
 if(a==='next')su.step=3;if(a==='finish'){finishSetup();return}
