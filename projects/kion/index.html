@@ -273,7 +273,7 @@ const BANDS=[['hot','Hot'],['mild','Mild'],['cool','Cool'],['cold','Cold'],['rai
 let st={place:store.get('place',{name:'Tokyo',country:'Japan',lat:35.68,lon:139.69}),unit:store.get('unit','C'),feel:store.get('feel','normal'),name:store.get('name','Ulan'),
 off:store.get('off2',{}),offDate:store.get('offDate',''),bias:store.get('bias',0),checkin:store.get('checkin',''),played:store.get('played',''),rate:store.get('rate',1),
 cut:store.get('cut',{hot:24,mild:16,cool:9}),rainPct:store.get('rainPct',40),
-mine:store.get('mine',[{id:'b1',name:'Water bottle',icon:'bottle',rule:'daily'}]),
+mine:store.get('mine',[]),
 setupDone:store.get('setupDone',false),wov:store.get('wov',{date:'',map:{}}),ward:store.get('ward',{hot:['Short-sleeve shirt','Shorts','Sandals'],mild:['Cardigan','Tee','Chinos','Sneakers'],cool:['Sherpa jacket','Sweater','Jeans','Boots'],cold:['Wool coat','Knit sweater','Jeans','Boots'],rain:['Raincoat','Rain boots'],wind:['Windbreaker']})};
 if(st.offDate!==dkey()){st.off={};st.offDate=dkey();store.set('off2',{});store.set('offDate',st.offDate)}
 let W=null,idx=0,live=false,offline=false,dsel=0,speaking=false,tts=null;
