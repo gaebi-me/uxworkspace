@@ -31,7 +31,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .scene{position:relative;height:510px;overflow:hidden;background:var(--sky);transition:background .6s}
 .scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .scene svg.bg path,.scene svg.bg ellipse{transition:filter .6s}.scene.night svg.bg path,.scene.night svg.bg ellipse{filter:brightness(.55) saturate(.8)}
-.badge{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#1F2024;color:#fff}
+.badge{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#1F2024;color:#fff;width:max-content;z-index:3}
 .badge .k{font:700 10px/1 ui-monospace,monospace;letter-spacing:.06em;color:#C9CBD3}
 .badge .t{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.03em}
 .badge .f{font-size:13px;font-weight:700;color:#E4E5EA}
@@ -124,7 +124,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 </style>
 <section class="day" aria-label="Forecast">
 <div class="dhead"><p class="sum" id="sum">Loading the forecast…</p></div>
-<div class="seg" id="dayseg" role="group" aria-label="Which day" style="margin-top:10px;width:max-content"><button type="button" data-d="0" aria-pressed="true">Today</button><button type="button" data-d="1" aria-pressed="false">Tomorrow</button></div>
+<div class="seg week" id="dayseg" role="group" aria-label="Which day" style="margin-top:10px"></div>
 <p class="wear" id="wear"></p>
 <p class="tip" id="rain2" hidden></p>
 <p class="tip" id="tip" hidden></p>
@@ -157,6 +157,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#F1F2F6}
 .seg button{height:36px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:13px;font-weight:700}
+.seg.week{width:100%;max-width:480px;overflow-x:auto;scrollbar-width:none}.seg.week::-webkit-scrollbar{display:none}.seg.week{gap:2px}.seg.week button{flex:1 1 0;min-width:0;height:46px;padding:0 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}.seg.week small{font-size:11px;font-weight:600;color:#6B6F7B}
 .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .chk{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-weight:600}
 .chk input{width:22px;height:22px;accent-color:#1F2024}
@@ -293,20 +294,23 @@ if(!day)return'night';
 if([3,45,48].includes(code))return'cloud';
 return'sun'}
 
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dayLab(d){return d===0?(new Date().getHours()>=18?'Tonight':'Today'):d===1?'Tom':WD[W.days[d].date.getDay()]}
+function dayWord(d){return d===1?'tomorrow':WDL[W.days[d].date.getDay()]}
 function sample(){ // used only when live weather can't be fetched
 const T=[-1,0,0,1,2,2,3,4,3,2,1,0,-1,-2,-3,-3,-4,-5,-5],C=['cloud','cloud','cloud','cloud','cloud','cloud','cloud','snow','snow','snow','snow','snow','cloud','cloud','night','night','night','night','night'];
 const T2=[-4,-3,-1,1,4,6,8,10,11,11,10,8,6,4,3,2,1,0,0],C2=T2.map((t,i)=>i<12?'sun':'night');
 const now=new Date(),tm=new Date(now);tm.setDate(now.getDate()+1);
-return{now:{t:2,a:-2},days:[{hours:T.map((t,i)=>({h:i+6,t,a:t-3,c:C[i],p:C[i]==='snow'?80:10})),hi:4,lo:-5,uv:2,date:now},{hours:T2.map((t,i)=>({h:i+6,t,a:t-2,c:C2[i],p:5})),hi:11,lo:-4,uv:3,date:tm}]}}
+return{now:{t:2,a:-2},days:[{hours:T.map((t,i)=>({h:i+6,t,a:t-3,c:C[i],p:C[i]==='snow'?80:10})),hi:4,lo:-5,uv:2,date:now},{hours:T2.map((t,i)=>({h:i+6,t,a:t-2,c:C2[i],p:5})),hi:11,lo:-4,uv:3,date:tm},...[2,-1,-3,1,4].map((o,k)=>{const dt=new Date(now);dt.setDate(now.getDate()+k+2);const rain=k===1;return{hours:T2.map((t,i)=>({h:i+6,t:t+o,a:t+o-2,c:i>=12?'night':rain&&i>3&&i<10?'rain':'cloud',p:rain?70:10,mm:rain&&i>3&&i<10?2:0})),hi:11+o,lo:-4+o,uv:2,date:dt}})]}}
 
 // Japan: prefer JMA's own model, fill anything it lacks (gusts, UV, rain %) from best_match
 function mergeModels(j){for(const k of['current','hourly','daily']){const o=j[k];if(!o)continue;for(const key of Object.keys(o)){const m=key.match(/^(.*)_jma_seamless$/);if(!m)continue;const b=o[m[1]+'_best_match'],a=o[key];o[m[1]]=Array.isArray(a)?a.map((v,i)=>v??(b?b[i]:null)):(a??b)}for(const key of Object.keys(o)){const m=key.match(/^(.*)_best_match$/);if(m&&o[m[1]]===undefined)o[m[1]]=o[key]}}return j}
 async function load(){
 const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
-const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=3`;
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=8`;
 const jp=p.lat>24&&p.lat<46&&p.lon>122&&p.lon<146;const r=await fetch(jp?u+'&models=jma_seamless,best_match':u);if(!r.ok)throw 0;const j=mergeModels(await r.json());const H=j.hourly,D=j.daily;
-const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,code:H.weather_code[i],c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
+const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,code:H.weather_code[i],c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
 store.set('cache',{place:p.name,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
@@ -373,8 +377,8 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
 const t0=dsel?hs[2].t:W.now.t,a0=dsel?hs[2].a:W.now.a;
-$('bKey').hidden=!dsel;$('tNow').textContent=fmtT(t0);$('tFeel').textContent=(dsel?'8 AM · feels ':'Feels ')+fmtT(a0);$('tHi').textContent=fmtT(D.hi);$('tLo').textContent=fmtT(D.lo);
-$('badge').setAttribute('aria-label',`${dsel?'Tomorrow 8 AM':'Now'} ${fmtT(t0)}, feels like ${fmtT(a0)}, high ${fmtT(D.hi)}, low ${fmtT(D.lo)}`);
+$('bKey').hidden=!dsel;$('bKey').textContent=dsel?dayWord(dsel).toUpperCase():'';$('tNow').textContent=fmtT(t0);$('tFeel').textContent=(dsel?'8 AM · feels ':'Feels ')+fmtT(a0);$('tHi').textContent=fmtT(D.hi);$('tLo').textContent=fmtT(D.lo);
+$('badge').setAttribute('aria-label',`${dsel?dayWord(dsel)+' 8 AM':'Now'} ${fmtT(t0)}, feels like ${fmtT(a0)}, high ${fmtT(D.hi)}, low ${fmtT(D.lo)}`);
 const alts={rain:'Character in a raincoat and rain boots with an umbrella',wind:'Character in a windbreaker and beanie',summer:'Character in a short-sleeve shirt and shorts',spring:'Character in a cardigan and chinos',autumn:'Character in a sherpa jacket and jeans',winter:'Character in a wool coat, beanie and scarf'};
 const who=$('who');if(!who.getAttribute('src').endsWith(pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=alts[pl.who];
 const show=pl.items.length>5?pl.items.slice(0,4):pl.items,more=pl.items.length-show.length;
@@ -394,10 +398,10 @@ if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.a
 else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
 else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.</span>`;
 al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
-document.querySelectorAll('#dayseg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===dsel)));document.querySelector('#dayseg [data-d="0"]').textContent=hr>=18?'Tonight':'Today';
+if(dsel>=W.days.length)dsel=0;$('dayseg').innerHTML=W.days.map((x,d)=>`<button type="button" data-d="${d}" aria-pressed="${d===dsel}" aria-label="${d===0?dayLab(0):dayWord(d)}, high ${fmtT(x.hi)}, low ${fmtT(x.lo)}"><span>${dayLab(d)}</span><small>${fmtT(x.hi)}</small></button>`).join('');
 const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
 $('check').hidden=!(hr>=17&&st.checkin!==dkey());
-const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play tomorrow':fresh?"Play today's brief":'Play my day';
+const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play '+dayWord(dsel):fresh?"Play today's brief":'Play my day';
 move()}
 
 let sceneCtx=null,fxKind=null;
@@ -422,9 +426,9 @@ $('undo').onclick=()=>{tUndo&&tUndo();$('toast').hidden=true};
 try{window.claude&&window.claude.use&&window.claude.use('tts').then(x=>{tts=x;tts&&tts.onState(({state})=>setPlaying(state==='speaking'))}).catch(()=>{})}catch(e){}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function brief(){const pl=plan(),g=groups(),D=W.days[dsel],items=pl.items.map(k=>nameOf(k).toLowerCase());
-const lead=dsel?`Here's tomorrow in ${st.place.name}. At 8 AM it's ${fmtT(D.hours[2].t)} and feels like ${fmtT(D.hours[2].a)}.`:`${$('hello').textContent}. In ${st.place.name} it's ${fmtT(W.now.t)} now and feels like ${fmtT(W.now.a)}.`;
+const lead=dsel?`Here's ${dayWord(dsel)} in ${st.place.name}. At 8 AM it's ${fmtT(D.hours[2].t)} and feels like ${fmtT(D.hours[2].a)}.`:`${$('hello').textContent}. In ${st.place.name} it's ${fmtT(W.now.t)} now and feels like ${fmtT(W.now.a)}.`;
 return `${lead} ${summary(g)}. ${pl.wear.length?'Wear your '+list(pl.wear.slice(0,3).map(s=>s.toLowerCase()))+'.':''} ${items.length?'Bring your '+list(items)+'.':'You don\'t need to bring anything extra.'} ${D.uv>=6?'UV is high, so cover up around midday. ':''}Have a good ${dsel?'night':'day'}.`}
-function setPlaying(on){speaking=on;$('play').classList.toggle('on',on);$('play').classList.remove('fresh');$('playTxt').textContent=on?'Stop':dsel?'Play tomorrow':'Play my day'}
+function setPlaying(on){speaking=on;$('play').classList.toggle('on',on);$('play').classList.remove('fresh');$('playTxt').textContent=on?'Stop':dsel?'Play '+dayWord(dsel):'Play my day'}
 const PREF=[/natural/i,/neural/i,/google us english/i,/samantha/i,/ava/i,/allison/i,/aria/i,/jenny/i,/zira/i,/karen/i,/serena/i,/google uk english female/i];
 function bestVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));for(const re of PREF){const v=vs.find(x=>re.test(x.name));if(v)return v}return vs.find(v=>!/fred|albert|bad|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|organ|ralph|junior|grandpa|grandma|rocko|eddy|reed|shelley|jester|superstar|wobble/i.test(v.name))||vs[0]||null}
 try{window.speechSynthesis&&(speechSynthesis.onvoiceschanged=()=>{})}catch(e){}
