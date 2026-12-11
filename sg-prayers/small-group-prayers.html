@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Group Prayers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙏</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #2563EB;
+    --blue-dark: #1D4ED8;
+    --blue-light: #EFF6FF;
+    --blue-mid: #BFDBFE;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #6B7280;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+    --shadow-xl: 0 20px 48px rgba(0,0,0,0.16), 0 8px 16px rgba(0,0,0,0.08);
+    --radius: 10px;
+    --radius-lg: 16px;
+    --font-display: 'Lora', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  h1.header-title { margin: 0; padding: 0; }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    outline: none;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+  .btn-outline { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-300); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #B91C1C; }
+  .btn-ghost { background: transparent; color: var(--gray-500); border: 1.5px solid var(--gray-200); }
+  .btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-full { width: 100%; }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    max-width: 460px;
+    margin: 24px auto 20px;
+    padding: 0 20px;
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 44px 11px 18px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--gray-800);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .search-icon { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); color: var(--gray-400); pointer-events: none; transition: opacity 0.15s; }
+  .search-clear {
+    display: none;
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--gray-300);
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 11px;
+    line-height: 1;
+    transition: background 0.15s;
+    padding: 0;
+  }
+  .search-clear:hover { background: var(--gray-500); }
+  .search-clear.visible { display: flex; }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .selection-info {
+    font-size: 13px;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .selection-count {
+    background: var(--blue);
+    color: white;
+    border-radius: 100px;
+    padding: 2px 9px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 0 24px 40px;
+    align-items: stretch;
+  }
+
+  /* Cards grow naturally within their row */
+  .grid { grid-auto-rows: auto; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+    height: 100%;
+  }
+  .card:hover { box-shadow: var(--shadow-md); border-color: var(--gray-300); }
+  .card.selected {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    background: var(--blue-light);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+  .card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .card-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-900);
+    flex: 0 1 auto;
+    line-height: 1.3;
+    min-width: 0;
+  }
+  .card-edit-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--blue);
+    padding: 2px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+  }
+  .card-edit-btn:hover { opacity: 1; }
+  .card-date {
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-bottom: 12px;
+  }
+
+  .card-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .card-list {
+    list-style: none;
+    margin-bottom: 12px;
+    padding: 0;
+    flex: 1;
+  }
+  .card-list li {
+    font-size: 13px;
+    color: var(--gray-600);
+    padding: 3px 0 3px 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .card-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--gray-400);
+  }
+
+  .card-divider {
+    height: 1px;
+    background: var(--gray-100);
+    margin: 8px 0 10px;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-footer.admin-footer {
+    border-top: 1px solid var(--gray-100);
+  }
+  .card-delete-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--blue);
+    font-family: var(--font-body);
+    font-weight: 500;
+    padding: 2px 0;
+    transition: color 0.15s;
+  }
+  .card-delete-btn:hover { color: var(--red); }
+
+  /* ── STATUS CHIPS ── */
+  .chip-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border-radius: 100px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+  }
+  .chip-status svg { flex-shrink: 0; }
+  /* not-printed — subtle gray */
+  .chip-not-printed {
+    background: var(--gray-100);
+    color: var(--gray-500);
+    border-color: var(--gray-200);
+  }
+  /* praying — blue */
+  .chip-praying {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+  }
+  /* prayed — green */
+  .chip-prayed {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #BBF7D0;
+  }
+
+  /* Card opacity by status */
+  .card.status-prayed {
+    opacity: 0.25;
+    filter: grayscale(40%);
+  }
+  .card.status-prayed:hover { opacity: 0.4; }
+  .card.status-praying { opacity: 1; }
+  .card.status-not-printed { opacity: 1; }
+
+  /* ── FILTER TABS ── */
+  .filter-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 24px;
+    margin-bottom: 16px;
+  }
+  .filter-tabs-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-200);
+    background: white;
+    color: var(--gray-600);
+    font-family: var(--font-body);
+    transition: all 0.15s;
+  }
+  @media (max-width: 520px) {
+    .filter-tabs-left { gap: 5px; }
+    .filter-tab { padding: 5px 11px; font-size: 12px; }
+  }
+  .filter-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .filter-tab.active { background: var(--blue); color: white; border-color: var(--blue); }
+  @media (max-width: 768px) { .filter-tabs { padding: 16px 16px 0; margin-top: 8px; flex-wrap: nowrap; } }
+
+  /* Prayed checkbox in modal */
+  .prayed-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #F0FDF4;
+    border: 1.5px solid #BBF7D0;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .prayed-toggle:hover { background: #DCFCE7; }
+  .prayed-toggle input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: #16A34A;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .prayed-toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #166534;
+  }
+
+  .checkbox-wrap {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 2px solid var(--gray-300);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+  .card.selected .checkbox-wrap {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .checkbox-wrap svg { display: none; }
+  .card.selected .checkbox-wrap svg { display: block; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--gray-400);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state h3 { font-family: var(--font-display); font-size: 20px; color: var(--gray-600); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── MODAL BACKDROP ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── MODAL ── */
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    width: 100%;
+    max-width: 420px;
+    animation: slideUp 0.2s ease;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-400);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    font-size: 18px;
+  }
+  .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+  .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-100); display: flex; gap: 10px; flex-shrink: 0; background: var(--white); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .form-input, .form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    resize: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .form-textarea { min-height: 90px; }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-modal { max-width: 360px; }
+  .confirm-modal .modal-body { text-align: center; padding: 28px 24px 20px; }
+  .confirm-icon { font-size: 40px; margin-bottom: 12px; }
+  .confirm-modal h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .confirm-modal p { font-size: 14px; color: var(--gray-500); line-height: 1.5; }
+  .confirm-modal .modal-footer { justify-content: center; }
+
+  /* ── PRINT MODAL ── */
+  .print-modal { max-width: 680px; }
+  .print-modal .modal-body { max-height: 60vh; overflow-y: auto; }
+  .print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .print-card {
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .print-card-name { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .print-card-date { font-size: 11px; color: var(--gray-400); margin-bottom: 10px; }
+  .print-card-section { font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; }
+  .print-card-list { list-style: none; margin-bottom: 8px; }
+  .print-card-list li { font-size: 12px; color: var(--gray-600); padding: 2px 0 2px 12px; position: relative; }
+  .print-card-list li::before { content: "•"; position: absolute; left: 0; color: var(--gray-400); }
+  .print-card-divider { height: 1px; background: var(--gray-100); margin: 6px 0; }
+  .print-modal .modal-footer { justify-content: flex-end; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gray-900);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #059669; }
+  .toast.error { background: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px 32px; grid-auto-rows: auto; }
+    .card { height: auto; }
+    header { padding: 0 16px; }
+    .header-title { font-size: 16px; }
+    .toolbar { padding: 0 16px; }
+    .search-wrap {
+      padding: 10px 16px;
+      margin: 0;
+      max-width: 100%;
+      position: sticky;
+      top: 60px;
+      z-index: 99;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .print-grid { grid-template-columns: 1fr; }
+    .btn { padding: 7px 14px; font-size: 13px; }
+    .toolbar { padding: 10px 16px 0; }
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+    .card { height: auto; }
+    .modal { max-width: 100%; }
+  }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    header, .search-wrap, .toolbar, .card-footer { display: none !important; }
+    body { background: white; }
+    .grid { grid-template-columns: repeat(2, 1fr); padding: 0; gap: 12px; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    .modal-backdrop { display: none !important; }
+  }
+
+  /* ── PASSWORD GATE ── */
+  .password-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--gray-50);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .password-gate.show { display: flex; }
+  .password-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .password-icon { font-size: 40px; margin-bottom: 16px; }
+  .password-card h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 6px;
+  }
+  .password-card p {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .password-input-wrap { position: relative; margin-bottom: 16px; }
+  .password-input {
+    width: 100%;
+    padding: 12px 44px 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .password-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .password-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); animation: shake 0.3s ease; }
+  .password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-400);
+    font-size: 16px;
+    padding: 4px;
+  }
+  .password-error {
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ── BULLET LIST EDITOR ── */
+  .bullet-editor-wrap {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .bullet-editor-wrap:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .bullet-list-display {
+    min-height: 80px;
+    padding: 10px 12px;
+    background: white;
+  }
+  .bullet-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 3px 0;
+  }
+  .bullet-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gray-400);
+    margin-top: 7px;
+  }
+  .bullet-item-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--gray-800);
+    line-height: 1.5;
+    resize: none;
+    background: transparent;
+    padding: 0;
+    min-height: 22px;
+    overflow: hidden;
+  }
+  .bullet-item-input::placeholder { color: var(--gray-400); }
+  .bullet-remove {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-300);
+    font-size: 14px;
+    padding: 0 2px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 3px;
+    transition: color 0.15s;
+  }
+  .bullet-remove:hover { color: var(--red); }
+  .bullet-add-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-top: 1px solid var(--gray-100);
+    background: var(--gray-50);
+    color: var(--gray-400);
+    font-size: 13px;
+    font-family: var(--font-body);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bullet-add-btn:hover { background: var(--gray-100); color: var(--blue); }
+
+  /* ── SCROLL TO TOP ── */
+  .scroll-top-btn {
+    display: none;
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: white;
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    z-index: 90;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .scroll-top-btn.visible { display: flex; }
+  .scroll-top-btn:hover { transform: translateY(-2px); background: var(--blue-dark); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Select all toggle */
+  .select-all-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--gray-600);
+    cursor: pointer;
+    user-select: none;
+  }
+  #select-all-cb { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; }
+
+  /* ── NAV ── */
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px;
+    border-radius: 8px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    color: var(--gray-600); text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+  .nav-link.current { color: var(--blue); background: var(--blue-light); border-color: var(--blue-mid); pointer-events: none; }
+
+  /* Mobile menu — only shown on small screens when admin */
+  .nav-menu-wrap { display: none; position: relative; }
+  .nav-menu-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 36px; padding: 0 14px;
+    border-radius: 8px; border: 1.5px solid var(--gray-300);
+    background: white; color: var(--gray-700);
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .nav-menu-btn:hover, .nav-menu-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .nav-dropdown {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0;
+    background: white; border: 1px solid var(--gray-200); border-radius: 10px;
+    box-shadow: var(--shadow-md); min-width: 160px; padding: 6px; z-index: 200;
+  }
+  .nav-dropdown.open { display: block; }
+  .nav-dropdown a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 7px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    color: var(--gray-700); text-decoration: none; transition: background 0.12s;
+  }
+  .nav-dropdown a:hover { background: var(--gray-100); color: var(--gray-900); }
+
+  @media (max-width: 520px) {
+    header.admin-nav .nav-links { display: none; }
+    header.admin-nav .nav-menu-wrap { display: block; }
+  }
+
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:4px;padding:8px 16px;background:var(--blue);color:white;border-radius:6px;font-size:14px;font-weight:500;z-index:9999;text-decoration:none" onfocus="this.style.left='4px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+
+<!-- PASSWORD GATE -->
+<div class="password-gate" id="password-gate">
+  <div class="password-card">
+    <div class="password-icon">🙏</div>
+    <h2>Small Group Prayers</h2>
+    <p>Enter the password to access the prayer board.</p>
+    <div class="password-input-wrap">
+      <input
+        class="password-input"
+        id="password-input"
+        type="password"
+        placeholder="Enter password"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+        autocomplete="current-password"
+        aria-label="Password"
+      >
+      <button type="button" class="password-toggle" onclick="togglePasswordVisibility()" id="pw-toggle" title="Show/hide" aria-label="Show or hide password">👁</button>
+    </div>
+    <div class="password-error" id="password-error"></div>
+    <button type="button" class="btn btn-primary btn-full" onclick="checkPassword()">Enter</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1 class="header-title">SG Prayers <span id="admin-badge" style="display:none;font-size:11px;font-weight:600;background:#FEF3C7;color:#92400E;border-radius:100px;padding:2px 10px;margin-left:8px;vertical-align:middle;">Admin</span></h1>
+  <div class="header-actions">
+    <!-- Desktop nav links -->
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="activities.html" class="nav-link">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Activities
+      </a>
+      <a href="sg-attendance.html" class="nav-link" id="nav-attendance-link" style="display:none">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Attendance
+      </a>
+    </nav>
+    <!-- Mobile menu (admin only, shown via JS + CSS) -->
+    <div class="nav-menu-wrap">
+      <button type="button" class="nav-menu-btn" id="nav-menu-btn" onclick="toggleNavMenu()" aria-label="Navigation menu" aria-haspopup="true" aria-expanded="false">
+        Menu
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <a href="activities.html">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Activities
+        </a>
+        <a href="sg-attendance.html" id="nav-attendance-link-mobile" style="display:none">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Attendance
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="main-content">
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <input class="search-input" id="search-input" type="text" placeholder="Search by name or content..." oninput="onSearchInput()" aria-label="Search prayers by name or content">
+  <button type="button" class="search-clear" id="search-clear" onclick="clearSearch()" title="Clear search" aria-label="Clear search">✕</button>
+  <span class="search-icon" id="search-icon">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  </span>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-tabs">
+  <div class="filter-tabs-left">
+    <button type="button" class="filter-tab active" data-filter="all" onclick="setFilter('all')">All</button>
+    <button type="button" class="filter-tab" data-filter="pending" onclick="setFilter('pending')">Pending</button>
+    <button type="button" class="filter-tab" data-filter="praying" onclick="setFilter('praying')">Praying</button>
+    <button type="button" class="filter-tab" data-filter="prayed" onclick="setFilter('prayed')">Prayed</button>
+  </div>
+  <button type="button" class="btn btn-primary" id="btn-add-prayer" onclick="openAddModal()" title="Add Prayer" aria-label="Add Prayer" style="padding:0 12px;gap:5px;height:36px">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    🙏
+  </button>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <label class="select-all-label">
+    <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this)" aria-label="Select all prayers">
+    Select All
+    <span id="selection-badge" class="selection-count" style="display:none"></span>
+  </label>
+  <div class="toolbar-actions" id="toolbar-actions" style="flex-wrap:wrap; gap:8px; align-items:center; display:none;">
+    <button type="button" id="btn-print-all" class="btn btn-outline btn-sm" onclick="openPrintModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print
+    </button>
+    <button type="button" id="btn-clear" class="btn btn-outline btn-sm" onclick="clearSelection()">Clear</button>
+    <button type="button" id="btn-reset-selected" class="btn btn-outline btn-sm" onclick="resetSelectedPrayed()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.75"/></svg>
+      Reset
+    </button>
+    <button type="button" id="btn-reset-all" class="btn btn-outline btn-sm" onclick="openModal('modal-reset-prayed')">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.75"/></svg>
+      Reset All
+    </button>
+    <button type="button" id="btn-mark-praying" class="btn btn-outline btn-sm" onclick="markSelectedPraying()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Praying
+    </button>
+    <button type="button" id="btn-mark-prayed" class="btn btn-outline btn-sm" onclick="markSelectedAsPrayed()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      Prayed
+    </button>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="cards-grid"></div>
+
+<!-- ═══════════════ ADD MODAL ═══════════════ -->
+<div class="modal-backdrop" id="modal-add">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Prayers</span>
+      <button type="button" class="modal-close" onclick="closeModal('modal-add')" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="add-name" type="text" placeholder="Known as...(the name you prefer we use)" autofocus aria-label="Name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Praise and Thanksgiving</label>
+        <div class="bullet-editor-wrap" id="add-praise-wrap">
+          <div class="bullet-list-display" id="add-praise-list"></div>
+          <button type="button" class="bullet-add-btn" onclick="addBullet('add-praise-list')">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add item
+          </button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Prayer Request</label>
+        <div class="bullet-editor-wrap" id="add-prayer-wrap">
+          <div class="bullet-list-display" id="add-prayer-list"></div>
+          <button type="button" class="bullet-add-btn" onclick="addBullet('add-prayer-list')">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add item
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-full" onclick="savePrayer()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EDIT MODAL ═══════════════ -->
+<div class="modal-backdrop" id="modal-edit">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Edit Prayers</span>
+      <button type="button" class="modal-close" onclick="confirmCloseEdit()" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="edit-name" type="text" aria-label="Name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Praise and Thanksgiving</label>
+        <div class="bullet-editor-wrap" id="edit-praise-wrap">
+          <div class="bullet-list-display" id="edit-praise-list"></div>
+          <button type="button" class="bullet-add-btn" onclick="addBullet('edit-praise-list')">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add item
+          </button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Prayer Request</label>
+        <div class="bullet-editor-wrap" id="edit-prayer-wrap">
+          <div class="bullet-list-display" id="edit-prayer-list"></div>
+          <button type="button" class="bullet-add-btn" onclick="addBullet('edit-prayer-list')">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add item
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-full" onclick="updatePrayer()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DELETE CONFIRM ═══════════════ -->
+<div class="modal-backdrop" id="modal-delete">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="confirm-icon">🗑️</div>
+      <h3>Delete Prayer</h3>
+      <p>Are you sure you want to delete the prayer card for <strong id="delete-name-label"></strong>?</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-delete')">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CLOSE EDIT CONFIRM ═══════════════ -->
+<div class="modal-backdrop" id="modal-close-edit">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="confirm-icon">⚠️</div>
+      <h3>Close Card</h3>
+      <p>Are you sure you want to close this Prayer card? Any changes will not be saved.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-close-edit'); closeModal('modal-edit')">Discard Changes</button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('modal-close-edit'); updatePrayer()">Save & Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESET PRAYED CONFIRM ═══════════════ -->
+<div class="modal-backdrop" id="modal-reset-prayed">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="confirm-icon">🔄</div>
+      <h3>Reset Prayed for the Week</h3>
+      <p>Are you sure you want to unmark all "Prayed for the week" cards? This will reset all of them back to unprayed.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-reset-prayed')">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="confirmResetPrayed()">Yes, Reset All</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PRINT MODAL ═══════════════ -->
+<div class="modal-backdrop" id="modal-print">
+  <div class="modal print-modal">
+    <div class="modal-header">
+      <span class="modal-title">All Prayers</span>
+      <button type="button" class="modal-close" onclick="closeModal('modal-print')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="print-grid" id="print-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-sm" onclick="copyPrayers()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCROLL TO TOP -->
+<button type="button" class="scroll-top-btn" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" aria-label="Back to top">
+  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+</main><!-- end #main-content -->
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+const API_URL      = 'https://script.google.com/macros/s/AKfycbw-Tcam7olHdsg0_nFso24hKWLQ-yatCBt45h4OLOAV7rWpjbXkKel2LLw418MHRtL6FQ/exec';
+const SESSION_VER  = '2';  // Bump this number to force everyone to re-login
+
+// Invalidate old sessions from previous token
+(function() {
+  const storedVer = localStorage.getItem('sg-ver');
+  if (storedVer !== SESSION_VER) {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('sg-ver', SESSION_VER);
+  }
+})();
+
+let prayers = [];
+let selectedIds = new Set();
+let editingId = null;
+let deletingId = null;
+let isLoading = false;
+let isAdmin = false;
+let activeFilter = 'all';
+let apiToken = '';  // received from server after login — never hardcoded
+
+// ── HELPERS ───────────────────────────────────────────
+function todayStr() {
+  const now = new Date();
+  return `${now.getFullYear()} ${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getDate()).padStart(2,'0')}`;
+}
+
+function applyAutoUpgrade() {
+  const today = todayStr();
+  prayers = prayers.map(p => {
+    // Normalize missing status — if prayed=true, set status=prayed
+    if (!p.status || p.status === '') {
+      return { ...p, status: p.prayed ? 'prayed' : 'not-printed' };
+    }
+    // pending-print: scheduled day has arrived → flip to Praying
+    if (p.status === 'pending-print' && p.printedDate && p.printedDate <= today) {
+      return { ...p, status: 'praying' };
+    }
+    // praying: scheduled day has fully passed → flip to Prayed
+    if (p.status === 'praying' && p.printedDate && p.printedDate < today) {
+      return { ...p, status: 'prayed', prayed: true };
+    }
+    return p;
+  });
+}
+
+// ── FILTER ────────────────────────────────────────────
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-filter') === f);
+  });
+  selectedIds.clear();
+  document.getElementById('select-all-cb').checked = false;
+  renderCards();
+}
+
+function getFilteredPrayers() {
+  const query = document.getElementById('search-input').value.trim().toLowerCase();
+  let list = [...prayers];
+
+  if (activeFilter === 'pending') {
+    list = list.filter(p => !p.status || p.status === '' || p.status === 'not-printed' || p.status === 'pending-print');
+  } else if (activeFilter === 'praying') {
+    list = list.filter(p => p.status === 'praying');
+  } else if (activeFilter === 'prayed') {
+    list = list.filter(p => p.status === 'prayed');
+  }
+  // 'all' shows everything
+
+  if (query) {
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(query) ||
+      p.praise.toLowerCase().includes(query) ||
+      p.prayer.toLowerCase().includes(query)
+    );
+  }
+  return list;
+}
+
+// ── API HELPERS ───────────────────────────────────────
+async function apiCall(params) {
+  // Reject immediately if no token — never send unauthenticated requests
+  if (!apiToken && params.action !== 'login') {
+    throw new Error('Authentication required');
+  }
+  const fullParams = apiToken ? { ...params, token: apiToken } : params;
+  const url = API_URL + '?' + new URLSearchParams(fullParams).toString();
+  try {
+    const res = await fetch(url, { redirect: 'follow', cache: 'no-store' });
+    const text = await res.text();
+    return JSON.parse(text);
+  } catch(e) {
+    throw new Error('Network error: ' + e.message);
+  }
+}
+
+// ── LOAD ─────────────────────────────────────────────
+async function loadPrayers() {
+  setLoading(true);
+  const badge = document.getElementById('admin-badge');
+  if (badge) badge.style.display = isAdmin ? 'inline' : 'none';
+  const attendanceLink = document.getElementById('nav-attendance-link');
+  if (attendanceLink) attendanceLink.style.display = isAdmin ? 'flex' : 'none';
+  const attendanceLinkMobile = document.getElementById('nav-attendance-link-mobile');
+  if (attendanceLinkMobile) attendanceLinkMobile.style.display = isAdmin ? 'flex' : 'none';
+  // Show mobile menu button for admin (3 items don't fit on small screens)
+  document.querySelector('header').classList.toggle('admin-nav', isAdmin);
+  // Toolbar (Select All / Print / Clear) is admin-only
+  document.querySelector('.toolbar').style.display = isAdmin ? '' : 'none';
+
+  try {
+    const data = await apiCall({ action: 'getAll' });
+
+    if (data.error === 'Unauthorized') {
+      // Token rejected — clear session and show login
+      sessionStorage.clear();
+      localStorage.clear();
+      localStorage.setItem('sg-ver', SESSION_VER);
+      apiToken = '';
+      setLoading(false);
+      document.getElementById('password-gate').classList.add('show');
+      setTimeout(() => document.getElementById('password-input').focus(), 100);
+      return;
+    }
+
+    prayers = (data.prayers || []).map(p => {
+      const rawStatus = String(p.status || '').trim().toLowerCase();
+      const status = ['not-printed','praying','prayed','pending-print'].includes(rawStatus)
+        ? rawStatus
+        : (p.prayed === true || p.prayed === 'TRUE' ? 'prayed' : 'not-printed');
+      return {
+        id:          String(p.id),
+        name:        String(p.name        || ''),
+        date:        String(p.date        || ''),
+        praise:      String(p.praise      || ''),
+        prayer:      String(p.prayer      || ''),
+        prayed:      p.prayed === true || p.prayed === 'TRUE',
+        status,
+        printedDate: String(p.printedDate || ''),
+      };
+    });
+    applyAutoUpgrade();
+
+  } catch(e) {
+    showToast('Could not load prayers: ' + e.message, 'error');
+  }
+
+  setLoading(false);
+  renderCards();
+}
+
+function setLoading(on) {
+  isLoading = on;
+  const grid = document.getElementById('cards-grid');
+  if (on) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-state-icon" style="font-size:32px">⏳</div><h3>Loading prayers...</h3></div>`;
+  } else {
+    grid.innerHTML = '';
+  }
+}
+
+// ── RENDER ───────────────────────────────────────────
+function statusChip(p) {
+  if (p.status === 'praying') {
+    return `<span class="chip-status chip-praying"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Praying</span>`;
+  }
+  if (p.status === 'prayed') {
+    return `<span class="chip-status chip-prayed"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Prayed</span>`;
+  }
+  if (p.status === 'pending-print') {
+    return `<span class="chip-status chip-not-printed">🖨 Scheduled</span>`;
+  }
+  return `<span class="chip-status chip-not-printed">Not yet printed</span>`;
+}
+
+function renderCards() {
+  applyAutoUpgrade();
+  const grid = document.getElementById('cards-grid');
+  const filtered = getFilteredPrayers();
+  const query = document.getElementById('search-input').value.trim();
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🙏</div>
+        <h3>${query ? 'No results found' : activeFilter !== 'all' ? 'No ' + activeFilter + ' prayers' : 'No prayers yet'}</h3>
+        <p>${query ? 'Try a different search term.' : 'Click "Add Prayer" to get started.'}</p>
+      </div>`;
+    updateSelectionUI();
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const sid = escHtml(String(p.id));
+    return `
+    <div class="card ${selectedIds.has(String(p.id)) ? 'selected' : ''} status-${p.status}" id="card-${sid}" data-id="${sid}" ${isAdmin ? `onclick="toggleSelect(this.dataset.id, event)"` : ''}>
+      <div class="card-header">
+        <div class="card-header-left">
+          ${isAdmin ? `<div class="checkbox-wrap"><svg width="10" height="10" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>` : ''}
+          <div class="card-name">${escHtml(p.name)}</div>
+          ${statusChip(p)}
+        </div>
+        <button type="button" class="card-edit-btn" data-id="${sid}" onclick="openEditModal(this.dataset.id, event)" title="Edit prayer">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="card-date">Date: ${escHtml(p.date)}</div>
+
+      <div class="card-section-title">Praise &amp; Thanksgiving</div>
+      <ul class="card-list">
+        ${textToList(p.praise)}
+      </ul>
+
+      <div class="card-divider"></div>
+
+      <div class="card-section-title">Prayer Request</div>
+      <ul class="card-list">
+        ${textToList(p.prayer)}
+      </ul>
+
+      <div class="card-footer ${isAdmin ? 'admin-footer' : ''}">
+        ${isAdmin ? `<button type="button" class="card-delete-btn" data-id="${sid}" onclick="openDeleteModal(this.dataset.id, event)">Delete</button>` : ''}
+      </div>
+    </div>
+  `;
+  }).join('');
+
+  updateSelectionUI();
+}
+
+function textToList(text) {
+  if (!text.trim()) return '<li style="color:var(--gray-300);font-style:italic">—</li>';
+  return text.split('\n').filter(l => l.trim()).map(l => `<li>${escHtml(l.trim())}</li>`).join('');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function onSearchInput() {
+  const val = document.getElementById('search-input').value;
+  const clearBtn = document.getElementById('search-clear');
+  const searchIcon = document.getElementById('search-icon');
+  if (val.length > 0) {
+    clearBtn.classList.add('visible');
+    searchIcon.style.display = 'none';
+  } else {
+    clearBtn.classList.remove('visible');
+    searchIcon.style.display = '';
+  }
+  renderCards();
+}
+
+function clearSearch() {
+  const input = document.getElementById('search-input');
+  input.value = '';
+  input.focus();
+  document.getElementById('search-clear').classList.remove('visible');
+  document.getElementById('search-icon').style.display = '';
+  renderCards();
+}
+
+// ── SELECTION ────────────────────────────────────────
+function toggleSelect(id, e) {
+  if (e.target.closest('.card-edit-btn') || e.target.closest('.card-delete-btn')) return;
+  const strId = String(id);
+  if (selectedIds.has(strId)) selectedIds.delete(strId);
+  else selectedIds.add(strId);
+  renderCards();
+}
+
+function toggleSelectAll(cb) {
+  if (cb.checked) {
+    const query = document.getElementById('search-input').value.trim().toLowerCase();
+    const visible = query
+      ? prayers.filter(p => p.name.toLowerCase().includes(query) || p.praise.toLowerCase().includes(query) || p.prayer.toLowerCase().includes(query))
+      : prayers;
+    visible.forEach(p => selectedIds.add(String(p.id)));
+  } else {
+    selectedIds.clear();
+  }
+  renderCards();
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  document.getElementById('select-all-cb').checked = false;
+  renderCards();
+}
+
+function updateSelectionUI() {
+  const count = selectedIds.size;
+  const badge = document.getElementById('selection-badge');
+  badge.style.display = count > 0 ? 'inline' : 'none';
+  badge.textContent = count;
+
+  const isNotPrinted = p => !p.status || p.status === 'not-printed' || p.status === '';
+  const selectedPrayed    = prayers.filter(p => selectedIds.has(String(p.id)) && (p.status === 'praying' || p.status === 'prayed' || p.status === 'pending-print')).length;
+  const selectedNotPrayed = prayers.filter(p => selectedIds.has(String(p.id)) && isNotPrinted(p)).length;
+  const anyPrayedCards    = prayers.some(p => p.status === 'praying' || p.status === 'prayed' || p.status === 'pending-print');
+
+  const toolbar      = document.getElementById('toolbar-actions');
+  const btnPrint     = document.getElementById('btn-print-all');
+  const btnClear     = document.getElementById('btn-clear');
+  const btnReset     = document.getElementById('btn-reset-selected');
+  const btnResetAll  = document.getElementById('btn-reset-all');
+  const btnPraying   = document.getElementById('btn-mark-praying');
+  const btnPrayed    = document.getElementById('btn-mark-prayed');
+
+  const show = v => v ? 'inline-flex' : 'none';
+
+  if (isAdmin) {
+    const anyVisible = count > 0 || anyPrayedCards;
+    toolbar.style.display      = anyVisible ? 'flex' : 'none';
+    btnPrint.style.display     = show(count > 0);
+    btnClear.style.display     = show(count > 0);
+    btnReset.style.display     = show(selectedPrayed > 0);
+    btnResetAll.style.display  = show(anyPrayedCards);
+    btnPraying.style.display   = show(count > 0);
+    btnPrayed.style.display    = show(count > 0);
+  } else {
+    toolbar.style.display      = count > 0 ? 'flex' : 'none';
+    btnPrint.style.display     = show(count > 0);
+    btnClear.style.display     = show(count > 0);
+    btnReset.style.display     = 'none';
+    btnResetAll.style.display  = 'none';
+    btnPraying.style.display   = 'none';
+    btnPrayed.style.display    = 'none';
+  }
+}
+
+// ── BULLET EDITOR ────────────────────────────────────
+function addBullet(listId, value = '') {
+  const list = document.getElementById(listId);
+  const item = document.createElement('div');
+  item.className = 'bullet-item';
+  item.innerHTML = `
+    <div class="bullet-dot"></div>
+    <textarea class="bullet-item-input" rows="1" placeholder="Type here...">${escHtml(value)}</textarea>
+    <button type="button" class="bullet-remove" onclick="removeBullet(this)" tabindex="-1">✕</button>
+  `;
+  list.appendChild(item);
+  const ta = item.querySelector('textarea');
+  // Auto-grow
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+  });
+  // Enter key adds new bullet
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addBullet(listId);
+      const items = list.querySelectorAll('.bullet-item-input');
+      items[items.length - 1].focus();
+    }
+    // Backspace on empty removes bullet
+    if (e.key === 'Backspace' && ta.value === '') {
+      e.preventDefault();
+      const items = list.querySelectorAll('.bullet-item');
+      if (items.length > 1) {
+        const prev = item.previousElementSibling;
+        item.remove();
+        if (prev) prev.querySelector('textarea').focus();
+      }
+    }
+  });
+  // Trigger auto-grow if pre-filled
+  if (value) {
+    setTimeout(() => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }, 0);
+  }
+  return ta;
+}
+
+function removeBullet(btn) {
+  const item = btn.closest('.bullet-item');
+  const list = item.parentElement;
+  if (list.querySelectorAll('.bullet-item').length <= 1) {
+    item.querySelector('textarea').value = '';
+    item.querySelector('textarea').focus();
+    return;
+  }
+  const prev = item.previousElementSibling;
+  item.remove();
+  if (prev) prev.querySelector('textarea').focus();
+}
+
+function getBulletValues(listId) {
+  const list = document.getElementById(listId);
+  return Array.from(list.querySelectorAll('.bullet-item-input'))
+    .map(ta => ta.value.trim())
+    .filter(v => v)
+    .join('\n');
+}
+
+function setBulletValues(listId, text) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  const lines = text ? text.split('\n').filter(l => l.trim()) : [];
+  if (lines.length === 0) {
+    addBullet(listId);
+  } else {
+    lines.forEach(line => addBullet(listId, line));
+  }
+}
+
+// ── ADD ──────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('add-name').value = '';
+  setBulletValues('add-praise-list', '');
+  setBulletValues('add-prayer-list', '');
+  openModal('modal-add');
+  setTimeout(() => document.getElementById('add-name').focus(), 100);
+}
+
+async function savePrayer() {
+  const name = document.getElementById('add-name').value.trim();
+  if (!name) { showToast('Please enter a name.', 'error'); return; }
+  const now = new Date();
+  const date = `${now.getFullYear()} ${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getDate()).padStart(2,'0')}`;
+  const tempId = String(Date.now());
+  const newPrayer = {
+    id: tempId, name, date,
+    praise: getBulletValues('add-praise-list'),
+    prayer: getBulletValues('add-prayer-list'),
+    prayed: false,
+    status: 'not-printed',
+    printedDate: '',
+  };
+  // ── Optimistic: update UI instantly ──
+  prayers.unshift(newPrayer);
+  closeModal('modal-add');
+  renderCards();
+  showToast('✓ Prayer saved!', 'success');
+  // ── Background: sync to server ──
+  try {
+    const res = await apiCall({
+      action: 'add', name, date,
+      praise: newPrayer.praise,
+      prayer: newPrayer.prayer,
+      prayed: 'false',
+    });
+    if (res.success) {
+      // Replace temp id with real server id
+      const idx = prayers.findIndex(p => p.id === tempId);
+      if (idx > -1) prayers[idx].id = String(res.id);
+    } else {
+      // Rollback
+      prayers = prayers.filter(p => p.id !== tempId);
+      renderCards();
+      showToast('Save failed. Please try again.', 'error');
+    }
+  } catch(e) {
+    prayers = prayers.filter(p => p.id !== tempId);
+    renderCards();
+    showToast('Network error. Please try again.', 'error');
+  }
+}
+
+// ── EDIT ──────────────────────────────────────────────
+function openEditModal(id, e) {
+  e.stopPropagation();
+  editingId = String(id);
+  const p = prayers.find(x => String(x.id) === editingId);
+  if (!p) return;
+  document.getElementById('edit-name').value = p.name;
+  setBulletValues('edit-praise-list', p.praise);
+  setBulletValues('edit-prayer-list', p.prayer);
+  openModal('modal-edit');
+}
+
+async function updatePrayer() {
+  const name = document.getElementById('edit-name').value.trim();
+  if (!name) { showToast('Please enter a name.', 'error'); return; }
+  const now = new Date();
+  const today = `${now.getFullYear()} ${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getDate()).padStart(2,'0')}`;
+  const idx = prayers.findIndex(p => String(p.id) === String(editingId));
+  if (idx === -1) { showToast('Prayer not found.', 'error'); return; }
+  const original = { ...prayers[idx] };
+  const updated = {
+    ...prayers[idx],
+    name,
+    date:        today,
+    praise:      getBulletValues('edit-praise-list'),
+    prayer:      getBulletValues('edit-prayer-list'),
+    prayed:      prayers[idx].prayed,
+    status:      prayers[idx].status      || 'not-printed',
+    printedDate: prayers[idx].printedDate || '',
+  };
+  // ── Optimistic: update UI instantly ──
+  prayers[idx] = updated;
+  closeModal('modal-edit');
+  renderCards();
+  showToast('✓ Prayer updated!', 'success');
+  // ── Background: sync to server ──
+  try {
+    const res = await apiCall({
+      action:      'update',
+      id:          updated.id,
+      name:        updated.name,
+      date:        updated.date,
+      praise:      updated.praise,
+      prayer:      updated.prayer,
+      prayed:      String(updated.prayed),
+      status:      updated.status,
+      printedDate: updated.printedDate,
+    });
+    if (!res.success) {
+      prayers[idx] = original;
+      renderCards();
+      showToast('Update failed. Please try again.', 'error');
+    }
+  } catch(e) {
+    prayers[idx] = original;
+    renderCards();
+    showToast('Network error. Please try again.', 'error');
+  }
+}
+
+function confirmCloseEdit() {
+  openModal('modal-close-edit');
+}
+
+// ── MARK SELECTED AS PRAYING ─────────────────────────
+async function markSelectedPraying() {
+  const today = todayStr();
+  const toMark = prayers.filter(p => selectedIds.has(String(p.id)) && (!p.status || p.status === 'not-printed' || p.status === ''));
+  if (toMark.length === 0) { showToast('Selected cards are already praying or prayed.', ''); return; }
+  prayers = prayers.map(p =>
+    selectedIds.has(String(p.id)) && (!p.status || p.status === 'not-printed' || p.status === '')
+      ? { ...p, status: 'praying', prayed: false, printedDate: today }
+      : p
+  );
+  selectedIds.clear();
+  document.getElementById('select-all-cb').checked = false;
+  renderCards();
+  showToast(`✓ Marked ${toMark.length} card${toMark.length > 1 ? 's' : ''} as Praying!`, 'success');
+  try {
+    await Promise.all(toMark.map(p => apiCall({
+      action: 'update', id: p.id, name: p.name, date: p.date,
+      praise: p.praise, prayer: p.prayer,
+      prayed: 'false', status: 'praying', printedDate: today,
+    })));
+  } catch(e) { showToast('Some cards may not have saved. Please refresh.', 'error'); }
+}
+
+// ── MARK SELECTED AS PRAYED ───────────────────────────
+async function markSelectedAsPrayed() {
+  const today = todayStr();
+  const toMark = prayers.filter(p => selectedIds.has(String(p.id)) && (!p.status || p.status === 'not-printed' || p.status === ''));
+  if (toMark.length === 0) { showToast('Selected cards are already praying or prayed.', ''); return; }
+  prayers = prayers.map(p =>
+    selectedIds.has(String(p.id)) && (!p.status || p.status === 'not-printed' || p.status === '')
+      ? { ...p, status: 'prayed', prayed: true, printedDate: today }
+      : p
+  );
+  selectedIds.clear();
+  document.getElementById('select-all-cb').checked = false;
+  renderCards();
+  showToast(`✓ Marked ${toMark.length} card${toMark.length > 1 ? 's' : ''} as Prayed!`, 'success');
+  try {
+    await Promise.all(toMark.map(p => apiCall({
+      action: 'update', id: p.id, name: p.name, date: p.date,
+      praise: p.praise, prayer: p.prayer,
+      prayed: 'true', status: 'prayed', printedDate: today,
+    })));
+  } catch(e) { showToast('Some cards may not have saved. Please refresh.', 'error'); }
+}
+
+// ── RESET SELECTED ────────────────────────────────────
+async function resetSelectedPrayed() {
+  const toReset = prayers.filter(p => selectedIds.has(String(p.id)) && (p.status === 'praying' || p.status === 'prayed' || p.status === 'pending-print'));
+  if (toReset.length === 0) {
+    showToast('No praying/prayed cards selected to reset.', '');
+    return;
+  }
+  prayers = prayers.map(p =>
+    selectedIds.has(String(p.id))
+      ? { ...p, status: 'not-printed', prayed: false, printedDate: '' }
+      : p
+  );
+  selectedIds.clear();
+  document.getElementById('select-all-cb').checked = false;
+  renderCards();
+  showToast(`✓ Reset ${toReset.length} card${toReset.length > 1 ? 's' : ''}.`, 'success');
+  try {
+    await Promise.all(toReset.map(p => apiCall({
+      action: 'update',
+      id: p.id, name: p.name, date: p.date,
+      praise: p.praise, prayer: p.prayer,
+      prayed: 'false', status: 'not-printed', printedDate: '',
+    })));
+  } catch(e) {
+    showToast('Some cards may not have saved. Please refresh.', 'error');
+  }
+}
+
+// ── DELETE ────────────────────────────────────────────
+function openDeleteModal(id, e) {
+  e.stopPropagation();
+  deletingId = String(id);
+  const p = prayers.find(x => String(x.id) === deletingId);
+  document.getElementById('delete-name-label').textContent = p ? p.name : '';
+  openModal('modal-delete');
+}
+
+async function confirmDelete() {
+  const deletedPrayer = prayers.find(p => String(p.id) === String(deletingId));
+  // ── Optimistic: remove from UI instantly ──
+  prayers = prayers.filter(p => String(p.id) !== String(deletingId));
+  selectedIds.delete(deletingId);
+  closeModal('modal-delete');
+  renderCards();
+  showToast('Prayer deleted.', '');
+  // ── Background: sync to server ──
+  try {
+    const res = await apiCall({ action: 'delete', id: deletingId });
+    if (!res.success) {
+      // Rollback
+      if (deletedPrayer) prayers.push(deletedPrayer);
+      renderCards();
+      showToast('Delete failed. Please try again.', 'error');
+    }
+  } catch(e) {
+    if (deletedPrayer) prayers.push(deletedPrayer);
+    renderCards();
+    showToast('Network error. Please try again.', 'error');
+  }
+}
+
+async function confirmResetPrayed() {
+  const toReset = prayers.filter(p => p.status === 'praying' || p.status === 'prayed' || p.status === 'pending-print');
+  if (toReset.length === 0) {
+    closeModal('modal-reset-prayed');
+    showToast('No cards to reset.', '');
+    return;
+  }
+  prayers = prayers.map(p => ({ ...p, status: 'not-printed', prayed: false, printedDate: '' }));
+  closeModal('modal-reset-prayed');
+  renderCards();
+  showToast(`✓ Reset ${toReset.length} card${toReset.length > 1 ? 's' : ''}.`, 'success');
+  try {
+    await Promise.all(toReset.map(p => apiCall({
+      action: 'update',
+      id: p.id, name: p.name, date: p.date,
+      praise: p.praise, prayer: p.prayer,
+      prayed: 'false', status: 'not-printed', printedDate: '',
+    })));
+  } catch(e) {
+    showToast('Some resets may not have saved. Please refresh.', 'error');
+  }
+}
+async function openPrintModal() {
+  const selected = prayers.filter(p => selectedIds.has(String(p.id)));
+  if (selected.length === 0) return;
+
+  // Admin only: auto-status update on print
+  if (isAdmin) {
+    const today = todayStr();
+    const tomorrow = (() => {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return `${d.getFullYear()} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`;
+    })();
+    const isNotPrinted = p => !p.status || p.status === 'not-printed' || p.status === '';
+
+    // Selected pending cards → pending-print with tomorrow's date
+    const toSetPendingPrint = selected.filter(p => isNotPrinted(p));
+    // Existing praying cards whose day has passed → prayed
+    const toSetPrayed = prayers.filter(p =>
+      !selectedIds.has(String(p.id)) && p.status === 'praying' && p.printedDate && p.printedDate < today
+    );
+
+    if (toSetPendingPrint.length > 0 || toSetPrayed.length > 0) {
+      prayers = prayers.map(p => {
+        // Printed cards: status = pending-print, stay visually Pending
+        if (selectedIds.has(String(p.id)) && isNotPrinted(p)) {
+          return { ...p, status: 'pending-print', printedDate: tomorrow };
+        }
+        // Past praying cards → prayed
+        if (!selectedIds.has(String(p.id)) && p.status === 'praying' && p.printedDate && p.printedDate < today) {
+          return { ...p, status: 'prayed', prayed: true };
+        }
+        return p;
+      });
+      renderCards();
+      const updates = [
+        ...toSetPendingPrint.map(p => apiCall({
+          action: 'update', id: p.id, name: p.name, date: p.date,
+          praise: p.praise, prayer: p.prayer,
+          prayed: 'false', status: 'pending-print', printedDate: tomorrow,
+        })),
+        ...toSetPrayed.map(p => apiCall({
+          action: 'update', id: p.id, name: p.name, date: p.date,
+          praise: p.praise, prayer: p.prayer,
+          prayed: 'true', status: 'prayed', printedDate: p.printedDate || '',
+        })),
+      ];
+      Promise.all(updates).catch(() =>
+        showToast('Status update may not have saved. Please refresh.', 'error')
+      );
+    }
+  }
+
+  const grid = document.getElementById('print-grid');
+  grid.innerHTML = selected.map(p => `
+    <div class="print-card">
+      <div class="print-card-name">${escHtml(p.name)}</div>
+      <div class="print-card-section">Praise &amp; Thanksgiving</div>
+      <ul class="print-card-list">${textToList(p.praise)}</ul>
+      <div class="print-card-divider"></div>
+      <div class="print-card-section">Prayer Request</div>
+      <ul class="print-card-list">${textToList(p.prayer)}</ul>
+    </div>
+  `).join('');
+
+  document.querySelector('#modal-print .modal-title').textContent =
+    `Print Prayers (${selected.length} selected)`;
+
+  openModal('modal-print');
+}
+
+function doPrint() {
+  const selected = prayers.filter(p => selectedIds.has(String(p.id)));
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>Small Group Prayers</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: Georgia, serif; padding: 20px; color: #111; }
+      h1 { font-size: 18px; margin-bottom: 20px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .card { border: 1px solid #ccc; border-radius: 8px; padding: 14px; break-inside: avoid; }
+      .name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+      .date { font-size: 11px; color: #888; margin-bottom: 10px; }
+      .section { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+      ul { list-style: disc; padding-left: 16px; margin-bottom: 8px; }
+      ul li { font-size: 12px; color: #444; line-height: 1.5; }
+      .divider { border: none; border-top: 1px solid #eee; margin: 6px 0; }
+    </style></head><body>
+    <h1>Small Group Prayers</h1>
+    <div class="grid">
+    ${selected.map(p => `
+      <div class="card">
+        <div class="name">${escHtml(p.name)}</div>
+        <div class="section">Praise &amp; Thanksgiving</div>
+        <ul>${p.praise.split('\n').filter(l=>l.trim()).map(l=>`<li>${escHtml(l)}</li>`).join('')}</ul>
+        <hr class="divider">
+        <div class="section">Prayer Request</div>
+        <ul>${p.prayer.split('\n').filter(l=>l.trim()).map(l=>`<li>${escHtml(l)}</li>`).join('')}</ul>
+      </div>`).join('')}
+    </div></body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 400);
+}
+
+function copyPrayers() {
+  const selected = prayers.filter(p => selectedIds.has(String(p.id)));
+  if (selected.length === 0) return;
+
+  const text = selected.map((p, i) => {
+    const num = selected.length > 1 ? `${i + 1}. ` : '';
+
+    const praiseLines = p.praise.split('\n').filter(l => l.trim()).map(l => `- ${l.trim()}`).join('\n') || '- —';
+    const prayerLines = p.prayer.split('\n').filter(l => l.trim()).map(l => `- ${l.trim()}`).join('\n') || '- —';
+
+    return `${num}${p.name}\nPraise\n${praiseLines}\nPrayer\n${prayerLines}`;
+  }).join('\n\n');
+
+  // Primary: Clipboard API
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`✓ Copied ${selected.length} prayer${selected.length > 1 ? 's' : ''}!`, 'success');
+    }).catch(() => fallbackCopy(text, selected.length));
+  } else {
+    fallbackCopy(text, selected.length);
+  }
+}
+
+function fallbackCopy(text, count) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(`✓ Copied ${count} prayer${count > 1 ? 's' : ''}!`, 'success');
+  } catch {
+    showToast('Copy failed. Please try again.', 'error');
+  }
+  document.body.removeChild(ta);
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === this) {
+      if (this.id === 'modal-edit') { confirmCloseEdit(); return; }
+      this.classList.remove('open');
+    }
+  });
+});
+
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const open = document.querySelector('.modal-backdrop.open');
+    if (open) {
+      if (open.id === 'modal-edit') { confirmCloseEdit(); return; }
+      open.classList.remove('open');
+      return;
+    }
+    const dd = document.getElementById('nav-dropdown');
+    if (dd && dd.classList.contains('open')) { closeNavMenu(); return; }
+  }
+  // Enter to save in add/edit
+  if (e.key === 'Enter' && e.ctrlKey) {
+    if (document.getElementById('modal-add').classList.contains('open')) savePrayer();
+    if (document.getElementById('modal-edit').classList.contains('open')) updatePrayer();
+  }
+});
+
+// ── TOAST ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2800);
+}
+
+// ── DISABLE RIGHT CLICK & DEVTOOLS KEYS ──────────────
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  // F12
+  if (e.key === 'F12') { e.preventDefault(); return false; }
+  // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U
+  if (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
+  if (e.ctrlKey && e.key.toUpperCase() === 'U') { e.preventDefault(); return false; }
+  // Cmd+Option+I (Mac)
+  if (e.metaKey && e.altKey && e.key.toUpperCase() === 'I') { e.preventDefault(); return false; }
+});
+
+// ── SCROLL TO TOP ─────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('scroll-top-btn');
+  if (window.scrollY > 400) btn.classList.add('visible');
+  else btn.classList.remove('visible');
+});
+
+// Re-check status every minute in case date changes while page is open
+setInterval(() => {
+  if (prayers.length > 0) renderCards();
+}, 60000);
+
+// ── PASSWORD GATE ─────────────────────────────────────
+const PW_KEY    = 'sg-auth';
+const ROLE_KEY  = 'sg-role';
+const TOKEN_KEY = 'sg-token';
+
+async function checkPassword() {
+  const input = document.getElementById('password-input');
+  const error = document.getElementById('password-error');
+  const val   = input.value.trim();
+  if (!val) return;
+
+  const btn = document.querySelector('.password-gate .btn-primary');
+  btn.textContent = 'Checking...';
+  btn.disabled = true;
+
+  try {
+    // Send password to server with origin — never stored in HTML
+    const res = await fetch(`${API_URL}?action=login&password=${encodeURIComponent(val)}&origin=${encodeURIComponent(window.location.origin)}`);
+    const data = await res.json();
+
+    if (data.success) {
+      isAdmin   = data.role === 'admin';
+      apiToken  = data.token;
+      // Store session
+      sessionStorage.setItem(PW_KEY,    'authenticated');
+      sessionStorage.setItem(ROLE_KEY,  data.role);
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(PW_KEY,    'authenticated');
+      localStorage.setItem(ROLE_KEY,  data.role);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      document.getElementById('password-gate').classList.remove('show');
+      error.textContent = '';
+      loadPrayers();
+    } else {
+      error.textContent = data.error || 'Incorrect password. Please try again.';
+      input.classList.add('error');
+      input.value = '';
+      setTimeout(() => input.classList.remove('error'), 400);
+      setTimeout(() => input.focus(), 100);
+    }
+  } catch(e) {
+    error.textContent = 'Connection error. Please try again.';
+  }
+
+  btn.textContent = 'Enter';
+  btn.disabled = false;
+}
+
+function togglePasswordVisibility() {
+  const input  = document.getElementById('password-input');
+  const toggle = document.getElementById('pw-toggle');
+  if (input.type === 'password') {
+    input.type  = 'text';
+    toggle.textContent = '🙈';
+  } else {
+    input.type  = 'password';
+    toggle.textContent = '👁';
+  }
+}
+
+function initPasswordGate() {
+  const stored = sessionStorage.getItem(PW_KEY) || localStorage.getItem(PW_KEY);
+  const role   = sessionStorage.getItem(ROLE_KEY)  || localStorage.getItem(ROLE_KEY);
+  const token  = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+  if (stored === 'authenticated' && token) {
+    isAdmin  = role === 'admin';
+    apiToken = token;
+    loadPrayers();
+  } else {
+    document.getElementById('password-gate').classList.add('show');
+    setTimeout(() => document.getElementById('password-input').focus(), 100);
+  }
+}
+
+// ── NAV MENU (mobile admin) ───────────────────────────
+function toggleNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  const isOpen = dropdown.classList.toggle('open');
+  btn.classList.toggle('active', isOpen);
+  btn.setAttribute('aria-expanded', isOpen);
+}
+function closeNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  if (!dropdown) return;
+  dropdown.classList.remove('open');
+  btn.classList.remove('active');
+  btn.setAttribute('aria-expanded', false);
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.nav-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeNavMenu();
+});
+
+// ── INIT ──────────────────────────────────────────────
+initPasswordGate();
+</script>
+</body>
+</html>

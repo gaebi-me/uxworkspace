@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jay's Driving Checklist</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card-bg: #ffffff;
+    --accent: #2b6cb0;
+    --text: #1a202c;
+    --muted: #718096;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 10px 10px 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+
+  .status {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+    margin-top: 4px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .status.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .status.error {
+    color: #c53030;
+    border-color: #c53030;
+  }
+
+  .sticky-bar .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .reset-btn:hover {
+    opacity: 0.7;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  .section h2 {
+    font-size: 0.85rem;
+    margin: 0 0 4px 0;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    background: var(--card-bg);
+  }
+
+  li.dragging {
+    opacity: 0.5;
+    background: #eef4fb;
+  }
+
+  .drag-handle {
+    flex-shrink: 0;
+    padding: 2px 6px 2px 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  li input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin-right: 8px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  li label {
+    flex: 1;
+    cursor: text;
+    outline: none;
+    padding: 2px 4px;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+
+  li label:focus {
+    background: #eef4fb;
+  }
+
+  li input[type="checkbox"]:checked + label {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  li .delete-btn {
+    flex-shrink: 0;
+    margin-left: 6px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  li .delete-btn:hover {
+    color: #c53030;
+  }
+
+  .add-btn {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 5px;
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .add-btn:hover {
+    background: #eef4fb;
+  }
+</style>
+</head>
+<body>
+
+<div class="sticky-bar">
+  <div class="row">
+    <h1>Jay's Driving Checklist</h1>
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <h2>Preparations</h2>
+    <ul id="list-prep"></ul>
+    <button class="add-btn" onclick="addItem('list-prep')">+ Add item</button>
+  </div>
+
+  <div class="section">
+    <h2>Before departure</h2>
+    <ul id="list-dep"></ul>
+    <button class="add-btn" onclick="addItem('list-dep')">+ Add item</button>
+  </div>
+
+  <div class="section">
+    <h2>After driving</h2>
+    <ul id="list-after"></ul>
+    <button class="add-btn" onclick="addItem('list-after')">+ Add item</button>
+  </div>
+
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycby3jgUxN4l7Wi9PZ332alO1k7kg_ntiM7rArTu9ywmpbcQFf7M08Ai6atxv7Jk3gfUj/exec';
+
+  const LIST_IDS = ['list-prep', 'list-dep', 'list-after'];
+
+  async function apiPost(action, payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, payload))
+    });
+    return res.json();
+  }
+
+  const statusEl = document.getElementById('status');
+
+  function setStatus(text, isError) {
+    if (!text) {
+      statusEl.classList.remove('visible');
+      return;
+    }
+    statusEl.textContent = text;
+    statusEl.classList.toggle('error', !!isError);
+    statusEl.classList.add('visible');
+    if (!isError) {
+      setTimeout(() => { if (statusEl.textContent === text) statusEl.classList.remove('visible'); }, 1500);
+    }
+  }
+
+  function createLi(item) {
+    const li = document.createElement('li');
+    li.dataset.dbId = item.id;
+
+    const uid = 'item-' + item.id;
+
+    const handle = document.createElement('span');
+    handle.className = 'drag-handle';
+    handle.textContent = '⠿';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = uid;
+    checkbox.checked = !!item.checked;
+    checkbox.addEventListener('change', async () => {
+      setStatus('Saving...');
+      const result = await apiPost('update', { id: item.id, fields: { checked: checkbox.checked } });
+      setStatus(result.error ? 'Save failed' : 'Saved', !!result.error);
+    });
+
+    const label = document.createElement('label');
+    label.setAttribute('for', uid);
+    label.contentEditable = 'true';
+    label.textContent = item.text;
+    label.addEventListener('click', e => e.preventDefault());
+    label.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        label.blur();
+      }
+    });
+    label.addEventListener('blur', async () => {
+      const text = label.textContent.trim() || 'Untitled';
+      label.textContent = text;
+      setStatus('Saving...');
+      const result = await apiPost('update', { id: item.id, fields: { text } });
+      setStatus(result.error ? 'Save failed' : 'Saved', !!result.error);
+    });
+
+    const del = document.createElement('button');
+    del.className = 'delete-btn';
+    del.innerHTML = '&times;';
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete this item?')) return;
+      setStatus('Deleting...');
+      const result = await apiPost('delete', { id: item.id });
+      if (result.error) {
+        setStatus('Delete failed', true);
+        return;
+      }
+      li.remove();
+      setStatus('Deleted');
+    });
+
+    li.appendChild(handle);
+    li.appendChild(checkbox);
+    li.appendChild(label);
+    li.appendChild(del);
+
+    attachDrag(handle, li);
+
+    return li;
+  }
+
+  function renderList(listId, items) {
+    const ul = document.getElementById(listId);
+    ul.innerHTML = '';
+    items.forEach(item => ul.appendChild(createLi(item)));
+  }
+
+  async function loadState() {
+    setStatus('Loading...');
+    let data;
+    try {
+      const res = await fetch(API_URL);
+      data = await res.json();
+    } catch (e) {
+      setStatus('Failed to load — check connection', true);
+      return;
+    }
+    LIST_IDS.forEach(listId => {
+      renderList(listId, data.filter(row => row.list_id === listId).sort((a, b) => a.position - b.position));
+    });
+    setStatus('');
+  }
+
+  async function addItem(listId) {
+    const ul = document.getElementById(listId);
+    const position = ul.children.length;
+    setStatus('Adding...');
+    const result = await apiPost('insert', { list_id: listId, text: 'New item', position });
+    if (!result.id) {
+      setStatus('Add failed', true);
+      return;
+    }
+    const li = createLi({ id: result.id, list_id: listId, text: 'New item', checked: false, position });
+    ul.appendChild(li);
+    setStatus('');
+    const label = li.querySelector('label');
+    label.focus();
+    document.execCommand('selectAll', false, null);
+  }
+
+  function attachDrag(handle, li) {
+    handle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const ul = li.parentElement;
+      li.classList.add('dragging');
+
+      function onMove(ev) {
+        const y = ev.clientY;
+        const siblings = Array.from(ul.children).filter(c => c !== li);
+        let next = null;
+        for (const sib of siblings) {
+          const box = sib.getBoundingClientRect();
+          if (y < box.top + box.height / 2) {
+            next = sib;
+            break;
+          }
+        }
+        ul.insertBefore(li, next);
+      }
+
+      async function onUp() {
+        li.classList.remove('dragging');
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        setStatus('Saving order...');
+        const updates = Array.from(ul.children).map((child, index) => ({ id: child.dataset.dbId, position: index }));
+        const result = await apiPost('reorder', { updates });
+        setStatus(result.error ? 'Save failed' : 'Saved', !!result.error);
+      }
+
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    setStatus('Resetting...');
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => (cb.checked = false));
+    const result = await apiPost('reset', {});
+    setStatus(result.error ? 'Reset failed' : 'Reset', !!result.error);
+  });
+
+  loadState();
+</script>
+
+</body>
+</html>

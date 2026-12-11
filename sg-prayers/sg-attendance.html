@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SG Attendance</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙋</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #2563EB; --blue-dark: #1D4ED8; --blue-light: #EFF6FF; --blue-mid: #BFDBFE;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --green: #16A34A; --green-light: #DCFCE7; --green-mid: #BBF7D0;
+  --amber: #D97706; --amber-light: #FFFBEB; --amber-mid: #FDE68A;
+  --teal: #0D9488; --teal-light: #F0FDFA; --teal-mid: #99F6E4;
+  --purple: #7C3AED; --purple-light: #EDE9FE; --purple-mid: #C4B5FD;
+  --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-300: #D1D5DB;
+  --gray-400: #6B7280; --gray-500: #6B7280; --gray-600: #4B5563;
+  --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+  --white: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 32px rgba(0,0,0,0.12);
+  --shadow-xl: 0 20px 48px rgba(0,0,0,0.16);
+  --radius: 10px; --radius-lg: 16px;
+  --font-display: 'Lora', serif; --font-body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+
+/* ── HEADER ── */
+header {
+  background: var(--white); border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm);
+}
+h1.header-title { margin: 0; padding: 0; }
+.header-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--gray-900); }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 18px; border-radius: 8px;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; border: none; outline: none;
+}
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+.btn-ghost { background: transparent; color: var(--gray-500); border: 1.5px solid var(--gray-200); }
+.btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #B91C1C; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.btn-full { width: 100%; }
+
+/* ── NAV ── */
+.nav-links {
+  display: flex; align-items: center; gap: 4px;
+}
+.nav-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 8px;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  color: var(--gray-600); text-decoration: none;
+  border: 1.5px solid transparent; transition: all 0.15s; white-space: nowrap;
+}
+.nav-link:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+.nav-link.current { color: var(--blue); background: var(--blue-light); border-color: var(--blue-mid); pointer-events: none; }
+
+/* Mobile menu */
+.nav-menu-wrap { display: none; position: relative; }
+.nav-menu-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 36px; padding: 0 14px;
+  border-radius: 8px; border: 1.5px solid var(--gray-300);
+  background: white; color: var(--gray-700);
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.nav-menu-btn:hover, .nav-menu-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.nav-dropdown {
+  display: none; position: absolute; top: calc(100% + 8px); right: 0;
+  background: white; border: 1px solid var(--gray-200); border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08); min-width: 160px; padding: 6px; z-index: 200;
+}
+.nav-dropdown.open { display: block; }
+.nav-dropdown a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-radius: 7px;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  color: var(--gray-700); text-decoration: none; transition: background 0.12s;
+}
+.nav-dropdown a:hover { background: var(--gray-100); color: var(--gray-900); }
+
+@media (max-width: 520px) {
+  .nav-links { display: none; }
+  .nav-menu-wrap { display: block; }
+}
+
+
+/* ── PAGE ── */
+.page-body { max-width: 860px; margin: 0 auto; padding: 24px 24px 60px; }
+
+/* ── SUNDAY TABS ── */
+.sunday-tabs-wrap {
+  margin-bottom: 24px;
+}
+.sunday-tabs-label {
+  font-size: 12px; font-weight: 600; color: var(--gray-400);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.sunday-tabs-scroll {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; scroll-snap-type: x mandatory;
+}
+.sunday-tabs-scroll::-webkit-scrollbar { height: 3px; }
+.sunday-tabs-scroll::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 10px; }
+.sunday-tab {
+  flex-shrink: 0; scroll-snap-align: start;
+  padding: 8px 16px; border-radius: 100px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--gray-200);
+  background: white; color: var(--gray-600);
+  transition: all 0.15s; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.sunday-tab:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.sunday-tab.active { background: var(--blue); color: white; border-color: var(--blue); }
+.sunday-tab.has-data { border-color: var(--green-mid); }
+.sunday-tab.has-data:not(.active) { color: var(--green); background: var(--green-light); }
+.sunday-tab .tab-label { font-size: 13px; font-weight: 700; }
+.sunday-tab .tab-sub { font-size: 10px; font-weight: 500; opacity: 0.75; }
+
+/* ── SAVE BAR ── */
+.save-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius); padding: 12px 18px;
+  margin-bottom: 18px; box-shadow: var(--shadow-sm);
+  gap: 12px; flex-wrap: wrap;
+}
+.save-bar-date { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--gray-900); }
+.save-bar-status { font-size: 12px; color: var(--gray-400); }
+.save-bar-status.saved { color: var(--green); font-weight: 600; }
+
+/* ── SUMMARY STRIP ── */
+.summary-strip { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.summary-card {
+  flex: 1; min-width: 110px;
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius); padding: 12px 16px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
+}
+.summary-label { font-size: 10px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; }
+.summary-value { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--gray-900); line-height: 1; }
+.summary-sub   { font-size: 11px; color: var(--gray-400); line-height: 1.3; }
+.summary-card.green  { border-color: var(--green-mid);   background: var(--green-light); }
+.summary-card.green  .summary-value { color: var(--green); }
+.summary-card.red    { border-color: #FECACA;             background: var(--red-light); }
+.summary-card.red    .summary-value { color: var(--red); }
+.summary-card.purple { border-color: var(--gray-200);    background: var(--gray-50); }
+.summary-card.purple .summary-value { color: var(--gray-700); }
+.summary-card.teal   { border-color: var(--gray-200);    background: var(--gray-50); }
+.summary-card.teal   .summary-value { color: var(--gray-700); }
+.summary-card.blue   { border-color: var(--blue-mid);    background: var(--blue-light); }
+.summary-card.blue   .summary-value { color: var(--blue); }
+.summary-card[onclick] { transition: all 0.15s; }
+.summary-card[onclick]:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* ── GROUP TABS ── */
+.group-tabs { display: flex; gap: 8px; }
+.group-tab {
+  padding: 7px 20px; border-radius: 100px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--gray-200);
+  background: white; color: var(--gray-500); transition: all 0.15s;
+}
+.group-tab:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.group-tab.active-onsite { background: var(--blue); color: white; border-color: var(--blue); }
+.group-tab.active-online { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* ── MEMBER ROWS ── */
+.members-panel {
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.members-panel-header {
+  padding: 10px 20px; border-bottom: 1px solid var(--gray-100);
+  font-size: 12px; font-weight: 700; color: var(--gray-400);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.member-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--gray-100);
+  transition: background 0.12s;
+}
+.member-row:last-child { border-bottom: none; }
+.member-row:hover { background: var(--gray-50); }
+.member-row.status-absent { background: var(--red-light); }
+
+.member-name {
+  font-size: 14px; font-weight: 600; color: var(--gray-800);
+  display: flex; align-items: center; gap: 8px; min-width: 100px;
+}
+.member-badges { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.mbadge {
+  font-size: 11px; font-weight: 600; border-radius: 100px;
+  padding: 2px 9px; border: 1px solid transparent;
+  background: transparent; color: var(--gray-400);
+}
+.mbadge-absent      { background: var(--red-light);    color: var(--red);    border-color: #FECACA; }
+.mbadge-online      { background: var(--blue-light);   color: var(--blue);   border-color: var(--blue-mid); }
+.mbadge-facilitator { background: var(--teal-light);   color: var(--teal);   border-color: var(--teal-mid); }
+.mbadge-guest       { background: var(--purple-light); color: var(--purple); border-color: var(--purple-mid); }
+
+/* Status icon buttons */
+.status-control { display: flex; gap: 4px; align-items: center; }
+.status-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 8px;
+  font-size: 15px; cursor: pointer;
+  border: 1.5px solid transparent; transition: all 0.15s;
+  background: transparent; color: var(--gray-300);
+}
+.status-btn:hover { background: var(--gray-100); color: var(--gray-500); }
+.status-btn.active-absent      { background: var(--red-light);    color: var(--red);    border-color: #FECACA; }
+.status-btn.active-guest       { background: var(--purple-light); color: var(--purple); border-color: var(--purple-mid); }
+.status-btn.active-facilitator { background: var(--teal-light);   color: var(--teal);   border-color: var(--teal-mid); }
+.status-btn.active-online      { background: var(--blue-light);   color: var(--blue);   border-color: var(--blue-mid); }
+
+/* Guest counter */
+.guest-count-wrap { display: flex; align-items: center; gap: 4px; }
+.guest-count-btn {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--purple-mid); background: white;
+  color: var(--purple); font-size: 15px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; transition: background 0.12s;
+}
+.guest-count-btn:hover { background: var(--purple-light); }
+.guest-count-num { font-size: 13px; font-weight: 700; color: var(--purple); min-width: 18px; text-align: center; }
+
+/* Future-absence row */
+.future-absence-row {
+  padding: 0 20px 12px; border-bottom: 1px solid var(--gray-100);
+  background: var(--amber-light); display: none;
+}
+.future-absence-row.visible { display: block; }
+.future-sundays-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.future-sunday-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px 3px 10px;
+  background: white; color: var(--amber);
+  border: 1.5px solid var(--amber-mid); border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+}
+.future-sunday-chip button {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--amber); font-size: 12px; line-height: 1; padding: 0;
+}
+.future-sunday-chip button:hover { color: var(--red); }
+.future-absence-add { display: flex; gap: 6px; align-items: center; padding-top: 8px; flex-wrap: wrap; }
+.future-sunday-select {
+  padding: 5px 9px; border: 1.5px solid var(--amber-mid);
+  border-radius: 7px; font-family: var(--font-body); font-size: 12px;
+  color: var(--gray-800); outline: none; background: white; cursor: pointer;
+}
+.future-sunday-select:focus { border-color: var(--amber); }
+.future-label { font-size: 11px; font-weight: 700; color: var(--amber); margin-bottom: 0; }
+
+/* ── PAST SESSIONS ── */
+.session-card {
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-lg); overflow: hidden;
+  margin-bottom: 10px; box-shadow: var(--shadow-sm); transition: box-shadow 0.2s;
+}
+.session-card:hover { box-shadow: var(--shadow-md); }
+.session-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px; cursor: pointer; user-select: none; gap: 10px;
+}
+.session-header:hover { background: var(--gray-50); }
+.session-header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; flex-wrap: wrap; }
+.session-date { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--gray-900); }
+.session-stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.stat-chip { font-size: 11px; font-weight: 600; border-radius: 100px; padding: 2px 9px; border: 1px solid transparent; }
+.stat-present     { background: var(--green-light);   color: var(--green);   border-color: var(--green-mid); }
+.stat-absent      { background: var(--red-light);     color: var(--red);     border-color: #FECACA; }
+.stat-guest       { background: var(--purple-light);  color: var(--purple);  border-color: var(--purple-mid); }
+.stat-facilitator { background: var(--teal-light);    color: var(--teal);    border-color: var(--teal-mid); }
+.stat-total       { background: var(--gray-100);      color: var(--gray-600); border-color: var(--gray-200); }
+.session-chevron { color: var(--gray-400); transition: transform 0.2s; flex-shrink: 0; }
+.session-card.open .session-chevron { transform: rotate(180deg); }
+.session-body { display: none; padding: 14px 18px 18px; border-top: 1px solid var(--gray-100); }
+.session-card.open .session-body { display: block; }
+.att-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.att-table th { text-align: left; font-size: 11px; font-weight: 700; color: var(--gray-400); padding: 0 0 8px; border-bottom: 1px solid var(--gray-200); text-transform: uppercase; letter-spacing: 0.04em; }
+.att-table td { padding: 8px 0; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+.att-table tr:last-child td { border-bottom: none; }
+.att-name { font-weight: 600; color: var(--gray-800); }
+.att-status-cell { text-align: right; }
+.att-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 100px; padding: 2px 9px; font-size: 11px; font-weight: 600; }
+.att-present     { background: var(--green-light);  color: var(--green); }
+.att-absent      { background: var(--red-light);    color: var(--red); }
+.att-guest       { background: var(--purple-light); color: var(--purple); }
+.att-facilitator { background: var(--teal-light);   color: var(--teal); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 60px 24px; color: var(--gray-400); }
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state h3 { font-family: var(--font-display); font-size: 18px; color: var(--gray-600); margin-bottom: 8px; }
+.empty-state p { font-size: 14px; }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); z-index: 200;
+  align-items: center; justify-content: center;
+  padding: 20px; backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease;
+}
+.modal-backdrop.open { display: flex; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.modal {
+  background: var(--white); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl); width: 100%; max-width: 380px;
+  animation: slideUp 0.2s ease; overflow: hidden;
+  display: flex; flex-direction: column; max-height: 90vh;
+}
+.modal-body { padding: 28px 24px; overflow-y: auto; flex: 1; text-align: center; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--gray-100); display: flex; gap: 10px; flex-shrink: 0; justify-content: center; }
+.confirm-icon { font-size: 40px; margin-bottom: 12px; }
+.confirm-modal h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+.confirm-modal p { font-size: 14px; color: var(--gray-500); line-height: 1.5; }
+
+.mm-section-title { font-size:11px; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.06em; margin:14px 0 8px; }
+.mm-section-title:first-child { margin-top:0; }
+.mm-add { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-bottom:6px; }
+.mm-input { height:34px; padding:0 10px; font:inherit; font-size:14px; color:var(--gray-900); background:var(--white); border:1.5px solid var(--gray-200); border-radius:8px; }
+.mm-input:focus { outline:none; border-color:var(--blue); }
+#mm-new-name { flex:1 1 140px; min-width:0; }
+.mm-field { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--gray-500); }
+.mm-check { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--gray-700); cursor:pointer; }
+.mm-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--gray-100); }
+.mm-row:last-child { border-bottom:none; }
+.mm-name { flex:1 1 120px; min-width:0; font-size:14px; font-weight:600; color:var(--gray-900); }
+.mm-sub { display:block; font-size:12px; font-weight:400; color:var(--gray-400); margin-top:1px; }
+.mm-row.left .mm-name { color:var(--gray-500); }
+.mm-leave { flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; background:var(--gray-100); border-radius:8px; font-size:12px; color:var(--gray-500); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--gray-900); color: white;
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
+  z-index: 999; transform: translateY(80px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex; align-items: center; gap: 8px; max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: #059669; }
+.toast.error   { background: var(--red); }
+
+/* ── PASSWORD GATE ── */
+.password-gate {
+  display: none; position: fixed; inset: 0;
+  background: var(--gray-50); z-index: 9999;
+  align-items: center; justify-content: center; padding: 24px;
+}
+.password-gate.show { display: flex; }
+.password-card {
+  background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl);
+  padding: 40px 36px; width: 100%; max-width: 380px; text-align: center;
+}
+.password-icon { font-size: 40px; margin-bottom: 16px; }
+.password-card h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+.password-card p { font-size: 14px; color: var(--gray-500); margin-bottom: 24px; line-height: 1.5; }
+.password-input-wrap { position: relative; margin-bottom: 16px; }
+.password-input {
+  width: 100%; padding: 12px 44px 12px 16px;
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  font-family: var(--font-body); font-size: 15px; color: var(--gray-800);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  text-align: center; letter-spacing: 0.05em;
+}
+.password-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.password-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); animation: shake 0.3s ease; }
+.password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; color: var(--gray-400); font-size: 16px; padding: 4px; }
+.password-error { font-size: 13px; color: var(--red); margin-bottom: 12px; min-height: 18px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* ── SUMMARY ── */
+.sum-member-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--gray-100);
+}
+.sum-member-row:last-child { border-bottom: none; }
+.sum-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--gray-100); color: var(--gray-500);
+  font-size: 12px; font-weight: 700; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sum-info { flex: 1; min-width: 0; }
+.sum-name { font-size: 14px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+.sum-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.sum-bar-bg { flex: 1; height: 5px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+.sum-bar-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.4s; }
+.sum-bar-fill.low { background: var(--red); }
+.sum-bar-fill.mid { background: var(--amber); }
+.sum-pct { font-size: 12px; font-weight: 700; color: var(--gray-500); min-width: 32px; text-align: right; }
+.sum-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.sum-chip { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 100px; border: 1px solid transparent; }
+.sum-chip-onsite { background: var(--green-light); color: var(--green); border-color: var(--green-mid); }
+.sum-chip-online { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+.sum-chip-absent { background: var(--red-light); color: var(--red); border-color: #FECACA; }
+.sum-chip-fac    { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); }
+.sum-sort-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.sum-sort-btn { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--gray-200); background: white; color: var(--gray-500); font-family: var(--font-body); }
+.sum-sort-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header { padding: 0 14px; }
+  .header-title { font-size: 15px; }
+  .page-body { padding: 14px 12px 40px; }
+  .members-panel-header, .member-row { grid-template-columns: 130px 1fr; }
+  .member-row { padding: 10px 14px; }
+  .future-absence-row { padding: 0 14px 10px; }
+  .session-header { padding: 11px 14px; }
+  .session-body { padding: 10px 14px 14px; }
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:4px;padding:8px 16px;background:var(--blue);color:white;border-radius:6px;font-size:14px;font-weight:500;z-index:9999;text-decoration:none" onfocus="this.style.left='4px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+
+<!-- PASSWORD GATE -->
+<div class="password-gate" id="password-gate">
+  <div class="password-card">
+    <div class="password-icon">🙋</div>
+    <h2>SG Attendance</h2>
+    <p>Enter the password to access the attendance tracker.</p>
+    <div class="password-input-wrap">
+      <input class="password-input" id="password-input" type="password"
+        placeholder="Enter password"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+        autocomplete="current-password"
+        aria-label="Password">
+      <button type="button" class="password-toggle" onclick="togglePasswordVisibility()" id="pw-toggle" title="Show/hide" aria-label="Show or hide password">👁</button>
+    </div>
+    <div class="password-error" id="password-error"></div>
+    <button type="button" class="btn btn-primary btn-full" onclick="checkPassword()">Enter</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1 class="header-title">SG Attendance
+    <span id="admin-badge" style="display:none;font-size:11px;font-weight:600;background:#FEF3C7;color:#92400E;border-radius:100px;padding:2px 10px;margin-left:8px;vertical-align:middle;">Admin</span>
+  </h1>
+  <div class="header-actions">
+    <!-- Desktop nav links -->
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="small-group-prayers.html" class="nav-link">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M 15 3 C 13.355469 3 12 4.355469 12 6 L 12.015625 5.835938 L 11.03125 11.746094 L 9.140625 16.917969 C 9.105469 16.964844 9.0625 17 9 17 L 8 17 L 8 16 L 3 16 L 3 29 L 8 29 L 8 26 L 11.925781 26 C 13.570313 26 15.050781 25.203125 16 23.964844 C 16.949219 25.203125 18.429688 26 20.074219 26 L 24 26 L 24 29 L 29 29 L 29 16 L 24 16 L 24 17 L 23 17 C 22.9375 17 22.894531 16.964844 22.859375 16.917969 L 20.96875 11.746094 L 19.984375 5.835938 L 20 6 C 20 4.355469 18.644531 3 17 3 C 16.660156 3 16.3125 3.066406 16 3.226563 C 15.6875 3.066406 15.339844 3 15 3 Z M 14.964844 5.015625 C 14.984375 5.160156 15 5.488281 15 6 L 15 21.4375 C 14.722656 22.921875 13.445313 24 11.925781 24 L 8 24 L 8 19 L 9 19 C 9.785156 19 10.515625 18.574219 10.902344 17.890625 L 10.941406 17.816406 L 12.96875 12.253906 L 14 6.082031 L 14 6 C 14 5.449219 14.421875 5.035156 14.964844 5.015625 Z M 17.035156 5.015625 C 17.578125 5.035156 18 5.449219 18 6 L 18 6.082031 L 19.03125 12.253906 L 21.058594 17.816406 L 21.097656 17.890625 C 21.484375 18.574219 22.214844 19 23 19 L 24 19 L 24 24 L 20.074219 24 C 18.554688 24 17.277344 22.921875 17 21.4375 L 17 6 C 17 5.488281 17.015625 5.160156 17.035156 5.015625 Z M 5 18 L 6 18 L 6 27 L 5 27 Z M 26 18 L 27 18 L 27 27 L 26 27 Z"/></svg>
+        Prayers
+      </a>
+      <a href="activities.html" class="nav-link">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Activities
+      </a>
+    </nav>
+    <!-- Mobile menu -->
+    <div class="nav-menu-wrap">
+      <button type="button" class="nav-menu-btn" id="nav-menu-btn" onclick="toggleNavMenu()" aria-label="Navigation menu" aria-haspopup="true" aria-expanded="false">
+        Menu
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <a href="small-group-prayers.html">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M 15 3 C 13.355469 3 12 4.355469 12 6 L 12.015625 5.835938 L 11.03125 11.746094 L 9.140625 16.917969 C 9.105469 16.964844 9.0625 17 9 17 L 8 17 L 8 16 L 3 16 L 3 29 L 8 29 L 8 26 L 11.925781 26 C 13.570313 26 15.050781 25.203125 16 23.964844 C 16.949219 25.203125 18.429688 26 20.074219 26 L 24 26 L 24 29 L 29 29 L 29 16 L 24 16 L 24 17 L 23 17 C 22.9375 17 22.894531 16.964844 22.859375 16.917969 L 20.96875 11.746094 L 19.984375 5.835938 L 20 6 C 20 4.355469 18.644531 3 17 3 C 16.660156 3 16.3125 3.066406 16 3.226563 C 15.6875 3.066406 15.339844 3 15 3 Z M 14.964844 5.015625 C 14.984375 5.160156 15 5.488281 15 6 L 15 21.4375 C 14.722656 22.921875 13.445313 24 11.925781 24 L 8 24 L 8 19 L 9 19 C 9.785156 19 10.515625 18.574219 10.902344 17.890625 L 10.941406 17.816406 L 12.96875 12.253906 L 14 6.082031 L 14 6 C 14 5.449219 14.421875 5.035156 14.964844 5.015625 Z M 17.035156 5.015625 C 17.578125 5.035156 18 5.449219 18 6 L 18 6.082031 L 19.03125 12.253906 L 21.058594 17.816406 L 21.097656 17.890625 C 21.484375 18.574219 22.214844 19 23 19 L 24 19 L 24 24 L 20.074219 24 C 18.554688 24 17.277344 22.921875 17 21.4375 L 17 6 C 17 5.488281 17.015625 5.160156 17.035156 5.015625 Z M 5 18 L 6 18 L 6 27 L 5 27 Z M 26 18 L 27 18 L 27 27 L 26 27 Z"/></svg>
+          Prayers
+        </a>
+        <a href="activities.html">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Activities
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main-content">
+<div class="page-body">
+
+  <!-- Sunday Tabs -->
+  <div class="sunday-tabs-wrap">
+    <div class="sunday-tabs-label">Select Sunday</div>
+    <div class="sunday-tabs-scroll" id="sunday-tabs"></div>
+  </div>
+
+  <!-- Editor (hidden until tab selected) -->
+  <div id="editor-wrap" style="display:none">
+
+    <!-- Summary -->
+    <div class="summary-strip">
+      <div class="summary-card green" id="card-onsite" onclick="filterGroup('onsite')" style="cursor:pointer">
+        <div class="summary-label">On Site</div>
+        <div class="summary-value" id="sum-present">0</div>
+        <div class="summary-sub">members</div>
+      </div>
+      <div class="summary-card blue" id="card-online" onclick="filterGroup('online')" style="cursor:pointer">
+        <div class="summary-label">Online</div>
+        <div class="summary-value" id="sum-online">0</div>
+        <div class="summary-sub">members</div>
+      </div>
+      <div class="summary-card teal">
+        <div class="summary-label">Facilitators</div>
+        <div class="summary-value" id="sum-facilitator">—</div>
+        <div class="summary-sub" id="sum-facilitator-names" style="font-size:10px;line-height:1.4"></div>
+      </div>
+      <div class="summary-card purple">
+        <div class="summary-label">Guests</div>
+        <div class="summary-value" id="sum-guests">0</div>
+        <div class="summary-sub">total guests</div>
+      </div>
+      <div class="summary-card red" id="card-absent" onclick="filterGroup('absent')" style="cursor:pointer">
+        <div class="summary-label">Not Coming</div>
+        <div class="summary-value" id="sum-absent">0</div>
+        <div class="summary-sub">members</div>
+      </div>
+      <div class="summary-card blue" id="card-all" onclick="filterGroup('all')" style="cursor:pointer">
+        <div class="summary-label">Total</div>
+        <div class="summary-value" id="sum-total">0</div>
+        <div class="summary-sub">incl. guests</div>
+      </div>
+    </div>
+
+    <!-- Members -->
+    <div style="width:100%;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+      <span id="filter-label" style="font-size:12px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em">All Members</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openMembersModal()" style="height:34px">👥 Members</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openSummaryModal()" style="height:34px">📊 Summary</button>
+        <button type="button" class="btn btn-primary btn-sm" id="save-btn" onclick="saveCurrentSession()" style="height:34px">Save</button>
+      </div>
+    </div>
+    <div class="members-panel">
+      <div class="members-panel-header">
+        <span>Name</span>
+        <span>Status</span>
+      </div>
+      <div id="member-rows-all"></div>
+    </div>
+  </div>
+
+  <!-- Past Sessions (hidden — data kept in memory/localStorage) -->
+  <div id="sessions-list" style="display:none"></div>
+
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="modal-backdrop" id="modal-summary">
+  <div class="modal" style="max-width:520px;max-height:88vh;">
+    <div style="padding:20px 24px 14px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div>
+        <div style="font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--gray-900)">Attendance Summary</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:2px" id="summary-meta"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-summary')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px 20px;text-align:left;">
+      <div id="summary-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBERS MODAL -->
+<div class="modal-backdrop" id="modal-members">
+  <div class="modal" style="max-width:520px;max-height:88vh;">
+    <div style="padding:20px 24px 14px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div>
+        <div style="font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--gray-900)">Members</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:2px" id="members-meta"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-members')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px 20px;text-align:left;">
+      <div class="mm-section-title">Add a person</div>
+      <div class="mm-add">
+        <input type="text" id="mm-new-name" class="mm-input" placeholder="Name" maxlength="40" aria-label="New member name"
+          onkeydown="if(event.key==='Enter') addMember()">
+        <label class="mm-field">Starts
+          <select id="mm-new-from" class="mm-input" aria-label="First Sunday"></select>
+        </label>
+        <label class="mm-check"><input type="checkbox" id="mm-new-online"> Online</label>
+        <button type="button" class="btn btn-primary btn-sm" id="mm-add-btn" onclick="addMember()">Add</button>
+      </div>
+      <div id="members-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal-backdrop" id="modal-delete-session">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="confirm-icon">🗑️</div>
+      <h3>Delete Session</h3>
+      <p>Delete the session for <strong id="delete-session-label"></strong>?</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-delete-session')">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmDeleteSession()">Delete</button>
+    </div>
+  </div>
+</div>
+
+</main><!-- end #main-content -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+const API_URL     = 'https://script.google.com/macros/s/AKfycbw-Tcam7olHdsg0_nFso24hKWLQ-yatCBt45h4OLOAV7rWpjbXkKel2LLw418MHRtL6FQ/exec';
+const SESSION_VER = '2';
+const STORAGE_KEY = 'sg-attendance-v2';
+
+(function(){
+  const v = localStorage.getItem('sg-ver');
+  if(v !== SESSION_VER){ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sg-ver', SESSION_VER); }
+})();
+
+// ── STATE ─────────────────────────────────────────────
+let isAdmin  = false;
+let apiToken = '';
+let sessions = [];          // [{date, records:[{name,status,guests}]}]
+let currentDate    = '';
+// Online group (alphabetical) — used as default online flag
+const ONLINE_MEMBERS = ['Benny','Mary','Michelle','Morita','Rory','Steph'];
+const ONLINE_DEFAULTS = new Set(ONLINE_MEMBERS);
+// MEMBERS is populated dynamically from the Members sheet via getMembers
+// ALL_MEMBERS = everyone who has ever been on the roster (merged with the Members sheet on load)
+let ALL_MEMBERS = ['Byron','Cha','Diane','Hanna','Isaiah','Jay','JC','Joyce',
+  'Kryz','Louis','Luther','Maria','Mau','Mickey','Monique','Norah','Raine',
+  'Sawako','Takahiro','Takako','Tetsuko','Tomo','Yuhee','Yuri',
+  ...ONLINE_MEMBERS];
+const BUILTIN_MEMBERS = new Set(ALL_MEMBERS);   // names in this file can be marked as left, not removed
+// Membership windows (YYYY-MM-DD, inclusive). `until` = last attendance, `from` = first attendance.
+// To retire a member, add  Name: { until: 'last-date' }  — history before that date is kept.
+let MEMBER_DATES = {
+  'Byron':   { until: '2026-08-23' },
+  'Tetsuko': { until: '2026-08-23' },
+  'Cha':     { until: '2026-09-20' },
+  'Norah':   { until: '2026-09-20' },
+  'Diane':   { until: '2026-09-20' },
+  'Maria':   { from:  '2026-10-04' },
+};
+function isMemberOn(name, date){
+  const w = MEMBER_DATES[name];
+  if(!w || !date) return true;
+  if(w.from  && date < w.from)  return false;
+  if(w.until && date > w.until) return false;
+  return true;
+}
+function membersOn(date){ return ALL_MEMBERS.filter(n => isMemberOn(n, date)); }
+// MEMBERS = roster for the Sunday currently open in the editor
+let MEMBERS = membersOn(todayYMD());
+let memberStatus      = {};  // {name: 'present'|'absent'|'guest'} — only absent/guest/present
+let memberOnline      = {};  // {name: boolean} — independent toggle
+let memberFacilitator = {};  // {name: boolean} — independent toggle
+let memberGuests      = {};  // {name: number}
+let futureAbsences = {};    // {name: Set<YYYY-MM-DD>}
+let currentGroup   = 'onsite'; // which tab is active
+let deletingSessionDate = null;
+
+// ── HELPERS ───────────────────────────────────────────
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function toYMD(val){
+  if(!val) return '';
+  const s = String(val).trim();
+  // Already YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  // Parse any other format (e.g. "Sun May 31 2026 00:00:00 GMT+0900")
+  const d = new Date(s);
+  if(!isNaN(d)) return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return s;
+}
+
+function todayYMD(){
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+
+function fmtDate(d){
+  if(!d) return '';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function fmtTabLabel(d){
+  // "May 24" style
+  if(!d) return '';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function fmtDateShort(d){
+  if(!d) return '';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+// ── GENERATE SUNDAYS ──────────────────────────────────
+// All Sundays for the current calendar year
+function generateSundays(){
+  const sundays = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const year = today.getFullYear();
+
+  // First Sunday of the year
+  const jan1 = new Date(year, 0, 1);
+  const firstSunday = new Date(jan1);
+  firstSunday.setDate(jan1.getDate() + ((7 - jan1.getDay()) % 7));
+
+  const d = new Date(firstSunday);
+  while(d.getFullYear() === year){
+    const ymd = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    sundays.push(ymd);
+    d.setDate(d.getDate() + 7);
+  }
+  return sundays;
+}
+
+// ── SUNDAY TABS ───────────────────────────────────────
+function renderSundayTabs(){
+  const container = document.getElementById('sunday-tabs');
+  const sundays   = generateSundays();
+  const today     = todayYMD();
+  const savedDates = new Set(sessions.map(s => s.date));
+
+  container.innerHTML = '';
+  sundays.forEach(ymd => {
+    const btn = document.createElement('button');
+    const isCurrent = ymd === currentDate;
+    const hasSave   = savedDates.has(ymd);
+    const isToday   = ymd === today;
+    const isPast    = ymd < today;
+    const isFuture  = ymd > today;
+
+    btn.className = `sunday-tab${isCurrent?' active':''}${hasSave&&!isCurrent?' has-data':''}`;
+    btn.innerHTML = `<span class="tab-label">${fmtTabLabel(ymd)}</span>`;
+    btn.onclick = () => selectTab(ymd);
+    container.appendChild(btn);
+
+    // Scroll active tab into view within the tab strip only (don't scroll the page)
+    if(isCurrent) setTimeout(() => {
+      const strip = document.getElementById('sunday-tabs');
+      if(strip){
+        // Use getBoundingClientRect for accurate position after layout
+        const btnRect  = btn.getBoundingClientRect();
+        const stripRect = strip.getBoundingClientRect();
+        strip.scrollLeft += btnRect.left - stripRect.left - (stripRect.width / 2) + (btnRect.width / 2);
+      }
+    }, 200);
+  });
+}
+
+function selectTab(ymd){
+  currentDate = ymd;
+  loadSessionIntoEditor(ymd);
+  renderSundayTabs();
+}
+
+// ── EDITOR ────────────────────────────────────────────
+function loadSessionIntoEditor(date){
+  memberStatus = {};
+  memberOnline = {};
+  memberFacilitator = {};
+  memberGuests = {};
+
+  const saved = sessions.find(s => s.date === date);
+
+  MEMBERS = membersOn(date);
+  MEMBERS.forEach(name => {
+    if(saved){
+      const rec = saved.records.find(r => r.name === name);
+      const rawStatus = rec ? (rec.status || 'present') : 'present';
+      // 'online' stored alone means online+present; 'online-facilitator' etc handled via isOnline flag
+      // Use saved isOnline if explicitly set (1), otherwise fall back to default
+      // If absent (Not Coming), Online must be false regardless of stored value
+      const baseStatus2 = (rawStatus === 'online' || rawStatus === 'facilitator') ? 'present' : rawStatus;
+      memberOnline[name]      = rec ? (baseStatus2 === 'absent' ? false : (rec.isOnline ? true : ONLINE_DEFAULTS.has(name))) : ONLINE_DEFAULTS.has(name);
+      memberFacilitator[name] = rec ? (rec.isFacilitator ? true : rawStatus === 'facilitator') : false;
+      memberStatus[name]      = baseStatus2;
+      memberGuests[name]      = rec ? (rec.guests || 0) : 0;
+    } else {
+      const fa = futureAbsences[name];
+      memberStatus[name]      = (fa && fa.has(date)) ? 'absent' : 'present';
+      memberOnline[name]      = ONLINE_DEFAULTS.has(name);
+      memberFacilitator[name] = false;
+      memberGuests[name]      = 0;
+    }
+  });
+
+  document.getElementById('editor-wrap').style.display = '';
+
+  const isSaved = !!sessions.find(s => s.date === date);
+  setSaveStatus(isSaved ? 'saved' : 'unsaved');
+
+  renderEditor();
+  updateSummary();
+}
+
+let currentFilter = 'all'; // 'all' | 'onsite' | 'online' | 'absent'
+
+function filterGroup(filter){
+  // Toggle off if same card clicked again
+  if(currentFilter === filter) filter = 'all';
+  currentFilter = filter;
+  const labels = { all:'All Members', onsite:'On Site', online:'Online', absent:'Not Coming' };
+  document.getElementById('filter-label').textContent = labels[filter] || 'All Members';
+  // Highlight active card
+  ['card-onsite','card-online','card-absent','card-all'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.outline = '';
+  });
+  const activeCard = { onsite:'card-onsite', online:'card-online', absent:'card-absent', all:'card-all' }[filter];
+  if(activeCard) document.getElementById(activeCard).style.outline = '2.5px solid var(--gray-500)';
+  renderEditor();
+}
+
+function renderEditor(){
+  const futureSundays = generateSundays().filter(s => s > (currentDate || ''));
+  const container = document.getElementById('member-rows-all');
+  container.innerHTML = '';
+
+  // Determine which members to show
+  let memberList;
+  if(currentFilter === 'onsite')      memberList = MEMBERS.filter(n => memberStatus[n] !== 'absent' && !memberOnline[n]);
+  else if(currentFilter === 'online') memberList = MEMBERS.filter(n => memberStatus[n] !== 'absent' && memberOnline[n]);
+  else if(currentFilter === 'absent') memberList = MEMBERS.filter(n => memberStatus[n] === 'absent');
+  else                                memberList = MEMBERS;
+
+  if(memberList.length === 0){
+    container.innerHTML = `<div style="padding:24px;text-align:center;color:var(--gray-400);font-size:14px">No members in this group</div>`;
+    return;
+  }
+
+  memberList.forEach(name => {
+    const status  = memberStatus[name] || 'present';
+    const guests  = memberGuests[name] || 0;
+    const fa      = futureAbsences[name] || new Set();
+
+    const row = document.createElement('div');
+    row.className = `member-row${status==='absent'?' status-absent':''}`;
+    row.id = `row-${name}`;
+    row.innerHTML = `
+      <div class="member-name">
+        ${escHtml(name)}
+        <div class="member-badges" id="badges-${name}">
+          ${memberBadgesHTML(name, status, guests)}
+        </div>
+      </div>
+      <div class="status-control" id="ctrl-${name}">
+        ${statusControlHTML(name, status, guests)}
+      </div>`;
+    container.appendChild(row);
+
+    const faRow = document.createElement('div');
+    faRow.className = `future-absence-row${status==='absent'?' visible':''}`;
+    faRow.id = `farow-${name}`;
+    const faChips = Array.from(fa).filter(d=>d!==currentDate).map(d=>`
+      <span class="future-sunday-chip">
+        ${fmtDateShort(d)}
+        <button type="button" onclick="removeFutureAbsence('${escHtml(name)}','${d}')" title="Remove" aria-label="Remove absence">✕</button>
+      </span>`).join('');
+    const futureSundayOpts = futureSundays.filter(s=>!fa.has(s))
+      .map(s=>`<option value="${s}">${fmtDateShort(s)}</option>`).join('');
+    faRow.innerHTML = `
+      <div class="future-absence-add">
+        <span class="future-label">📆 Also away on:</span>
+        <select class="future-sunday-select" id="fa-sel-${name}">
+          <option value="">Pick a Sunday…</option>
+          ${futureSundayOpts}
+        </select>
+        <button type="button" class="btn btn-sm" style="background:white;color:var(--amber);border:1.5px solid var(--amber-mid);padding:4px 10px;font-size:12px"
+          onclick="addFutureAbsence('${escHtml(name)}')">Add</button>
+      </div>
+      <div class="future-sundays-wrap">${faChips}</div>`;
+    container.appendChild(faRow);
+  });
+}
+
+function memberBadgesHTML(name, status, guests){
+  const isOnline      = !!memberOnline[name];
+  const isFacilitator = !!memberFacilitator[name];
+  const isAbsent      = status === 'absent';
+  const isGuest       = status === 'guest';
+  let badges = '';
+  if(isAbsent)      badges += `<span class="mbadge mbadge-absent">Not Coming</span>`;
+  if(isOnline)      badges += `<span class="mbadge mbadge-online">Online</span>`;
+  if(isFacilitator) badges += `<span class="mbadge mbadge-facilitator">Facilitator</span>`;
+  if(isGuest || (isAbsent && guests > 0)) badges += `<span class="mbadge mbadge-guest">+${guests} guest${guests!==1?'s':''}</span>`;
+  return badges;
+}
+
+function statusControlHTML(name, status, guests){
+  const isOnline      = !!memberOnline[name];
+  const isFacilitator = !!memberFacilitator[name];
+  const isGuest       = status === 'guest';
+  const isAbsent      = status === 'absent';
+  return `
+    <button type="button" class="status-btn ${isAbsent?'active-absent':''}" title="Not Coming" aria-label="Toggle not coming for ${escHtml(name)}"
+      onclick="toggleAbsent('${escHtml(name)}')">✗</button>
+    <button type="button" class="status-btn ${isGuest?'active-guest':''}" title="Guests" aria-label="Toggle guests for ${escHtml(name)}"
+      onclick="toggleGuest('${escHtml(name)}')">👥</button>
+    <button type="button" class="status-btn ${isFacilitator?'active-facilitator':''}" title="Facilitator" aria-label="Toggle facilitator for ${escHtml(name)}"
+      onclick="toggleFacilitator('${escHtml(name)}')">🎙</button>
+    <button type="button" class="status-btn ${isOnline?'active-online':''}" title="Online" aria-label="Toggle online for ${escHtml(name)}"
+      onclick="toggleOnline('${escHtml(name)}')">💻</button>
+    ${(isGuest || (isAbsent && guests > 0)) ? `
+    <div class="guest-count-wrap">
+      <button type="button" class="guest-count-btn" onclick="changeGuests('${escHtml(name)}',-1)" aria-label="Remove guest">−</button>
+      <span class="guest-count-num" id="gcount-${name}">${guests}</span>
+      <button type="button" class="guest-count-btn" onclick="changeGuests('${escHtml(name)}',1)" aria-label="Add guest">+</button>
+    </div>` : ''}`;
+}
+
+function toggleAbsent(name){
+  if(memberStatus[name] === 'absent'){
+    memberStatus[name] = 'present';
+  } else {
+    // Not Coming: clear facilitator & online, but keep guests (they may still send guests)
+    memberStatus[name]      = 'absent';
+    memberFacilitator[name] = false;
+    memberOnline[name]      = false;
+  }
+  refreshRow(name); markUnsaved(); updateSummary();
+}
+
+function toggleGuest(name){
+  if(memberGuests[name] > 0){
+    memberGuests[name] = 0;
+    // only reset status to present if not absent
+    if(memberStatus[name] !== 'absent') memberStatus[name] = 'present';
+  } else {
+    memberGuests[name] = 1;
+    // only set guest status if not absent (absent can still have guests)
+    if(memberStatus[name] !== 'absent') memberStatus[name] = 'guest';
+  }
+  refreshRow(name); markUnsaved(); updateSummary();
+}
+
+function toggleFacilitator(name){
+  memberFacilitator[name] = !memberFacilitator[name];
+  refreshRow(name); markUnsaved(); updateSummary();
+}
+
+function toggleOnline(name){
+  memberOnline[name] = !memberOnline[name];
+  refreshRow(name); markUnsaved(); updateSummary();
+}
+
+function refreshRow(name){
+  const status = memberStatus[name] || 'present';
+  const row = document.getElementById(`row-${name}`);
+  if(row) row.className = `member-row${status==='absent'?' status-absent':''}`;
+  const badges = document.getElementById(`badges-${name}`);
+  if(badges) badges.innerHTML = memberBadgesHTML(name, status, memberGuests[name]||0);
+  const ctrl = document.getElementById(`ctrl-${name}`);
+  if(ctrl) ctrl.innerHTML = statusControlHTML(name, status, memberGuests[name]||0);
+  const faRow = document.getElementById(`farow-${name}`);
+  if(faRow) faRow.classList.toggle('visible', status==='absent');
+}
+
+function changeGuests(name, delta){
+  memberGuests[name] = Math.max(0, (memberGuests[name]||0) + delta);
+  const el = document.getElementById(`gcount-${name}`);
+  if(el) el.textContent = memberGuests[name];
+  markUnsaved();
+  updateSummary();
+}
+
+function setSaveStatus(state){
+  const btn = document.getElementById('save-btn');
+  if(!btn) return;
+  btn.textContent = state === 'saving' ? 'Saving…' : 'Save';
+  btn.style.opacity = state === 'saving' ? '0.7' : '1';
+}
+function markUnsaved(){ setSaveStatus('unsaved'); }
+
+// ── FUTURE ABSENCES ───────────────────────────────────
+async function addFutureAbsence(name){
+  const sel = document.getElementById(`fa-sel-${name}`);
+  if(!sel || !sel.value) return;
+  const date = sel.value;
+  if(!futureAbsences[name]) futureAbsences[name] = new Set();
+  futureAbsences[name].add(date);
+  renderEditor();
+  updateSummary();
+
+  // Build the records for that future Sunday, merging with any existing saved session
+  const existing = sessions.find(s => s.date === date);
+  const records = membersOn(date).map(n => {
+    if(n === name){
+      // Mark this person absent, clear online/facilitator
+      return { name: n, status: 'absent', guests: 0, isOnline: 0, isFacilitator: 0 };
+    }
+    if(existing){
+      const rec = existing.records.find(r => r.name === n);
+      if(rec) return { name: n, status: rec.status||'present', guests: rec.guests||0, isOnline: rec.isOnline||0, isFacilitator: rec.isFacilitator||0 };
+    }
+    // No existing session — use defaults
+    return { name: n, status: 'present', guests: 0, isOnline: ONLINE_DEFAULTS.has(n) ? 1 : 0, isFacilitator: 0 };
+  });
+
+  try {
+    const res = await apiCall({ action:'addAttendance', date, records: JSON.stringify(records) });
+    if(res.error){ showToast('⚠ Could not save: ' + res.error, 'error'); return; }
+    // Update in-memory sessions
+    const sessionObj = { date, records };
+    const idx = sessions.findIndex(s => s.date === date);
+    if(idx > -1) sessions[idx] = sessionObj;
+    else { sessions.push(sessionObj); sessions.sort((a,b) => b.date.localeCompare(a.date)); }
+    renderSundayTabs();
+    renderPastSessions();
+    showToast(`✓ ${name} saved as away on ${fmtDateShort(date)}`, 'success');
+  } catch(e){
+    showToast('⚠ Could not save: ' + e.message, 'error');
+  }
+}
+
+async function removeFutureAbsence(name, date){
+  if(futureAbsences[name]) futureAbsences[name].delete(date);
+  renderEditor();
+  updateSummary();
+
+  // Update that Sunday's session — restore person to default present
+  const existing = sessions.find(s => s.date === date);
+  const records = membersOn(date).map(n => {
+    if(n === name){
+      return { name: n, status: 'present', guests: 0, isOnline: ONLINE_DEFAULTS.has(n) ? 1 : 0, isFacilitator: 0 };
+    }
+    if(existing){
+      const rec = existing.records.find(r => r.name === n);
+      if(rec) return { name: n, status: rec.status||'present', guests: rec.guests||0, isOnline: rec.isOnline||0, isFacilitator: rec.isFacilitator||0 };
+    }
+    return { name: n, status: 'present', guests: 0, isOnline: ONLINE_DEFAULTS.has(n) ? 1 : 0, isFacilitator: 0 };
+  });
+
+  try {
+    const res = await apiCall({ action:'addAttendance', date, records: JSON.stringify(records) });
+    if(res.error){ showToast('⚠ Could not update: ' + res.error, 'error'); return; }
+    const sessionObj = { date, records };
+    const idx = sessions.findIndex(s => s.date === date);
+    if(idx > -1) sessions[idx] = sessionObj;
+    else { sessions.push(sessionObj); sessions.sort((a,b) => b.date.localeCompare(a.date)); }
+    renderSundayTabs();
+    renderPastSessions();
+    showToast(`✓ ${name} removed from away on ${fmtDateShort(date)}`, '');
+  } catch(e){
+    showToast('⚠ Could not update: ' + e.message, 'error');
+  }
+}
+
+// ── SUMMARY ───────────────────────────────────────────
+function updateSummary(){
+  let present=0, absent=0, guests=0, online=0;
+  const facilitatorNames = [];
+  const absentNames = [];
+
+  MEMBERS.forEach(name => {
+    const s             = memberStatus[name] || 'present';
+    const isOnline      = !!memberOnline[name];
+    const isFacilitator = !!memberFacilitator[name];
+    if(s === 'absent'){
+      absent++;
+      absentNames.push(name);
+      guests += (memberGuests[name]||0);
+      return;
+    }
+    if(isOnline) online++;
+    else present++;
+    if(s === 'guest') guests += (memberGuests[name]||0);
+    if(isFacilitator) facilitatorNames.push(name);
+  });
+
+  document.getElementById('sum-online').textContent  = online;
+  document.getElementById('sum-present').textContent = present;
+  document.getElementById('sum-absent').textContent  = absent;
+  document.getElementById('sum-guests').textContent  = guests;
+  document.getElementById('sum-total').textContent   = present + online + guests;
+
+  const facEl = document.getElementById('sum-facilitator');
+  const facNames = document.getElementById('sum-facilitator-names');
+  if(facilitatorNames.length > 0){
+    facEl.textContent    = facilitatorNames.length;
+    facNames.textContent = facilitatorNames.join(', ');
+  } else {
+    facEl.textContent    = '—';
+    facNames.textContent = 'none yet';
+  }
+
+}
+
+// ── SAVE ─────────────────────────────────────────────
+async function saveCurrentSession(){
+  if(!currentDate){ showToast('No Sunday selected.','error'); return; }
+
+  const records = MEMBERS.map(name => ({
+    name,
+    status:       memberStatus[name] || 'present',
+    guests:       memberGuests[name] || 0,
+    isOnline:     memberOnline[name]      ? 1 : 0,
+    isFacilitator: memberFacilitator[name] ? 1 : 0,
+  }));
+
+  setSaveStatus('saving');
+
+  try {
+    const res = await apiCall({ action:'addAttendance', date: currentDate, records: JSON.stringify(records) });
+    if(res.error === 'Unauthorized'){
+      sessionStorage.clear(); localStorage.clear(); localStorage.setItem('sg-ver',SESSION_VER);
+      apiToken=''; showPasswordGate(); return;
+    }
+    if(res.error){
+      setSaveStatus('error');
+      showToast('⚠ Server error: ' + res.error, 'error');
+      return;
+    }
+    // Update in-memory sessions
+    const sessionObj = { date: currentDate, records };
+    const idx = sessions.findIndex(s => s.date === currentDate);
+    if(idx > -1) sessions[idx] = sessionObj;
+    else sessions.unshift(sessionObj);
+    sessions.sort((a,b) => b.date.localeCompare(a.date));
+
+    setSaveStatus('saved');
+    renderSundayTabs();
+    renderPastSessions();
+    showToast('✓ Saved to Google Sheets!', 'success');
+  } catch(e){
+    setSaveStatus('error');
+    showToast('⚠ Could not save: ' + e.message, 'error');
+  }
+}
+
+// ── PAST SESSIONS ─────────────────────────────────────
+function renderPastSessions(){
+  const list  = document.getElementById('sessions-list');
+  const today = todayYMD();
+  const saved = sessions.filter(s => s.date <= today);
+
+  if(saved.length === 0){
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🙋</div><h3>No sessions yet</h3><p>Pick a Sunday tab above to record attendance.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = saved.map(s => {
+    const present      = s.records.filter(r => !['absent','online'].includes(r.status)).length;
+    const online       = s.records.filter(r => r.status === 'online').length;
+    const absent       = s.records.filter(r => r.status === 'absent').length;
+    const guests       = s.records.reduce((sum,r) => sum + (r.guests||0), 0);
+    const facilitators = s.records.filter(r => r.status === 'facilitator').map(r=>r.name);
+    return `
+    <div class="session-card" id="sc-${s.date}">
+      <div class="session-header" onclick="toggleSession('${s.date}')">
+        <div class="session-header-left">
+          <div class="session-date">${fmtDate(s.date)}</div>
+          <div class="session-stats">
+            ${online>0 ? `<span class="stat-chip" style="background:var(--blue-light);color:var(--blue);border-color:var(--blue-mid)">💻 ${online}</span>` : ''}
+            <span class="stat-chip stat-present">✓ ${present} on site</span>
+            ${absent>0 ? `<span class="stat-chip stat-absent">✗ ${absent}</span>` : ''}
+            ${guests>0 ? `<span class="stat-chip stat-guest">👥 ${guests} guests</span>` : ''}
+            ${facilitators.length>0 ? `<span class="stat-chip stat-facilitator">🎙 ${facilitators.join(', ')}</span>` : ''}
+            <span class="stat-chip stat-total">${present+online+guests} total</span>
+          </div>
+        </div>
+        <svg class="session-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="session-body">
+        <table class="att-table">
+          <thead><tr><th>Name</th><th style="text-align:right">Status</th></tr></thead>
+          <tbody>
+            ${s.records.map(r=>`
+              <tr>
+                <td class="att-name">${escHtml(r.name)}</td>
+                <td class="att-status-cell">
+                  ${r.status==='absent'
+                    ? `<span class="att-badge att-absent">✗ Not Coming</span>`
+                    : r.status==='online'
+                      ? `<span class="att-badge" style="background:var(--blue-light);color:var(--blue)">💻 Online</span>`
+                      : r.status==='guest'
+                        ? `<span class="att-badge att-guest">👥 Present +${r.guests||0} guest${(r.guests||0)!==1?'s':''}</span>`
+                        : r.status==='facilitator'
+                          ? `<span class="att-badge att-facilitator">🎙 Facilitator</span>`
+                          : `<span class="att-badge att-present">✓ On Site</span>`}
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        ${isAdmin ? `
+        <div style="margin-top:12px;text-align:right">
+          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red)" onclick="openDeleteSession('${s.date}')">Delete Session</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSession(date){
+  const card = document.getElementById('sc-'+date);
+  if(card) card.classList.toggle('open');
+}
+
+// ── DELETE ────────────────────────────────────────────
+function openDeleteSession(date){
+  deletingSessionDate = date;
+  document.getElementById('delete-session-label').textContent = fmtDate(date);
+  openModal('modal-delete-session');
+}
+async function confirmDeleteSession(){
+  closeModal('modal-delete-session');
+  try {
+    await apiCall({ action:'deleteAttendance', date: deletingSessionDate });
+    sessions = sessions.filter(s => s.date !== deletingSessionDate);
+    renderSundayTabs();
+    renderPastSessions();
+    showToast('Session deleted.','');
+  } catch(e){
+    showToast('⚠ Could not delete. Check your connection.','error');
+  }
+}
+
+// ── API ───────────────────────────────────────────────
+async function apiCall(params){
+  if(!apiToken && params.action!=='login') throw new Error('No token');
+  const fp = apiToken ? {...params, token:apiToken} : params;
+  // Use POST for addAttendance to avoid URL length limits with large payloads
+  if(params.action === 'addAttendance'){
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(fp).toString()
+    });
+    return JSON.parse(await res.text());
+  }
+  const res = await fetch(API_URL+'?'+new URLSearchParams(fp).toString(),{redirect:'follow',cache:'no-store'});
+  return JSON.parse(await res.text());
+}
+
+async function loadSessions(){
+  sessions = [];
+  renderSundayTabs();
+  renderPastSessions();
+
+  // Compute current Sunday
+  const today = todayYMD();
+  const dt = new Date(today+'T00:00:00');
+  const currentSunday = new Date(dt);
+  currentSunday.setDate(dt.getDate() - dt.getDay());
+  const autoYmd = `${currentSunday.getFullYear()}-${String(currentSunday.getMonth()+1).padStart(2,'0')}-${String(currentSunday.getDate()).padStart(2,'0')}`;
+
+  const badge = document.getElementById('admin-badge');
+  if(badge) badge.style.display = isAdmin ? 'inline' : 'none';
+
+  // Load members list from sheet, then attendance data
+  try {
+    const mData = await apiCall({action:'getMembers'});
+    if (mData.members && mData.members.length > 0) {
+      // Merge sheet members with any existing names, preserving order, deduplicating
+      const sheetMembers = mData.members;
+      const merged = [...sheetMembers];
+      ALL_MEMBERS.forEach(n => { if (!merged.includes(n)) merged.push(n); });
+      ALL_MEMBERS = merged.sort((a,b) => a.localeCompare(b));
+    }
+    // Rows saved from the Members panel carry their own start / last-attendance dates
+    membersApiReady = Array.isArray(mData.details);
+    (mData.details || []).forEach(applyMemberDetail);
+  } catch(e) { /* fall back to hardcoded list */ }
+
+  // Load from Google Sheets, THEN auto-select so saved data is available
+  try {
+    const data = await apiCall({action:'getAttendance'});
+    if(data.error==='Unauthorized'){
+      sessionStorage.clear(); localStorage.clear(); localStorage.setItem('sg-ver',SESSION_VER);
+      apiToken=''; showPasswordGate(); return;
+    }
+    if(data.sessions && data.sessions.length > 0){
+      sessions = data.sessions.map(s=>({
+        date: toYMD(s.date),
+        records: (s.records||[]).filter(r => isMemberOn(String(r.name||''), toYMD(s.date))).map(r=>({
+          name:     String(r.name||''),
+          status:   String(r.status||'present'),
+          guests:   Number(r.guests||0),
+          isOnline:      (r.isOnline || String(r.status||'').includes('online'))      ? 1 : 0,
+          isFacilitator: (r.isFacilitator || String(r.status||'').includes('facilitator')) ? 1 : 0,
+        }))
+      }));
+      sessions.sort((a,b) => b.date.localeCompare(a.date));
+
+      // Rebuild futureAbsences from future sessions loaded from Sheets
+      futureAbsences = {};
+      const today2 = todayYMD();
+      sessions.forEach(s => {
+        if(s.date <= today2) return; // only future Sundays
+        (s.records||[]).forEach(r => {
+          if(r.status === 'absent'){
+            if(!futureAbsences[r.name]) futureAbsences[r.name] = new Set();
+            futureAbsences[r.name].add(s.date);
+          }
+        });
+      });
+
+      renderSundayTabs();
+      renderPastSessions();
+    }
+  } catch(e){ showToast('⚠ Could not load from Google Sheets. Check connection.','error'); }
+
+  // Auto-select current Sunday AFTER sessions are loaded, then scroll page to top
+  selectTab(autoYmd);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ── MEMBERS (add / mark as left) ──────────────────────
+let membersApiReady = false;   // true once the Apps Script supports saveMember
+let leavingName     = null;    // member whose "last attendance" picker is open
+let removingName    = null;    // member whose "remove" confirmation is open
+
+function applyMemberDetail(m){
+  if(!m || !m.name || !m.managed) return;   // unmanaged rows keep the built-in defaults
+  if(!ALL_MEMBERS.includes(m.name)){ ALL_MEMBERS.push(m.name); ALL_MEMBERS.sort((a,b) => a.localeCompare(b)); }
+  const w = {};
+  if(m.from)  w.from  = m.from;
+  if(m.until) w.until = m.until;
+  if(w.from || w.until) MEMBER_DATES[m.name] = w; else delete MEMBER_DATES[m.name];
+  if(m.online) ONLINE_DEFAULTS.add(m.name); else ONLINE_DEFAULTS.delete(m.name);
+}
+
+// Re-apply the roster to the open Sunday without discarding unsaved edits
+function refreshRoster(){
+  sessions.forEach(s => { s.records = s.records.filter(r => isMemberOn(r.name, s.date)); });
+  MEMBERS = membersOn(currentDate);
+  MEMBERS.forEach(name => {
+    if(memberStatus[name] !== undefined) return;
+    const fa = futureAbsences[name];
+    memberStatus[name]      = (fa && fa.has(currentDate)) ? 'absent' : 'present';
+    memberOnline[name]      = ONLINE_DEFAULTS.has(name);
+    memberFacilitator[name] = false;
+    memberGuests[name]      = 0;
+  });
+  renderEditor();
+  updateSummary();
+  renderPastSessions();
+}
+
+function sundayOptions(list, selected){
+  return list.map(s => `<option value="${s}"${s===selected?' selected':''}>${fmtDateShort(s)}</option>`).join('');
+}
+
+function openMembersModal(){
+  leavingName = null; removingName = null;
+  const sundays = generateSundays();
+  const def = sundays.includes(currentDate) ? currentDate : (sundays.find(s => s >= todayYMD()) || sundays[sundays.length-1]);
+  document.getElementById('mm-new-from').innerHTML = sundayOptions(sundays, def);
+  document.getElementById('mm-new-name').value = '';
+  document.getElementById('mm-new-online').checked = false;
+  renderMembersModal();
+  openModal('modal-members');
+}
+
+function renderMembersModal(){
+  const today   = todayYMD();
+  const sundays = generateSundays();
+  const left    = ALL_MEMBERS.filter(n => (MEMBER_DATES[n]||{}).until && MEMBER_DATES[n].until < today);
+  const current = ALL_MEMBERS.filter(n => !left.includes(n));
+  document.getElementById('members-meta').textContent =
+    `${current.length} current · ${left.length} left the group`;
+
+  // Default "last attendance" = the Sunday before the one being edited
+  const pastSundays = sundays.filter(s => s <= today);
+  const defLast = [...pastSundays].reverse().find(s => s < (currentDate || today)) || pastSundays[pastSundays.length-1] || sundays[0];
+
+  const curRows = current.map(n => {
+    const w = MEMBER_DATES[n] || {};
+    const notes = [];
+    if(ONLINE_DEFAULTS.has(n)) notes.push('Online');
+    if(w.from && w.from > today) notes.push('Starts ' + fmtDateShort(w.from));
+    else if(w.from) notes.push('Since ' + fmtDateShort(w.from));
+    if(w.until) notes.push('Leaving after ' + fmtDateShort(w.until));
+    const leaving  = leavingName === n;
+    const removing = removingName === n;
+    return `
+      <div class="mm-row">
+        <div class="mm-name">${escHtml(n)}${notes.length ? `<span class="mm-sub">${notes.join(' · ')}</span>` : ''}</div>
+        ${(leaving || removing || BUILTIN_MEMBERS.has(n)) ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="startRemove('${escHtml(n)}')">Remove</button>`}
+        ${(leaving || removing) ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="startLeave('${escHtml(n)}')">Left group</button>`}
+        ${removing ? removeConfirmHTML(n) : ''}
+        ${leaving ? `
+        <div class="mm-leave">
+          <span>Last attendance</span>
+          <select class="mm-input" id="mm-leave-date" aria-label="Last attendance for ${escHtml(n)}">${sundayOptions(pastSundays.filter(s => !w.from || s >= w.from), defLast)}</select>
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmLeave('${escHtml(n)}')">Mark as left</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="startLeave(null)">Cancel</button>
+        </div>` : ''}
+      </div>`;
+  }).join('');
+
+  const leftRows = left.map(n => `
+      <div class="mm-row left">
+        <div class="mm-name">${escHtml(n)}<span class="mm-sub">Last attended ${fmtDateShort(MEMBER_DATES[n].until)}</span></div>
+        ${(removingName === n || BUILTIN_MEMBERS.has(n)) ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="startRemove('${escHtml(n)}')">Remove</button>`}
+        ${removingName === n ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="restoreMember('${escHtml(n)}')">Restore</button>`}
+        ${removingName === n ? removeConfirmHTML(n) : ''}
+      </div>`).join('');
+
+  document.getElementById('members-content').innerHTML =
+    `<div class="mm-section-title">Current members</div>${curRows || '<div class="mm-sub">None</div>'}` +
+    (left.length ? `<div class="mm-section-title">Left the group</div>${leftRows}` : '');
+}
+
+function startLeave(name){ leavingName = name; removingName = null; renderMembersModal(); }
+function startRemove(name){ removingName = name; leavingName = null; renderMembersModal(); }
+
+function removeConfirmHTML(n){
+  return `
+        <div class="mm-leave">
+          <span>Remove ${escHtml(n)} from the member list completely?</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmRemove('${escHtml(n)}')">Remove</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="startRemove(null)">Cancel</button>
+        </div>`;
+}
+
+async function confirmRemove(name){
+  try {
+    const res = await apiCall({ action:'deleteMember', name });
+    if(res.error && res.error !== 'Member not found'){
+      throw new Error(String(res.error).startsWith('Unknown action') ? 'Update the Apps Script (appscript.js) and redeploy it first' : res.error);
+    }
+    ALL_MEMBERS = ALL_MEMBERS.filter(n => n !== name);
+    delete MEMBER_DATES[name];
+    ONLINE_DEFAULTS.delete(name);
+    [memberStatus, memberOnline, memberFacilitator, memberGuests, futureAbsences].forEach(o => { delete o[name]; });
+    removingName = null;
+    refreshRoster();
+    renderMembersModal();
+    showToast(`✓ ${name} removed`, 'success');
+  } catch(e){ showToast('⚠ Could not remove: ' + e.message, 'error'); }
+}
+
+async function saveMemberRemote(name, from, until, online){
+  const res = await apiCall({ action:'saveMember', name, from: from||'', until: until||'', online: online ? 'yes' : '' });
+  if(res.error){
+    if(String(res.error).startsWith('Unknown action'))
+      throw new Error('Update the Apps Script (appscript.js) and redeploy it first');
+    throw new Error(res.error);
+  }
+  applyMemberDetail(res.member || { name, from, until, online: online?1:0, managed:1 });
+}
+
+async function addMember(){
+  const input = document.getElementById('mm-new-name');
+  const name  = input.value.replace(/['"<>&|]/g,'').replace(/\s+/g,' ').trim();
+  if(!name){ showToast('Enter a name.','error'); input.focus(); return; }
+  const dup = ALL_MEMBERS.find(n => n.toLowerCase() === name.toLowerCase());
+  if(dup){
+    const gone = (MEMBER_DATES[dup]||{}).until;
+    showToast(gone ? `${dup} is under "Left the group" — use Restore.` : `${dup} is already a member.`, 'error');
+    return;
+  }
+  const from   = document.getElementById('mm-new-from').value;
+  const online = document.getElementById('mm-new-online').checked;
+  const btn = document.getElementById('mm-add-btn');
+  btn.disabled = true;
+  try {
+    await saveMemberRemote(name, from, '', online);
+    input.value = '';
+    refreshRoster();
+    renderMembersModal();
+    showToast(`✓ ${name} added from ${fmtDateShort(from)}`, 'success');
+  } catch(e){ showToast('⚠ Could not add: ' + e.message, 'error'); }
+  btn.disabled = false;
+}
+
+async function confirmLeave(name){
+  const until = document.getElementById('mm-leave-date').value;
+  if(!until) return;
+  const w = MEMBER_DATES[name] || {};
+  try {
+    await saveMemberRemote(name, w.from || '', until, ONLINE_DEFAULTS.has(name));
+    leavingName = null;
+    refreshRoster();
+    renderMembersModal();
+    showToast(`✓ ${name} marked as left · last attended ${fmtDateShort(until)}`, 'success');
+  } catch(e){ showToast('⚠ Could not save: ' + e.message, 'error'); }
+}
+
+async function restoreMember(name){
+  const w = MEMBER_DATES[name] || {};
+  try {
+    await saveMemberRemote(name, w.from || '', '', ONLINE_DEFAULTS.has(name));
+    renderMembersModal();
+    showToast(`✓ ${name} restored`, 'success');
+    loadSessions();   // reload so their earlier records come back
+  } catch(e){ showToast('⚠ Could not restore: ' + e.message, 'error'); }
+}
+
+// ── SUMMARY MODAL ─────────────────────────────────────
+let summarySort = 'name'; // 'name' | 'present' | 'absent' | 'guests' | 'facilitated'
+
+function openSummaryModal(){
+  renderSummary();
+  openModal('modal-summary');
+}
+
+function renderSummary(){
+  const today = todayYMD();
+  const pastSessions = sessions.filter(s => s.date <= today);
+  const total = pastSessions.length;
+
+  document.getElementById('summary-meta').textContent =
+    `${total} session${total!==1?'s':''} recorded this year`;
+
+  // Build stats per member
+  const stats = ALL_MEMBERS.map(name => {
+    let onsite=0, online=0, absent=0, facilitated=0, guests=0;
+    // Only count Sundays this person was actually a member
+    const mySessions = pastSessions.filter(s => isMemberOn(name, s.date));
+    const total = mySessions.length;
+    mySessions.forEach(s => {
+      const rec = s.records.find(r => r.name === name);
+      if(!rec){ onsite++; return; } // default present if no record
+      const isFac = rec.isFacilitator ? true : false;
+      if(rec.status === 'absent') absent++;
+      else if(rec.isOnline) online++;
+      else onsite++;
+      if(isFac) facilitated++;
+      guests += (rec.guests||0);
+    });
+    const attended = onsite + online;
+    const pct = total > 0 ? Math.round((attended / total) * 100) : 0;
+    return { name, onsite, online, absent, facilitated, guests, attended, pct, total };
+  }).filter(m => m.total > 0 || isMemberOn(m.name, today));
+
+  // Filter & sort by tab
+  let filtered;
+  if(summarySort === 'present')     { filtered = stats.filter(s => s.absent === 0).sort((a,b) => b.pct - a.pct); }
+  else if(summarySort === 'absent') { filtered = stats.filter(s => s.absent > 0).sort((a,b) => b.absent - a.absent); }
+  else if(summarySort === 'guests') { filtered = stats.filter(s => s.guests > 0).sort((a,b) => b.guests - a.guests); }
+  else if(summarySort === 'facilitated') { filtered = stats.filter(s => s.facilitated > 0).sort((a,b) => b.facilitated - a.facilitated); }
+  else { filtered = stats.sort((a,b) => a.name.localeCompare(b.name)); }
+
+  const initials = name => name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const avatarColors = ['#EFF6FF','#F0FDFA','#EDE9FE','#FEF3C7','#FEF2F2'];
+  const textColors   = ['#1D4ED8','#0D9488','#7C3AED','#D97706','#DC2626'];
+
+  // Average attendance
+  const avgPct = (total > 0 && stats.length > 0) ? Math.round(stats.reduce((s,m) => s + m.pct, 0) / stats.length) : 0;
+  const topCard = `
+    <div style="background:var(--gray-100);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:16px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px">Avg Attendance</div>
+        <div style="font-size:28px;font-weight:700;color:var(--gray-900);line-height:1">${avgPct}%</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:2px">on site + online</div>
+      </div>
+      <div style="flex:1;height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;">
+        <div style="width:${avgPct}%;height:100%;background:${avgPct>=75?'var(--green)':avgPct>=50?'var(--amber)':'var(--red)'};border-radius:4px;"></div>
+      </div>
+    </div>`;
+
+  const sortBar = `
+    ${topCard}
+    <div class="sum-sort-bar">
+      <button type="button" class="sum-sort-btn ${summarySort==='name'?'active':''}" onclick="setSummarySort('name')">All</button>
+      <button type="button" class="sum-sort-btn ${summarySort==='present'?'active':''}" onclick="setSummarySort('present')">Always present</button>
+      <button type="button" class="sum-sort-btn ${summarySort==='absent'?'active':''}" onclick="setSummarySort('absent')">Most absent</button>
+      <button type="button" class="sum-sort-btn ${summarySort==='guests'?'active':''}" onclick="setSummarySort('guests')">Top Inviters</button>
+      <button type="button" class="sum-sort-btn ${summarySort==='facilitated'?'active':''}" onclick="setSummarySort('facilitated')">Facilitated</button>
+    </div>`;
+
+  const rows = filtered.map((s, i) => {
+    const ci = i % avatarColors.length;
+    const barClass = s.pct >= 75 ? '' : s.pct >= 50 ? 'mid' : 'low';
+    return `
+      <div class="sum-member-row">
+        <div class="sum-avatar" style="background:${avatarColors[ci]};color:${textColors[ci]}">${initials(s.name)}</div>
+        <div class="sum-info">
+          <div class="sum-name">${escHtml(s.name)}</div>
+          <div class="sum-bar-wrap">
+            <div class="sum-bar-bg"><div class="sum-bar-fill ${barClass}" style="width:${s.pct}%"></div></div>
+            <span class="sum-pct">${s.pct}%</span>
+          </div>
+          <div class="sum-chips">
+            ${summarySort === 'name' ? `
+              ${s.onsite>0  ? `<span class="sum-chip sum-chip-onsite">✓ ${s.onsite} on site</span>` : ''}
+              ${s.online>0  ? `<span class="sum-chip sum-chip-online">💻 ${s.online} online</span>` : ''}
+              ${s.absent>0  ? `<span class="sum-chip sum-chip-absent">✗ ${s.absent} absent</span>` : ''}
+              ${s.facilitated>0 ? `<span class="sum-chip sum-chip-fac">🎙 ${s.facilitated}×</span>` : ''}
+              ${s.guests>0  ? `<span class="sum-chip" style="background:var(--purple-light);color:var(--purple);border-color:var(--purple-mid)">👥 ${s.guests} guests</span>` : ''}
+            ` : summarySort === 'present' ? `
+              ${s.onsite>0  ? `<span class="sum-chip sum-chip-onsite">✓ ${s.onsite} on site</span>` : ''}
+              ${s.online>0  ? `<span class="sum-chip sum-chip-online">💻 ${s.online} online</span>` : ''}
+            ` : summarySort === 'absent' ? `
+              ${s.absent>0  ? `<span class="sum-chip sum-chip-absent">✗ ${s.absent} absent</span>` : ''}
+            ` : summarySort === 'facilitated' ? `
+              ${s.facilitated>0 ? `<span class="sum-chip sum-chip-fac">🎙 ${s.facilitated}×</span>` : ''}
+            ` : summarySort === 'guests' ? `
+              ${s.guests>0  ? `<span class="sum-chip" style="background:var(--purple-light);color:var(--purple);border-color:var(--purple-mid)">👥 ${s.guests} guests</span>` : ''}
+            ` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('summary-content').innerHTML = sortBar + rows;
+}
+
+function setSummarySort(sort){
+  summarySort = sort;
+  renderSummary();
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); }));
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){
+    const o=document.querySelector('.modal-backdrop.open');
+    if(o){ o.classList.remove('open'); return; }
+  }
+});
+
+// ── TOAST ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── DEVTOOLS BLOCK ────────────────────────────────────
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('keydown', e=>{
+  if(e.key==='F12'){e.preventDefault();return false;}
+  if(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key.toUpperCase())){e.preventDefault();return false;}
+  if(e.ctrlKey&&e.key.toUpperCase()==='U'){e.preventDefault();return false;}
+  if(e.metaKey&&e.altKey&&e.key.toUpperCase()==='I'){e.preventDefault();return false;}
+});
+
+// ── PASSWORD GATE ─────────────────────────────────────
+const PW_KEY='sg-auth', ROLE_KEY='sg-role', TOKEN_KEY='sg-token';
+function showPasswordGate(){
+  document.getElementById('password-gate').classList.add('show');
+  setTimeout(()=>document.getElementById('password-input').focus(),100);
+}
+async function checkPassword(){
+  const input=document.getElementById('password-input');
+  const error=document.getElementById('password-error');
+  const val=input.value.trim(); if(!val) return;
+  const btn=document.querySelector('.password-gate .btn-primary');
+  btn.textContent='Checking...'; btn.disabled=true;
+  try {
+    const res=await fetch(`${API_URL}?action=login&password=${encodeURIComponent(val)}&origin=${encodeURIComponent(window.location.origin)}`);
+    const data=await res.json();
+    if(data.success){
+      if(data.role!=='admin'){
+        error.textContent='Access restricted to admins only.';
+        input.classList.add('error'); input.value='';
+        setTimeout(()=>input.classList.remove('error'),400);
+        setTimeout(()=>input.focus(),100);
+        btn.textContent='Enter'; btn.disabled=false;
+        return;
+      }
+      isAdmin=true; apiToken=data.token;
+      sessionStorage.setItem(PW_KEY,'authenticated'); sessionStorage.setItem(ROLE_KEY,data.role); sessionStorage.setItem(TOKEN_KEY,data.token);
+      localStorage.setItem(PW_KEY,'authenticated'); localStorage.setItem(ROLE_KEY,data.role); localStorage.setItem(TOKEN_KEY,data.token);
+      document.getElementById('password-gate').classList.remove('show');
+      error.textContent='';
+      loadSessions();
+    } else {
+      error.textContent=data.error||'Incorrect password.';
+      input.classList.add('error'); input.value='';
+      setTimeout(()=>input.classList.remove('error'),400);
+      setTimeout(()=>input.focus(),100);
+    }
+  } catch(e){ error.textContent='Connection error.'; }
+  btn.textContent='Enter'; btn.disabled=false;
+}
+function togglePasswordVisibility(){
+  const i=document.getElementById('password-input'),t=document.getElementById('pw-toggle');
+  if(i.type==='password'){i.type='text';t.textContent='🙈';}else{i.type='password';t.textContent='👁';}
+}
+function initPasswordGate(){
+  const stored=sessionStorage.getItem(PW_KEY)||localStorage.getItem(PW_KEY);
+  const role=sessionStorage.getItem(ROLE_KEY)||localStorage.getItem(ROLE_KEY);
+  const token=sessionStorage.getItem(TOKEN_KEY)||localStorage.getItem(TOKEN_KEY);
+  if(stored==='authenticated'&&token&&role==='admin'){ isAdmin=true; apiToken=token; loadSessions(); }
+  else showPasswordGate();
+}
+
+// ── NAV MENU (mobile) ────────────────────────────────
+function toggleNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  const isOpen = dropdown.classList.toggle('open');
+  btn.classList.toggle('active', isOpen);
+  btn.setAttribute('aria-expanded', isOpen);
+}
+function closeNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  if (!dropdown) return;
+  dropdown.classList.remove('open');
+  btn.classList.remove('active');
+  btn.setAttribute('aria-expanded', false);
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.nav-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeNavMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const dd = document.getElementById('nav-dropdown');
+    if (dd && dd.classList.contains('open')) { closeNavMenu(); return; }
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────
+initPasswordGate();
+</script>
+</body>
+</html>

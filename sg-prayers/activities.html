@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Group Activities</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #2563EB;
+    --blue-dark: #1D4ED8;
+    --blue-light: #EFF6FF;
+    --blue-mid: #BFDBFE;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --purple: #7C3AED;
+    --purple-light: #EDE9FE;
+    --purple-mid: #C4B5FD;
+    --amber: #D97706;
+    --amber-light: #FEF3C7;
+    --amber-mid: #FDE68A;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #6B7280;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+    --shadow-xl: 0 20px 48px rgba(0,0,0,0.16), 0 8px 16px rgba(0,0,0,0.08);
+    --radius: 10px;
+    --radius-lg: 16px;
+    --font-display: 'Lora', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  h1.header-title { margin: 0; padding: 0; }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    outline: none;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+  .btn-outline { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-300); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #B91C1C; }
+  .btn-ghost { background: transparent; color: var(--gray-500); border: 1.5px solid var(--gray-200); }
+  .btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-full { width: 100%; }
+
+  /* ── NAV ── */
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 8px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    color: var(--gray-600); text-decoration: none;
+    border: 1.5px solid transparent; transition: all 0.15s; white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+  .nav-link.current { color: var(--blue); background: var(--blue-light); border-color: var(--blue-mid); pointer-events: none; }
+
+  /* Mobile menu — only shown on small screens when admin */
+  .nav-menu-wrap { display: none; position: relative; }
+  .nav-menu-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 36px; padding: 0 14px;
+    border-radius: 8px; border: 1.5px solid var(--gray-300);
+    background: white; color: var(--gray-700);
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .nav-menu-btn:hover, .nav-menu-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .nav-dropdown {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0;
+    background: white; border: 1px solid var(--gray-200); border-radius: 10px;
+    box-shadow: var(--shadow-md); min-width: 160px; padding: 6px; z-index: 200;
+  }
+  .nav-dropdown.open { display: block; }
+  .nav-dropdown a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 7px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    color: var(--gray-700); text-decoration: none; transition: background 0.12s;
+  }
+  .nav-dropdown a:hover { background: var(--gray-100); color: var(--gray-900); }
+
+  @media (max-width: 520px) {
+    header.admin-nav .nav-links { display: none; }
+    header.admin-nav .nav-menu-wrap { display: block; }
+  }
+
+  /* ── MAIN CONTENT ── */
+  .page-body {
+    max-width: 900px;
+    margin: 32px auto;
+    padding: 0 24px 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  /* ── SECTION ── */
+  .act-section { margin-bottom: 32px; }
+  .act-section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 18px; font-weight: 700; color: var(--gray-900);
+    margin-bottom: 12px;
+  }
+
+  /* ── ACTIVITY LIST ── */
+  .act-list {
+    background: white; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .act-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 20px; border-bottom: 1px solid var(--gray-100);
+    transition: background 0.12s;
+  }
+  .act-row:last-child { border-bottom: none; }
+  .act-row:hover { background: var(--gray-50); }
+  .act-row.past { opacity: 0.6; }
+
+  .act-date-box {
+    flex-shrink: 0; width: 52px; text-align: center;
+    background: var(--gray-100); border-radius: 10px; padding: 6px 4px;
+  }
+  .act-date-day { font-size: 20px; font-weight: 700; color: var(--gray-800); line-height: 1; }
+  .act-date-mon { font-size: 10px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .act-date-yr  { font-size: 10px; font-weight: 600; color: var(--gray-400); margin-top: 1px; }
+
+  .act-info { flex: 1; min-width: 0; }
+  .act-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 3px; }
+  .act-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .act-meta-item { font-size: 12px; color: var(--gray-400); display: flex; align-items: center; gap: 3px; }
+  .act-note { font-size: 12px; color: var(--gray-500); margin-top: 3px; font-style: italic; }
+
+  .act-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 60px 24px; color: var(--gray-400);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state h3 { font-family: var(--font-display); font-size: 20px; color: var(--gray-600); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── MODAL BACKDROP ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── MODAL ── */
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    width: 100%;
+    max-width: 440px;
+    animation: slideUp 0.2s ease;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-400);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    font-size: 18px;
+  }
+  .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+  .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-100); display: flex; gap: 10px; flex-shrink: 0; background: var(--white); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    background: white;
+    resize: none;
+  }
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .form-textarea { min-height: 80px; }
+  /* Date + Time row */
+  .date-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; box-sizing: border-box; }
+  .date-time-row .form-group { min-width: 0; width: 100%; }
+  .act-dt-input { height: 42px; padding: 0 10px; box-sizing: border-box; width: 100%; }
+  input[type="date"].act-dt-input { padding: 0 4px 0 10px; width: calc(100% - 17px); }
+  @media (max-width: 520px) {
+    .date-time-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-modal { max-width: 360px; }
+  .confirm-modal .modal-body { text-align: center; padding: 28px 24px 20px; }
+  .confirm-icon { font-size: 40px; margin-bottom: 12px; }
+  .confirm-modal h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .confirm-modal p { font-size: 14px; color: var(--gray-500); line-height: 1.5; }
+  .confirm-modal .modal-footer { justify-content: center; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gray-900);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #059669; }
+  .toast.error { background: var(--red); }
+
+  /* ── PASSWORD GATE ── */
+  .password-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--gray-50);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .password-gate.show { display: flex; }
+  .password-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .password-icon { font-size: 40px; margin-bottom: 16px; }
+  .password-card h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 6px;
+  }
+  .password-card p {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .password-input-wrap { position: relative; margin-bottom: 16px; }
+  .password-input {
+    width: 100%;
+    padding: 12px 44px 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .password-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .password-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); animation: shake 0.3s ease; }
+  .password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-400);
+    font-size: 16px;
+    padding: 4px;
+  }
+  .password-error {
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 0 16px; }
+    .header-title { font-size: 16px; }
+    .page-body { padding: 20px 16px 40px; }
+    .modal { max-width: 100%; }
+    .act-row { padding: 12px 14px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:4px;padding:8px 16px;background:var(--blue);color:white;border-radius:6px;font-size:14px;font-weight:500;z-index:9999;text-decoration:none" onfocus="this.style.left='4px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+
+<!-- PASSWORD GATE -->
+<div class="password-gate" id="password-gate">
+  <div class="password-card">
+    <div class="password-icon">🎉</div>
+    <h2>Small Group Activities</h2>
+    <p>Enter the password to access the activities board.</p>
+    <div class="password-input-wrap">
+      <input
+        class="password-input"
+        id="password-input"
+        type="password"
+        placeholder="Enter password"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+        aria-label="Password"
+        autocomplete="current-password"
+      >
+      <button type="button" class="password-toggle" onclick="togglePasswordVisibility()" id="pw-toggle" title="Show/hide" aria-label="Show or hide password">👁</button>
+    </div>
+    <div class="password-error" id="password-error"></div>
+    <button type="button" class="btn btn-primary btn-full" onclick="checkPassword()">Enter</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1 class="header-title">SG Activities <span id="admin-badge" style="display:none;font-size:11px;font-weight:600;background:#FEF3C7;color:#92400E;border-radius:100px;padding:2px 10px;margin-left:8px;vertical-align:middle;">Admin</span></h1>
+  <div class="header-actions">
+    <!-- Desktop nav links -->
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="small-group-prayers.html" class="nav-link">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M 15 3 C 13.355469 3 12 4.355469 12 6 L 12.015625 5.835938 L 11.03125 11.746094 L 9.140625 16.917969 C 9.105469 16.964844 9.0625 17 9 17 L 8 17 L 8 16 L 3 16 L 3 29 L 8 29 L 8 26 L 11.925781 26 C 13.570313 26 15.050781 25.203125 16 23.964844 C 16.949219 25.203125 18.429688 26 20.074219 26 L 24 26 L 24 29 L 29 29 L 29 16 L 24 16 L 24 17 L 23 17 C 22.9375 17 22.894531 16.964844 22.859375 16.917969 L 20.96875 11.746094 L 19.984375 5.835938 L 20 6 C 20 4.355469 18.644531 3 17 3 C 16.660156 3 16.3125 3.066406 16 3.226563 C 15.6875 3.066406 15.339844 3 15 3 Z M 14.964844 5.015625 C 14.984375 5.160156 15 5.488281 15 6 L 15 21.4375 C 14.722656 22.921875 13.445313 24 11.925781 24 L 8 24 L 8 19 L 9 19 C 9.785156 19 10.515625 18.574219 10.902344 17.890625 L 10.941406 17.816406 L 12.96875 12.253906 L 14 6.082031 L 14 6 C 14 5.449219 14.421875 5.035156 14.964844 5.015625 Z M 17.035156 5.015625 C 17.578125 5.035156 18 5.449219 18 6 L 18 6.082031 L 19.03125 12.253906 L 21.058594 17.816406 L 21.097656 17.890625 C 21.484375 18.574219 22.214844 19 23 19 L 24 19 L 24 24 L 20.074219 24 C 18.554688 24 17.277344 22.921875 17 21.4375 L 17 6 C 17 5.488281 17.015625 5.160156 17.035156 5.015625 Z M 5 18 L 6 18 L 6 27 L 5 27 Z M 26 18 L 27 18 L 27 27 L 26 27 Z"/></svg>
+        Prayers
+      </a>
+      <a href="sg-attendance.html" class="nav-link" id="nav-attendance-link" style="display:none">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Attendance
+      </a>
+    </nav>
+    <!-- Mobile menu (admin only, shown via JS + CSS) -->
+    <div class="nav-menu-wrap">
+      <button type="button" class="nav-menu-btn" id="nav-menu-btn" onclick="toggleNavMenu()" aria-label="Navigation menu" aria-haspopup="true" aria-expanded="false">
+        Menu
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <a href="small-group-prayers.html">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M 15 3 C 13.355469 3 12 4.355469 12 6 L 12.015625 5.835938 L 11.03125 11.746094 L 9.140625 16.917969 C 9.105469 16.964844 9.0625 17 9 17 L 8 17 L 8 16 L 3 16 L 3 29 L 8 29 L 8 26 L 11.925781 26 C 13.570313 26 15.050781 25.203125 16 23.964844 C 16.949219 25.203125 18.429688 26 20.074219 26 L 24 26 L 24 29 L 29 29 L 29 16 L 24 16 L 24 17 L 23 17 C 22.9375 17 22.894531 16.964844 22.859375 16.917969 L 20.96875 11.746094 L 19.984375 5.835938 L 20 6 C 20 4.355469 18.644531 3 17 3 C 16.660156 3 16.3125 3.066406 16 3.226563 C 15.6875 3.066406 15.339844 3 15 3 Z M 14.964844 5.015625 C 14.984375 5.160156 15 5.488281 15 6 L 15 21.4375 C 14.722656 22.921875 13.445313 24 11.925781 24 L 8 24 L 8 19 L 9 19 C 9.785156 19 10.515625 18.574219 10.902344 17.890625 L 10.941406 17.816406 L 12.96875 12.253906 L 14 6.082031 L 14 6 C 14 5.449219 14.421875 5.035156 14.964844 5.015625 Z M 17.035156 5.015625 C 17.578125 5.035156 18 5.449219 18 6 L 18 6.082031 L 19.03125 12.253906 L 21.058594 17.816406 L 21.097656 17.890625 C 21.484375 18.574219 22.214844 19 23 19 L 24 19 L 24 24 L 20.074219 24 C 18.554688 24 17.277344 22.921875 17 21.4375 L 17 6 C 17 5.488281 17.015625 5.160156 17.035156 5.015625 Z M 5 18 L 6 18 L 6 27 L 5 27 Z M 26 18 L 27 18 L 27 27 L 26 27 Z"/></svg>
+          Prayers
+        </a>
+        <a href="sg-attendance.html" id="nav-attendance-link-mobile">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Attendance
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main-content">
+<div class="page-body">
+  <div id="activities-wrap"></div>
+</div>
+</main>
+
+<!-- ═══════════════ ADD/EDIT ACTIVITY MODAL ═══════════════ -->
+<div class="modal-backdrop" id="modal-activity">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="activity-modal-title">Add Activity</span>
+      <button type="button" class="modal-close" onclick="closeModal('modal-activity')" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" id="act-title" type="text" placeholder="What's the activity?" aria-label="Activity title">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="act-type" aria-label="Activity type">
+          <option value="outing">🏞 Outing</option>
+          <option value="study">📖 Bible Study</option>
+          <option value="service">🤝 Service</option>
+          <option value="social">🎊 Social</option>
+          <option value="other">📌 Other</option>
+        </select>
+      </div>
+      <div class="date-time-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-input act-dt-input" id="act-date" type="date" aria-label="Date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input class="form-input act-dt-input" id="act-time" type="text" placeholder="e.g. Lunch – 4pm" aria-label="Time">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Place</label>
+        <input class="form-input" id="act-place" type="text" placeholder="Venue or location" aria-label="Place or venue">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="act-desc" placeholder="Extra details, alternatives..." aria-label="Notes"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-activity')">Cancel</button>
+      <button type="button" class="btn btn-primary" style="flex:1" id="act-save-btn" onclick="saveActivity()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DELETE CONFIRM ═══════════════ -->
+<div class="modal-backdrop" id="modal-delete-activity">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="confirm-icon">🗑️</div>
+      <h3>Delete Activity</h3>
+      <p>Are you sure you want to delete <strong id="delete-activity-label"></strong>? This cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-delete-activity')">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmDeleteActivity()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+const API_URL     = 'https://script.google.com/macros/s/AKfycbw-Tcam7olHdsg0_nFso24hKWLQ-yatCBt45h4OLOAV7rWpjbXkKel2LLw418MHRtL6FQ/exec';
+const SESSION_VER = '2';  // Must match prayers page — bump to force re-login everywhere
+
+// Invalidate old sessions from previous token
+(function() {
+  const storedVer = localStorage.getItem('sg-ver');
+  if (storedVer !== SESSION_VER) {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('sg-ver', SESSION_VER);
+  }
+})();
+
+let isAdmin   = false;
+let apiToken  = '';
+let activities = [];
+let editingActivityId  = null;
+let deletingActivityId = null;
+
+// ── HARDCODED ACTIVITIES FROM SPREADSHEET ────────────
+const PRESET_ACTIVITIES = [
+  { id:'p2',  title:'Out of town - Hakone Museum, Onjuku Beach', date:'2026-09-19', time:'Lunch - 4pm', place:'', desc:'', type:'outing' },
+  { id:'p3',  title:'Park BBQ or K-town Korean BBQ (Okubo)', date:'2026-10-17', time:'All Day', place:'Futakotamagawa / Kasai Rinkai Park Barbecue Square', desc:'', type:'social' },
+  { id:'p4',  title:'Puroland (women) / Yomouriland (men) + Dinner', date:'2026-11-21', time:'11am - 5pm', place:'', desc:'', type:'outing' },
+  { id:'p5',  title:'Christmas Fellowship', date:'2026-12-12', time:'Lunch - 4pm', place:'TBC Annex', desc:'', type:'social' },
+  { id:'p6',  title:'Cooking fellowship and Board games', date:'2027-01-16', time:'11am - 5pm', place:"Mau/Luther's place", desc:'', type:'social' },
+  { id:'p7',  title:'Indoor sports', date:'2027-02-27', time:'1pm - 6pm', place:'Spotcha', desc:'Or other sports center', type:'outing' },
+  { id:'p8',  title:'Hanami', date:'2027-03-27', time:'12pm - 4pm', place:'Shinjuku Gyoen', desc:'', type:'outing' },
+  { id:'p9',  title:'Hiking Takao (default) + Dinner at Shinjuku', date:'2027-04-17', time:'Lunch - 4pm', place:'', desc:'Or other mountain', type:'outing' },
+  { id:'p10', title:'Yokohama flower gardens (Yamashita etc)', date:'2027-05-15', time:'12nn - 4pm', place:'Yokohama', desc:'', type:'outing' },
+  { id:'p11', title:'Bowling', date:'2027-06-19', time:'11am - 3pm', place:'', desc:'', type:'social' },
+  { id:'p12', title:'Karaoke', date:'2027-07-18', time:'Lunch - 4pm', place:'', desc:'', type:'social' },
+  { id:'p13', title:'Edo Museum + somewhere for lunch', date:'2026-06-20', time:'11am to 3pm', place:'Sumida', desc:'', type:'outing' },
+  { id:'p14', title:'Karaoke', date:'2026-07-18', time:'Lunch - 4pm', place:'Shibuya', desc:'', type:'social' },
+  { id:'p15', title:'Send off Cha, Dianne and Norah (?)', date:'2026-08-29', time:'Lunch - 4pm', place:'TBC Annex', desc:'', type:'social' },
+];
+
+// ── HELPERS ───────────────────────────────────────────
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function todayYMD(){
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+
+function dateParts(dateStr){
+  if(!dateStr) return { day:'?', mon:'?' };
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d)) return { day:'?', mon:'?' };
+  return {
+    day: d.getDate(),
+    mon: d.toLocaleDateString('en-US',{month:'short'}),
+    year: d.getFullYear(),
+    dow: d.toLocaleDateString('en-US',{weekday:'short'}),
+  };
+}
+
+function typeEmoji(type){
+  return { outing:'🏕', study:'📖', service:'🤝', social:'🎊', other:'📌' }[type] || '📌';
+}
+
+// ── API HELPERS ───────────────────────────────────────
+async function apiCall(params) {
+  if (!apiToken && params.action !== 'login') throw new Error('Authentication required');
+  const fullParams = apiToken ? { ...params, token: apiToken } : params;
+  const url = API_URL + '?' + new URLSearchParams(fullParams).toString();
+  try {
+    const res = await fetch(url, { redirect: 'follow', cache: 'no-store' });
+    const text = await res.text();
+    return JSON.parse(text);
+  } catch(e) {
+    throw new Error('Network error: ' + e.message);
+  }
+}
+
+// ── LOAD ─────────────────────────────────────────────
+async function loadActivities() {
+  const badge = document.getElementById('admin-badge');
+  if (badge) badge.style.display = isAdmin ? 'inline' : 'none';
+const attendanceLink = document.getElementById('nav-attendance-link');
+  if (attendanceLink) attendanceLink.style.display = isAdmin ? 'flex' : 'none';
+  // Show mobile menu button for admin (3 items don't fit on small screens)
+  document.querySelector('header').classList.toggle('admin-nav', isAdmin);
+
+  // Start with preset activities
+  activities = [...PRESET_ACTIVITIES];
+
+  try {
+    const data = await apiCall({ action: 'getActivities' });
+    if (data.error === 'Unauthorized') {
+      sessionStorage.clear(); localStorage.clear();
+      localStorage.setItem('sg-ver', SESSION_VER);
+      apiToken = '';
+      document.getElementById('password-gate').classList.add('show');
+      setTimeout(() => document.getElementById('password-input').focus(), 100);
+      return;
+    }
+    // Merge user-added activities (non-preset), skipping presets that have been overridden
+    const extra = (data.activities || []).map(a => ({
+      id: String(a.id), title: String(a.title||''), type: String(a.type||'other'),
+      date: String(a.date||''), time: String(a.time||''), place: String(a.place||''),
+      desc: String(a.desc||''), presetId: a.presetId ? String(a.presetId) : null,
+    }));
+    // Collect preset IDs that have a Sheets-backed override
+    const overriddenPresetIds = new Set(extra.filter(a => a.presetId).map(a => a.presetId));
+    // Filter out overridden presets
+    activities = activities.filter(a => !overriddenPresetIds.has(a.id));
+    activities = [...activities, ...extra];
+  } catch(e) {
+    showToast('Could not load extra activities: ' + e.message, 'error');
+  }
+
+  activities.sort((a,b) => a.date.localeCompare(b.date));
+  renderActivities();
+}
+
+// ── RENDER ───────────────────────────────────────────
+function renderActivities() {
+  const wrap  = document.getElementById('activities-wrap');
+  const today = todayYMD();
+  const upcoming = activities.filter(a => a.date >= today);
+  const past     = activities.filter(a => a.date < today).reverse();
+
+  function rowHTML(a, isPast, showYear){
+    const p = dateParts(a.date);
+    return `
+      <div class="act-row${isPast?' past':''}">
+        <div class="act-date-box">
+          <div class="act-date-day">${p.day}</div>
+          <div class="act-date-mon">${p.mon}</div>
+        </div>
+        <div class="act-info">
+          <div class="act-title">${typeEmoji(a.type)} ${escHtml(a.title)}</div>
+          <div class="act-meta">
+            ${p.dow ? `<span class="act-meta-item">📅 ${p.dow}, ${p.mon} ${p.day}</span>` : ''}
+            ${a.time  ? `<span class="act-meta-item">⏰ ${escHtml(a.time)}</span>` : ''}
+            ${a.place ? `<span class="act-meta-item">📍 ${escHtml(a.place)}</span>` : ''}
+          </div>
+          ${a.desc ? `<div class="act-note">${escHtml(a.desc)}</div>` : ''}
+        </div>
+        ${isAdmin ? `
+        <div class="act-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openEditActivity('${escHtml(a.id)}')">Edit</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:#FECACA" onclick="openDeleteActivity('${escHtml(a.id)}')" aria-label="Delete activity">✕</button>
+        </div>` : ''}
+      </div>`;
+  }
+
+  function sectionHTML(title, list, isPast){
+    if(list.length === 0) return '';
+    // Group by year
+    const years = [...new Set(list.map(a => dateParts(a.date).year))];
+    const grouped = years.map(yr => {
+      const items = list.filter(a => dateParts(a.date).year === yr);
+      return `
+        <div style="padding:8px 20px 4px;font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.08em;background:var(--gray-50);border-bottom:1px solid var(--gray-100)">${yr}</div>
+        ${items.map(a => rowHTML(a, isPast)).join('')}`;
+    }).join('');
+    const addBtn = (!isPast && isAdmin)
+      ? `<button type="button" class="btn btn-primary btn-sm" onclick="openAddActivityModal()" id="btn-add-activity" style="font-family:var(--font-body)">
+           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+           Add Activity
+         </button>`
+      : '';
+    return `
+      <div class="act-section">
+        <div class="act-section-title"><span>${title}</span>${addBtn}</div>
+        <div class="act-list">${grouped}</div>
+      </div>`;
+  }
+
+  const addBtnFallback = isAdmin
+    ? `<button type="button" class="btn btn-primary btn-sm" onclick="openAddActivityModal()" id="btn-add-activity" style="font-family:var(--font-body)">
+         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+         Add Activity
+       </button>`
+    : '';
+  wrap.innerHTML =
+    sectionHTML('Upcoming Activities', upcoming, false) ||
+    `<div class="act-section">
+       <div class="act-section-title"><span>Upcoming Activities</span>${addBtnFallback}</div>
+       <div class="act-list"><div style="padding:24px;text-align:center;color:var(--gray-400);font-size:14px">No upcoming activities</div></div>
+     </div>`;
+
+  wrap.innerHTML += sectionHTML('Past Activities', past, true);
+}
+
+// ── ADD / EDIT ────────────────────────────────────────
+function openAddActivityModal() {
+  editingActivityId = null;
+  document.getElementById('activity-modal-title').textContent = 'Add Activity';
+  document.getElementById('act-save-btn').textContent = 'Save';
+  document.getElementById('act-title').value = '';
+  document.getElementById('act-type').value  = 'outing';
+  document.getElementById('act-time').value  = '';
+  document.getElementById('act-place').value = '';
+  const t = new Date();
+  document.getElementById('act-date').value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  document.getElementById('act-desc').value  = '';
+  openModal('modal-activity');
+  setTimeout(() => document.getElementById('act-title').focus(), 100);
+}
+
+function openEditActivity(id) {
+  const a = activities.find(x => x.id === String(id));
+  if (!a) return;
+  editingActivityId = String(id);
+  document.getElementById('activity-modal-title').textContent = 'Edit Activity';
+  document.getElementById('act-save-btn').textContent = 'Update';
+  document.getElementById('act-title').value = a.title;
+  document.getElementById('act-type').value  = a.type;
+  document.getElementById('act-date').value  = a.date;
+  document.getElementById('act-time').value  = a.time  || '';
+  document.getElementById('act-place').value = a.place || '';
+  document.getElementById('act-desc').value  = a.desc  || '';
+  openModal('modal-activity');
+}
+
+async function saveActivity() {
+  const title = document.getElementById('act-title').value.trim();
+  const type  = document.getElementById('act-type').value;
+  const date  = document.getElementById('act-date').value;
+  const time  = document.getElementById('act-time').value.trim();
+  const place = document.getElementById('act-place').value.trim();
+  const desc  = document.getElementById('act-desc').value.trim();
+  if (!title) { showToast('Please enter a title.', 'error'); return; }
+
+  if (editingActivityId) {
+    const idx = activities.findIndex(a => a.id === editingActivityId);
+    if (idx === -1) return;
+    const original = { ...activities[idx] };
+    activities[idx] = { ...activities[idx], title, type, date, time, place, desc };
+    closeModal('modal-activity');
+    renderActivities();
+    showToast('✓ Activity updated!', 'success');
+    if (editingActivityId.startsWith('p')) {
+      // Preset edit: save as a new Sheets record with presetId reference so it overrides the preset on reload
+      const presetId = editingActivityId;
+      try {
+        const res = await apiCall({ action: 'addActivity', title, type, date, time, place, desc, presetId });
+        if (res.success) {
+          // Replace the in-memory preset entry with the Sheets-backed version
+          const idx2 = activities.findIndex(a => a.id === presetId);
+          if (idx2 > -1) activities[idx2] = { ...activities[idx2], id: String(res.id), presetId };
+        } else {
+          activities[idx] = original; renderActivities(); showToast('Save failed.', 'error');
+        }
+      } catch(e) { activities[idx] = original; renderActivities(); showToast('Network error.', 'error'); }
+    } else {
+      try {
+        const res = await apiCall({ action: 'updateActivity', id: editingActivityId, title, type, date, time, place, desc });
+        if (!res.success) { activities[idx] = original; renderActivities(); showToast('Update failed.', 'error'); }
+      } catch(e) { activities[idx] = original; renderActivities(); showToast('Network error.', 'error'); }
+    }
+  } else {
+    const tempId = String(Date.now());
+    const newActivity = { id: tempId, title, type, date, time, place, desc };
+    activities.push(newActivity);
+    activities.sort((a,b) => a.date.localeCompare(b.date));
+    closeModal('modal-activity');
+    renderActivities();
+    showToast('✓ Activity saved!', 'success');
+    try {
+      const res = await apiCall({ action: 'addActivity', title, type, date, time, place, desc });
+      if (res.success) {
+        const idx = activities.findIndex(a => a.id === tempId);
+        if (idx > -1) activities[idx].id = String(res.id);
+      } else {
+        activities = activities.filter(a => a.id !== tempId);
+        renderActivities();
+        showToast('Save failed.', 'error');
+      }
+    } catch(e) {
+      activities = activities.filter(a => a.id !== tempId);
+      renderActivities();
+      showToast('Network error.', 'error');
+    }
+  }
+}
+
+// ── DELETE ────────────────────────────────────────────
+function openDeleteActivity(id) {
+  deletingActivityId = String(id);
+  const a = activities.find(x => x.id === deletingActivityId);
+  document.getElementById('delete-activity-label').textContent = a ? a.title : '';
+  openModal('modal-delete-activity');
+}
+
+async function confirmDeleteActivity() {
+  const deleted = activities.find(a => a.id === deletingActivityId);
+  activities = activities.filter(a => a.id !== deletingActivityId);
+  closeModal('modal-delete-activity');
+  renderActivities();
+  showToast('Activity deleted.', '');
+  try {
+    const res = await apiCall({ action: 'deleteActivity', id: deletingActivityId });
+    if (!res.success) {
+      if (deleted) { activities.push(deleted); activities.sort((a,b) => b.date.localeCompare(a.date)); }
+      renderActivities();
+      showToast('Delete failed. Please try again.', 'error');
+    }
+  } catch(e) {
+    if (deleted) { activities.push(deleted); activities.sort((a,b) => b.date.localeCompare(a.date)); }
+    renderActivities();
+    showToast('Network error. Please try again.', 'error');
+  }
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const open = document.querySelector('.modal-backdrop.open');
+    if (open) open.classList.remove('open');
+  }
+  if (e.key === 'Enter' && e.ctrlKey) {
+    if (document.getElementById('modal-activity').classList.contains('open')) saveActivity();
+  }
+});
+
+
+// ── TOAST ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2800);
+}
+
+// ── DISABLE RIGHT CLICK & DEVTOOLS KEYS ──────────────
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'F12') { e.preventDefault(); return false; }
+  if (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
+  if (e.ctrlKey && e.key.toUpperCase() === 'U') { e.preventDefault(); return false; }
+  if (e.metaKey && e.altKey && e.key.toUpperCase() === 'I') { e.preventDefault(); return false; }
+});
+
+// ── PASSWORD GATE ─────────────────────────────────────
+const PW_KEY    = 'sg-auth';
+const ROLE_KEY  = 'sg-role';
+const TOKEN_KEY = 'sg-token';
+
+async function checkPassword() {
+  const input = document.getElementById('password-input');
+  const error = document.getElementById('password-error');
+  const val   = input.value.trim();
+  if (!val) return;
+
+  const btn = document.querySelector('.password-gate .btn-primary');
+  btn.textContent = 'Checking...';
+  btn.disabled = true;
+
+  try {
+    const res  = await fetch(`${API_URL}?action=login&password=${encodeURIComponent(val)}&origin=${encodeURIComponent(window.location.origin)}`);
+    const data = await res.json();
+
+    if (data.success) {
+      isAdmin  = data.role === 'admin';
+      apiToken = data.token;
+      sessionStorage.setItem(PW_KEY,    'authenticated');
+      sessionStorage.setItem(ROLE_KEY,  data.role);
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(PW_KEY,    'authenticated');
+      localStorage.setItem(ROLE_KEY,  data.role);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      document.getElementById('password-gate').classList.remove('show');
+      error.textContent = '';
+      loadActivities();
+    } else {
+      error.textContent = data.error || 'Incorrect password. Please try again.';
+      input.classList.add('error');
+      input.value = '';
+      setTimeout(() => input.classList.remove('error'), 400);
+      setTimeout(() => input.focus(), 100);
+    }
+  } catch(e) {
+    error.textContent = 'Connection error. Please try again.';
+  }
+
+  btn.textContent = 'Enter';
+  btn.disabled = false;
+}
+
+function togglePasswordVisibility() {
+  const input  = document.getElementById('password-input');
+  const toggle = document.getElementById('pw-toggle');
+  if (input.type === 'password') { input.type = 'text'; toggle.textContent = '🙈'; }
+  else { input.type = 'password'; toggle.textContent = '👁'; }
+}
+
+function initPasswordGate() {
+  const stored = sessionStorage.getItem(PW_KEY) || localStorage.getItem(PW_KEY);
+  const role   = sessionStorage.getItem(ROLE_KEY)  || localStorage.getItem(ROLE_KEY);
+  const token  = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+  if (stored === 'authenticated' && token) {
+    isAdmin  = role === 'admin';
+    apiToken = token;
+    loadActivities();
+  } else {
+    document.getElementById('password-gate').classList.add('show');
+    setTimeout(() => document.getElementById('password-input').focus(), 100);
+  }
+}
+
+// ── NAV MENU (mobile admin) ───────────────────────────
+function toggleNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  const isOpen = dropdown.classList.toggle('open');
+  btn.classList.toggle('active', isOpen);
+  btn.setAttribute('aria-expanded', isOpen);
+}
+function closeNavMenu() {
+  const btn = document.getElementById('nav-menu-btn');
+  const dropdown = document.getElementById('nav-dropdown');
+  if (!dropdown) return;
+  dropdown.classList.remove('open');
+  btn.classList.remove('active');
+  btn.setAttribute('aria-expanded', false);
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.nav-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeNavMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const dd = document.getElementById('nav-dropdown');
+    if (dd && dd.classList.contains('open')) { closeNavMenu(); return; }
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────
+initPasswordGate();
+</script>
+</body>
+</html>
