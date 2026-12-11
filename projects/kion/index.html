@@ -37,7 +37,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .badge .f{font-size:13px;font-weight:700;color:#E4E5EA}
 .badge .hl{display:flex;gap:10px;font-size:14px;font-weight:700}
 .hi{color:#FFB27A}.lo{color:#9CC3FF}
-.who{position:absolute;left:50%;top:60px;transform:translateX(-50%);height:350px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:bob 4s ease-in-out infinite}
+.who{position:absolute;left:50%;top:auto;bottom:96px;transform:translateX(-50%);height:350px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
 .items{position:absolute;right:16px;top:16px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .items li,.edit{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center}
@@ -57,7 +57,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .alert b{display:block;font-size:14px}
 .alert button{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:#fff;color:#1F2024;font-size:12px;font-weight:800}
 .scene.has-alert .badge{top:80px}.scene.has-alert .items{top:72px;gap:6px}.scene.has-alert .items li,.scene.has-alert .edit{width:52px;height:52px}
-.scene.has-alert .who{top:120px;height:300px}
+.scene.has-alert .who{height:310px}
 .note{position:absolute;left:16px;bottom:82px;max-width:200px;margin:0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.9);font-size:11px;color:var(--mute)}
 </style>
 <main class="app" id="app">
@@ -199,7 +199,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .app{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:36px;margin:24px auto;overflow:hidden}
 header{grid-column:1/-1;padding:22px 32px 16px}
 .scene{grid-column:1;grid-row:2;height:auto;min-height:640px;margin:0 0 24px 24px;border-radius:28px}
-.who{height:420px}
+.who{height:460px;bottom:104px}
 .day{grid-column:2;grid-row:2;padding:8px 32px 40px}
 nav.tabs{position:absolute;top:18px;right:96px;left:auto;bottom:auto;width:auto;height:52px;padding:0;border:0;gap:8px;background:none}
 nav.tabs button{flex:none;flex-direction:row;gap:6px;padding:0 14px;font-size:13px}
