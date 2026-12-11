@@ -51,6 +51,11 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .fx i{position:absolute;top:-20px;display:block;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--dx,0),560px)}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.alert{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:10px 16px;background:#1F2024;color:#fff;font-size:13px;line-height:18px}
+.alert b{display:block;font-size:14px}
+.alert button{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:#fff;color:#1F2024;font-size:12px;font-weight:800}
+.scene.has-alert .badge{top:80px}.scene.has-alert .items{top:72px;gap:6px}.scene.has-alert .items li,.scene.has-alert .edit{width:52px;height:52px}
+.scene.has-alert .who{top:120px;height:300px}
 .note{position:absolute;left:16px;bottom:82px;max-width:200px;margin:0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.9);font-size:11px;color:var(--mute)}
 </style>
 <main class="app" id="app">
@@ -74,6 +79,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 <path id="ground" d="M0 380 C90 350 190 360 270 380 C330 395 370 390 390 380 V510 H0 Z"/>
 </svg>
 <div class="fx" id="fx" aria-hidden="true"></div>
+<div class="alert" id="alert" role="status" hidden></div>
 <div class="badge" role="group" id="badge">
 <span class="k" id="bKey" hidden>TOMORROW</span>
 <span class="t" id="tNow">–°</span>
@@ -102,6 +108,8 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab}
 .hrs{position:relative;height:16px;margin-top:2px;font:10px ui-monospace,monospace;color:#71727A}
 .hrs span{position:absolute;white-space:nowrap}
+.tip{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F4F5F9;font-size:13px;line-height:18px}
+.tip b{font-weight:800}
 .read{margin:12px 0 0;font-size:14px;color:var(--mute)}
 .read b{color:var(--ink)}
 .check{margin-top:16px;padding:14px;border-radius:18px;background:#F4F5F9}
@@ -116,6 +124,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <div class="dhead"><p class="sum" id="sum">Loading the forecast…</p></div>
 <div class="seg" id="dayseg" role="group" aria-label="Which day" style="margin-top:10px;width:max-content"><button type="button" data-d="0" aria-pressed="true">Today</button><button type="button" data-d="1" aria-pressed="false">Tomorrow</button></div>
 <p class="wear" id="wear"></p>
+<p class="tip" id="tip" hidden></p>
 <div class="icons" id="icons"></div>
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
 <div class="hrs" id="hrs"></div>
@@ -168,12 +177,40 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .addrow{display:flex;gap:8px}
 .addrow input{flex:1;height:44px;padding:0 12px;border:1.5px solid #D5D6DE;border-radius:12px;font-size:16px}
 .addrow button{height:44px;padding:0 16px;border:0;border-radius:22px;background:#1F2024;color:#fff;font-weight:700}
+.setup{position:absolute;inset:0;z-index:30;overflow:auto;background:#fff;padding:24px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.setup[hidden]{display:none}
+.setup .dots{display:flex;gap:6px}.setup .dots i{width:8px;height:8px;border-radius:4px;background:#D5D6DE}.setup .dots i.on{width:24px;background:#1F2024}
+.setup h2{margin:6px 0 0;font-size:30px;line-height:1.1;font-weight:800}
+.setup p{margin:0;font-size:15px;line-height:21px;color:var(--mute)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1.5px solid #D5D6DE;border-radius:16px;background:#fff;text-align:left}
+.opt[aria-pressed=true]{border:2px solid #1F2024}
+.opt b{display:block;font-size:16px}.opt span{font-size:13px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid3 button{height:84px;border:1.5px solid #D5D6DE;border-radius:14px;background:#fff;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.grid3 button[aria-pressed=true]{border:2px solid #1F2024;background:#F4F5F9}
+.setup .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.ghost{height:44px;border:0;background:none;font-weight:700;color:var(--mute)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}
+.alts button[aria-pressed=true]{background:#1F2024;color:#fff;border-color:#1F2024}
+@media(min-width:1000px){
+.app{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:36px;margin:24px auto;overflow:hidden}
+header{grid-column:1/-1;padding:22px 32px 16px}
+.scene{grid-column:1;grid-row:2;height:auto;min-height:640px;margin:0 0 24px 24px;border-radius:28px}
+.who{height:420px}
+.day{grid-column:2;grid-row:2;padding:8px 32px 40px}
+nav.tabs{position:absolute;top:18px;right:96px;left:auto;bottom:auto;width:auto;height:52px;padding:0;border:0;gap:8px;background:none}
+nav.tabs button{flex:none;flex-direction:row;gap:6px;padding:0 14px;font-size:13px}
+.sheet{justify-content:stretch;align-items:flex-end;flex-direction:row}
+.panel{width:min(480px,100%);max-height:100%;height:100%;border-radius:28px 0 0 28px}
+.setup{left:50%;transform:translateX(-50%);width:min(520px,100%)}
+}
 .toast{position:absolute;left:50%;bottom:92px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:24px;background:#1F2024;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
 .sheet:not([hidden])~.toast{bottom:auto;top:16px}
 .toast button{height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#1F2024;font-weight:800;font-size:12px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="ph"><h2 id="sheetTitle"></h2><button class="done" id="done" type="button">Done</button></div><div id="sheetBody"></div></div></div>
+<div class="setup" id="setup" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="undo">Undo</button></div>
 </main>
 
@@ -227,9 +264,9 @@ let st={place:store.get('place',{name:'Tokyo',country:'Japan',lat:35.68,lon:139.
 off:store.get('off2',{}),offDate:store.get('offDate',''),bias:store.get('bias',0),checkin:store.get('checkin',''),played:store.get('played',''),rate:store.get('rate',1),
 cut:store.get('cut',{hot:24,mild:16,cool:9}),rainPct:store.get('rainPct',40),
 mine:store.get('mine',[{id:'b1',name:'Water bottle',icon:'bottle',rule:'daily'}]),
-ward:store.get('ward',{hot:['Short-sleeve shirt','Shorts','Sandals'],mild:['Cardigan','Tee','Chinos','Sneakers'],cool:['Sherpa jacket','Sweater','Jeans','Boots'],cold:['Wool coat','Knit sweater','Jeans','Boots'],rain:['Raincoat','Rain boots'],wind:['Windbreaker']})};
+setupDone:store.get('setupDone',false),wov:store.get('wov',{date:'',map:{}}),ward:store.get('ward',{hot:['Short-sleeve shirt','Shorts','Sandals'],mild:['Cardigan','Tee','Chinos','Sneakers'],cool:['Sherpa jacket','Sweater','Jeans','Boots'],cold:['Wool coat','Knit sweater','Jeans','Boots'],rain:['Raincoat','Rain boots'],wind:['Windbreaker']})};
 if(st.offDate!==dkey()){st.off={};st.offDate=dkey();store.set('off2',{});store.set('offDate',st.offDate)}
-let W=null,idx=0,live=false,dsel=new Date().getHours()>=18?1:0,speaking=false,tts=null;
+let W=null,idx=0,live=false,offline=false,dsel=new Date().getHours()>=18?1:0,speaking=false,tts=null;
 
 const deg=c=>Math.round(st.unit==='F'?c*9/5+32:c);
 const fmtT=c=>String(deg(c)).replace('-','−')+'°';
@@ -257,10 +294,13 @@ const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
 const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=3`;
 const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const H=j.hourly,D=j.daily;
-const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
+const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
-W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days};live=true;
-}catch(e){W=sample();live=false}
+W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
+store.set('cache',{place:p.name,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
+}catch(e){const c=store.get('cache',null);
+if(c&&c.place===p.name){W={now:c.now,at:c.at,days:c.days.map(x=>({...x,date:new Date(x.date)}))};live=true;offline=true}
+else{W=sample();live=false;offline=navigator.onLine===false}}
 idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()}
 
 const bandOf=f=>f>=st.cut.hot?'hot':f>=st.cut.mild?'mild':f>=st.cut.cool?'cool':'cold';
@@ -288,7 +328,15 @@ const items=it.filter(k=>!(d===0&&st.off[k]));
 const band=bandOf(f);let wear=(st.ward[band]||[]).slice();
 if(rainy)wear=(st.ward.rain||[]).concat(wear.slice(1));else if(windy&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
 const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
-return{who,items,all:it,top,f,wear:[...new Set(wear)].slice(0,5),band}}
+wear=[...new Set(wear)].slice(0,5);const base=wear.slice();
+if(d===0&&st.wov.date===dkey())Object.entries(st.wov.map).forEach(([i,v])=>{if(wear[i]!==undefined)wear[i]=v});
+// heavy rain alert
+const hv=hs.map((x,i)=>x.c==='heavy'||(x.mm||0)>=8?i:-1).filter(i=>i>=0);
+const alert=hv.length?{s:hs[hv[0]].h,e:hs[hv[hv.length-1]].h+1,mm:Math.max(...hv.map(i=>hs[i].mm||0))}:null;
+// big swing: morning feel vs warmest
+const am=Math.min(...hs.slice(1,4).map(x=>x.a)),pk=Math.max(...day.map(x=>x.a)),pkH=day.find(x=>x.a===pk).h;
+let swing=null;if(pk-am>=10){const off=lim=>{const x=day.find(y=>y.h>8&&y.a-shift()>=lim);return x?x.h:null};swing={am,pk,pkH,coat:off(st.cut.cool),mid:off(st.cut.mild)}}
+return{who,items,all:it,top,f,wear,base,band,alert,swing}}
 const nameOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.name:'Item'}return ITEM[k]||k};
 const iconOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.icon:'bottle'}return k==='sunumbrella'?'umbrella':k};
 
@@ -324,8 +372,13 @@ $('hrs').innerHTML=[0,6,12,18].map(i=>`<span style="left:${pct(i)}%;transform:tr
 const nowI=Math.max(0,Math.min(18,hr-6));$('tick').style.display=dsel?'none':'';$('tick').style.left=pct(nowI)+'%';
 $('sum').textContent=summary(g)+(live?'':' (sample day)');
 $('wear').innerHTML=pl.wear.length?`<b>Wear:</b> ${pl.wear.map(esc).join(', ')}`:'<b>Wear:</b> add clothes in Styles';
+const tip=$('tip');if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.coat)}`,sw.mid&&sw.mid!==sw.coat&&`next layer off around ${fmtH(sw.mid)}`].filter(Boolean);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);tip.innerHTML=`<b>Layer up:</b> feels ${fmtT(sw.am)} early, ${fmtT(sw.pk)} by ${fmtH(sw.pkH)}.${lay.length?' '+esc(cap(lay.join(', ')))+'.':''}`;tip.hidden=false}else tip.hidden=true;
+const al=$('alert'),sc=$('scene');let ah='';
+if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.at?new Date(W.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'a sample day'}.</span><button type="button" id="retry">Retry</button>`;
+else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour. Rain boots, and leave early if you can.</span>`;
+al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
 document.querySelectorAll('#dayseg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===dsel)));
-const note=$('note');note.hidden=live;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
+const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
 $('check').hidden=!(hr>=17&&st.checkin!==dkey());
 const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play tomorrow':fresh?"Play today's brief":'Play my day';
 move()}
@@ -367,31 +420,41 @@ function open(title,html,after){lastFocus=document.activeElement;$('sheetTitle')
 function close(){sheet.hidden=true;onClose&&onClose();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('done').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
+function locate(done){if(!navigator.geolocation){toast('Location is not available here. Pick a city.');return}
+navigator.geolocation.getCurrentPosition(pos=>{st.place={name:'Near you',country:'',lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3)};store.set('place',st.place);done&&done()},()=>toast('Location is blocked. Pick a city instead.'),{timeout:10000,maximumAge:600000})}
 function cityRows(list){return list.length?list.map((c,i)=>`<li><button type="button" data-i="${i}"><span>${esc(c.name)}<small>${esc(c.country||'')}</small></span><span aria-hidden="true">${c.name===st.place.name?'✓':''}</span></button></li>`).join(''):'<li class="muted" style="padding:16px 4px">No city found.</li>'}
 $('locBtn').onclick=()=>{let found=CITIES.map(c=>({name:c[0],country:c[1],lat:c[2],lon:c[3]}));
-open('Your location',`<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71727A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" placeholder="Search a city" aria-label="Search a city" autocomplete="off"></label><ul class="list" id="cl">${cityRows(found)}</ul>`,()=>{
-const cl=$('cl');let t;cl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;st.place=found[+b.dataset.i];store.set('place',st.place);close();load()};
+open('Your location',`<button class="opt" type="button" id="geo" style="margin-bottom:10px"><b style="font-size:15px">◎ Use my current location</b></button><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71727A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" placeholder="Search a city" aria-label="Search a city" autocomplete="off"></label><ul class="list" id="cl">${cityRows(found)}</ul>`,()=>{
+$('geo').onclick=()=>locate(()=>{close();load()});const cl=$('cl');let t;cl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;st.place=found[+b.dataset.i];store.set('place',st.place);close();load()};
 $('q').addEventListener('input',e=>{const q=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{found=CITIES.map(c=>({name:c[0],country:c[1],lat:c[2],lon:c[3]})).filter(c=>!q||(c.name+' '+c.country).toLowerCase().includes(q.toLowerCase()));
 if(q.length>=2){try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en`);const j=await r.json();if(j.results)found=j.results.map(x=>({name:x.name,country:[x.admin1,x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude}))}catch(err){}}
 cl.innerHTML=cityRows(found)},250)})})};
 
 // Edit: today's items + your own things to bring
 let draft={icon:'bottle',rule:'daily'};
+let swapI=-1;
+function altsFor(pl,i){const order=['hot','mild','cool','cold'],b=order.indexOf(pl.band),near=[pl.band,order[b-1],order[b+1],'rain','wind'].filter(Boolean);return[...new Set(near.flatMap(k=>st.ward[k]||[]))].filter(x=>!pl.wear.includes(x)||x===pl.wear[i]).slice(0,8)}
 function editHTML(){const pl=plan(0);const keys=[...new Set(pl.all.concat(Object.keys(st.off).filter(k=>st.off[k])))];
-return `<p class="muted" style="margin:0 0 6px">For today. Untick what you don't need.</p>${keys.map(k=>`<label class="chk"><input type="checkbox" data-k="${esc(k)}" ${st.off[k]?'':'checked'}>${svg(iconOf(k),24)}<span>${esc(nameOf(k))}</span></label>`).join('')||'<p class="muted">Nothing extra needed today.</p>'}
+const outfit=pl.wear.map((w,i)=>`<div class="row"><span style="flex:1;font-weight:700">${esc(w)}${w!==pl.base[i]?'<small>Swapped for today</small>':''}</span><button class="done" type="button" data-swap="${i}">${swapI===i?'Close':'Swap'}</button></div>${swapI===i?`<div class="alts">${altsFor(pl,i).map(a=>`<button class="chip" type="button" data-pick="${esc(a)}" aria-pressed="${a===w}">${esc(a)}</button>`).join('')||'<span class="muted">Add more clothes in Styles to swap.</span>'}</div>`:''}`).join('');
+return `<p class="lab" style="margin-top:0">TODAY'S OUTFIT</p>${outfit||'<p class="muted">Add clothes in Styles.</p>'}${st.wov.date===dkey()&&Object.keys(st.wov.map).length?'<button class="ghost" type="button" id="resetOutfit">Reset to suggested</button>':''}
+<p class="lab">WHAT TO BRING</p><p class="muted" style="margin:0 0 6px">For today. Untick what you don't need.</p>${keys.map(k=>`<label class="chk"><input type="checkbox" data-k="${esc(k)}" ${st.off[k]?'':'checked'}>${svg(iconOf(k),24)}<span>${esc(nameOf(k))}</span></label>`).join('')||'<p class="muted">Nothing extra needed today.</p>'}
 <p class="lab">YOUR THINGS TO BRING</p>${st.mine.map(m=>`<div class="row">${svg(m.icon,24)}<span style="flex:1;font-weight:700">${esc(m.name)}<small>${RULE[m.rule]}</small></span><button class="x" type="button" data-del="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join('')||'<p class="muted">None yet.</p>'}
 <p class="lab">ADD SOMETHING</p><div class="field"><input id="nm2" type="text" placeholder="What is it? e.g. Water bottle" aria-label="Item name" maxlength="40"></div>
 <div class="icgrid" id="icg">${PICK.map(([k,l])=>`<button type="button" data-ic="${k}" aria-pressed="${draft.icon===k}">${svg(k,22)}${l}</button>`).join('')}</div>
 <div class="rules" id="rul">${Object.entries(RULE).map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${draft.rule===k}">${l}</button>`).join('')}</div>
 <button class="big" type="button" id="addMine">Add to my list</button>`}
-function openEdit(){open('What to bring',editHTML(),wireEdit)}
+function openEdit(){swapI=-1;open('Edit today',editHTML(),wireEdit)}
 function wireEdit(){const b=$('sheetBody');
 b.onchange=e=>{const k=e.target.dataset.k;if(!k)return;st.off[k]=!e.target.checked;store.set('off2',st.off);render()};
 b.onclick=e=>{const ic=e.target.closest('[data-ic]'),r=e.target.closest('[data-r]'),del=e.target.closest('[data-del]');
 if(ic){draft.icon=ic.dataset.ic;b.querySelectorAll('[data-ic]').forEach(x=>x.setAttribute('aria-pressed',String(x===ic)));const nm=$('nm2');if(!nm.value)nm.placeholder=PICK.find(p=>p[0]===draft.icon)[1]}
 if(r){draft.rule=r.dataset.r;b.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===r)))}
 if(del){const i=st.mine.findIndex(m=>m.id===del.dataset.del);if(i<0)return;const [gone]=st.mine.splice(i,1);store.set('mine',st.mine);render();$('sheetBody').innerHTML=editHTML();
-toast(`Removed ${gone.name}`,()=>{st.mine.splice(i,0,gone);store.set('mine',st.mine);render();if(!sheet.hidden&&$('sheetTitle').textContent==='What to bring')$('sheetBody').innerHTML=editHTML()})}
+toast(`Removed ${gone.name}`,()=>{st.mine.splice(i,0,gone);store.set('mine',st.mine);render();if(!sheet.hidden&&$('sheetTitle').textContent==='Edit today')$('sheetBody').innerHTML=editHTML()})}
+const sw=e.target.closest('[data-swap]'),pk=e.target.closest('[data-pick]');
+if(sw){const i=+sw.dataset.swap;swapI=swapI===i?-1:i;$('sheetBody').innerHTML=editHTML();return}
+if(pk){if(st.wov.date!==dkey())st.wov={date:dkey(),map:{}};const pl=plan(0);if(pk.dataset.pick===pl.base[swapI])delete st.wov.map[swapI];else st.wov.map[swapI]=pk.dataset.pick;store.set('wov',st.wov);swapI=-1;render();$('sheetBody').innerHTML=editHTML();toast('Outfit updated for today');return}
+if(e.target.id==='resetOutfit'){st.wov={date:'',map:{}};store.set('wov',st.wov);render();$('sheetBody').innerHTML=editHTML();return}
 if(e.target.id==='addMine'){const nm=$('nm2'),name=(nm.value.trim()||PICK.find(p=>p[0]===draft.icon)[1]).slice(0,40);
 st.mine.push({id:'m'+Date.now().toString(36),name,icon:draft.icon,rule:draft.rule,day:draft.rule==='today'?dkey():undefined});store.set('mine',st.mine);render();$('sheetBody').innerHTML=editHTML();toast(`Added ${name}`)}}}
 
@@ -415,19 +478,39 @@ function settingsHTML(){const c=st.cut;return `<div class="row"><b>Temperature</
 <div class="row"><span><b>Umbrella from</b><small>chance of rain</small></span>${stepper('rain',st.rainPct+'%')}</div>
 <div class="row"><b>Voice speed</b>${seg('Voice speed',[[.9,'0.9×'],[1,'1×'],[1.15,'1.15×']],st.rate)}</div>
 <div class="row"><span><b>Things to bring</b><small>${st.mine.map(m=>esc(m.name)).join(', ')||'None'}</small></span><button class="done" type="button" id="gb">Edit</button></div>
+<div class="row"><b>First-run setup</b><button class="done" type="button" id="rerun">Run again</button></div>
 <p class="muted" style="margin-top:14px">Saved in this browser only.</p>`}
 function wireSettings(){const b=$('sheetBody');
 b.onclick=e=>{const sv=e.target.closest('[data-s]'),sg=e.target.closest('.seg button');
 if(sv){const k=sv.dataset.s,dl=+sv.dataset.d;if(k==='rain'){st.rainPct=Math.max(10,Math.min(90,st.rainPct+dl*10));store.set('rainPct',st.rainPct)}else{const c={...st.cut};c[k]+=dl;if(c.hot>c.mild&&c.mild>c.cool&&c.cool>-20&&c.hot<40){st.cut=c;store.set('cut',c)}}b.innerHTML=settingsHTML();render();return}
 if(sg){const grp=sg.parentElement.getAttribute('aria-label'),v=sg.dataset.v;if(grp==='Temperature unit'){st.unit=v;store.set('unit',v)}else if(grp==='Voice speed'){st.rate=+v;store.set('rate',st.rate)}else{st.feel=v;store.set('feel',v)}b.innerHTML=settingsHTML();render();return}
 if(e.target.id==='rb'){const prev=st.bias;st.bias=0;store.set('bias',0);b.innerHTML=settingsHTML();render();toast('Check-in learning reset',()=>{st.bias=prev;store.set('bias',prev);render();if(!sheet.hidden)b.innerHTML=settingsHTML()})}
-if(e.target.id==='gb')openEdit()};
+if(e.target.id==='gb')openEdit();if(e.target.id==='rerun'){close();showSetup()}};
 b.oninput=e=>{if(e.target.id==='nm'){st.name=e.target.value.trim()||'there';store.set('name',st.name);render()}}}
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='today')return;
 if(t==='styles')open('Styles',stylesHTML(),wireStyles);
 if(t==='settings')open('Settings',settingsHTML(),wireSettings)});
 
+const BASICS=[['Down coat','cold'],['Wool coat','cold'],['Knit sweater','cold'],['Sherpa jacket','cool'],['Light jacket','cool'],['Hoodie','cool'],['Cardigan','mild'],['Long-sleeve tee','mild'],['Chinos','mild'],['Tee','hot'],['Shorts','hot'],['Sandals','hot'],['Jeans','cool'],['Boots','cold'],['Raincoat','rain'],['Rain boots','rain'],['Windbreaker','wind'],['Sneakers','mild']];
+let su={step:1,picked:new Set()};
+function setupHTML(){const dots=[1,2,3].map(i=>`<i class="${i===su.step?'on':''}"></i>`).join('');
+const head=t=>`<div style="display:flex;justify-content:space-between;align-items:center"><span class="dots" aria-label="Step ${su.step} of 3">${dots}</span><button class="ghost" type="button" data-act="skip">Skip</button></div><h2>${t}</h2>`;
+if(su.step===1)return head('Where are you?')+`<p>We use it for your local forecast. Nothing else.</p><button class="opt" type="button" data-act="geo"><b style="font-size:15px">◎ Use my current location</b></button><ul class="list">${CITIES.slice(0,7).map((c,i)=>`<li><button type="button" data-city="${i}"><span>${esc(c[0])}<small>${esc(c[1])}</small></span><span aria-hidden="true">${c[0]===st.place.name?'✓':''}</span></button></li>`).join('')}</ul><p class="muted">More cities: search later from the location button.</p>`;
+if(su.step===2){const ex={cold:'warmer clothes 3° sooner',normal:'standard cut-offs',warm:'lighter clothes 3° sooner'};return head('How do you feel the cold?')+`<p>Kion picks clothes by how warm it feels to you, not by season.</p>${[['cold','I get cold easily'],['normal','About average'],['warm','I run warm']].map(([v,l])=>`<button class="opt" type="button" data-feel="${v}" aria-pressed="${st.feel===v}"><span style="flex:1"><b>${l}</b><span>${ex[v]}</span></span>${st.feel===v?'✓':''}</button>`).join('')}<div class="foot"><button class="big" type="button" data-act="next">Continue</button></div>`}
+return head('What do you own?')+`<p>Tap your basics. Kion builds outfits from these. Add more anytime in Styles.</p><div class="grid3">${BASICS.map(([n],i)=>`<button type="button" data-basic="${i}" aria-pressed="${su.picked.has(i)}">${esc(n)}</button>`).join('')}</div><div class="foot"><button class="big" type="button" data-act="finish">See today's look</button></div>`}
+function showSetup(){su={step:1,picked:new Set()};const el=$('setup');el.innerHTML=setupHTML();el.hidden=false}
+function finishSetup(){if(su.picked.size){const w={hot:[],mild:[],cool:[],cold:[],rain:[],wind:[]};su.picked.forEach(i=>w[BASICS[i][1]].push(BASICS[i][0]));Object.keys(w).forEach(k=>{if(w[k].length)st.ward[k]=w[k]});store.set('ward',st.ward)}
+st.setupDone=true;store.set('setupDone',true);$('setup').hidden=true;load()}
+$('setup').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+if(a==='skip'){finishSetup();return}
+if(a==='geo'){locate(()=>{su.step=2;$('setup').innerHTML=setupHTML()});return}
+if(b.dataset.city!==undefined){const c=CITIES[+b.dataset.city];st.place={name:c[0],country:c[1],lat:c[2],lon:c[3]};store.set('place',st.place);su.step=2}
+if(b.dataset.feel){st.feel=b.dataset.feel;store.set('feel',st.feel)}
+if(b.dataset.basic!==undefined){const i=+b.dataset.basic;su.picked.has(i)?su.picked.delete(i):su.picked.add(i)}
+if(a==='next')su.step=3;if(a==='finish'){finishSetup();return}
+$('setup').innerHTML=setupHTML()};
+if(!st.setupDone)showSetup();
 load();
 // Refresh when the page is left open overnight or reopened later
 let lastDay=dkey();setInterval(()=>{if(dkey()!==lastDay){lastDay=dkey();st.off={};store.set('off2',{});st.offDate=lastDay;store.set('offDate',lastDay);dsel=0;load()}},60000);
