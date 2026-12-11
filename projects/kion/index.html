@@ -280,7 +280,7 @@ let W=null,idx=0,live=false,offline=false,dsel=0,speaking=false,tts=null;
 
 const deg=c=>Math.round(st.unit==='F'?c*9/5+32:c);
 const fmtT=c=>String(deg(c)).replace('-','−')+'°';
-const fmtH=h=>h===12?'12 PM':h===24||h===0?'12 AM':h>12?(h-12)+' PM':h+' AM';
+const fmtH=h=>(h=h%24||(h?24:0),h===12)?'12 PM':h===24||h===0?'12 AM':h>12?(h-12)+' PM':h+' AM';
 const shift=()=>(st.feel==='cold'?3:st.feel==='warm'?-3:0)+st.bias; // positive = you feel it colder
 
 function seasonOf(d){const m=d.getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
@@ -299,11 +299,13 @@ const T2=[-4,-3,-1,1,4,6,8,10,11,11,10,8,6,4,3,2,1,0,0],C2=T2.map((t,i)=>i<12?'s
 const now=new Date(),tm=new Date(now);tm.setDate(now.getDate()+1);
 return{now:{t:2,a:-2},days:[{hours:T.map((t,i)=>({h:i+6,t,a:t-3,c:C[i],p:C[i]==='snow'?80:10})),hi:4,lo:-5,uv:2,date:now},{hours:T2.map((t,i)=>({h:i+6,t,a:t-2,c:C2[i],p:5})),hi:11,lo:-4,uv:3,date:tm}]}}
 
+// Japan: prefer JMA's own model, fill anything it lacks (gusts, UV, rain %) from best_match
+function mergeModels(j){for(const k of['current','hourly','daily']){const o=j[k];if(!o)continue;for(const key of Object.keys(o)){const m=key.match(/^(.*)_jma_seamless$/);if(!m)continue;const b=o[m[1]+'_best_match'],a=o[key];o[m[1]]=Array.isArray(a)?a.map((v,i)=>v??(b?b[i]:null)):(a??b)}for(const key of Object.keys(o)){const m=key.match(/^(.*)_best_match$/);if(m&&o[m[1]]===undefined)o[m[1]]=o[key]}}return j}
 async function load(){
 const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
 const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=3`;
-const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const H=j.hourly,D=j.daily;
+const jp=p.lat>24&&p.lat<46&&p.lon>122&&p.lon<146;const r=await fetch(jp?u+'&models=jma_seamless,best_match':u);if(!r.ok)throw 0;const j=mergeModels(await r.json());const H=j.hourly,D=j.daily;
 const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,code:H.weather_code[i],c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
@@ -355,7 +357,7 @@ const iconOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);r
 
 function groups(){const g=[];W.days[dsel].hours.forEach((x,i)=>{const l=g[g.length-1];if(l&&l.c===x.c)l.e=i;else g.push({c:x.c,s:i,e:i})});return g}
 function summary(g){const hs=W.days[dsel].hours;
-const bits=g.filter(x=>x.c!=='night').slice(0,3).map(x=>x.c==='sun'||x.c==='cloud'?`${CN[x.c].toLowerCase()} till ${fmtH(hs[x.e].h+1)}`:`${CN[x.c].toLowerCase()} ${fmtH(hs[x.s].h)}–${fmtH(hs[x.e].h+1)}`);
+const bits=g.filter(x=>x.c!=='night').slice(0,3).map(x=>x.c==='sun'||x.c==='cloud'?`${CN[x.c].toLowerCase()} till ${fmtH(Math.min(hs[x.e].h+1,24))}`:`${CN[x.c].toLowerCase()} ${fmtH(hs[x.s].h)}–${fmtH(Math.min(hs[x.e].h+1,24))}`);
 const s=bits.join(' · ')+` · ${fmtT(hs[18].t)} at midnight`;return s.charAt(0).toUpperCase()+s.slice(1)}
 
 function fx(kind){const el=$('fx');let h='';if(kind==='snow')for(let i=0;i<26;i++)h+=`<i style="left:${Math.random()*100}%;width:6px;height:6px;border-radius:3px;background:#fff;opacity:.85;animation-duration:${6+Math.random()*6}s;animation-delay:-${Math.random()*10}s;--dx:${(Math.random()*40-20)|0}px"></i>`;
