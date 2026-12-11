@@ -52,6 +52,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 @keyframes fall{to{transform:translate(var(--dx,0),560px)}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .alert{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:10px 16px;background:#1F2024;color:#fff;font-size:13px;line-height:18px}
+.alert[hidden]{display:none}
 .alert b{display:block;font-size:14px}
 .alert button{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:#fff;color:#1F2024;font-size:12px;font-weight:800}
 .scene.has-alert .badge{top:80px}.scene.has-alert .items{top:72px;gap:6px}.scene.has-alert .items li,.scene.has-alert .edit{width:52px;height:52px}
@@ -124,6 +125,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <div class="dhead"><p class="sum" id="sum">Loading the forecast…</p></div>
 <div class="seg" id="dayseg" role="group" aria-label="Which day" style="margin-top:10px;width:max-content"><button type="button" data-d="0" aria-pressed="true">Today</button><button type="button" data-d="1" aria-pressed="false">Tomorrow</button></div>
 <p class="wear" id="wear"></p>
+<p class="tip" id="rain2" hidden></p>
 <p class="tip" id="tip" hidden></p>
 <div class="icons" id="icons"></div>
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
@@ -298,7 +300,7 @@ const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
 const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=3`;
 const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const H=j.hourly,D=j.daily;
-const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
+const days=[0,1].map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,code:H.weather_code[i],c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
 store.set('cache',{place:p.name,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
@@ -335,12 +337,14 @@ const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
 wear=[...new Set(wear)].slice(0,5);const base=wear.slice();
 if(d===0&&st.wov.date===dkey())Object.entries(st.wov.map).forEach(([i,v])=>{if(wear[i]!==undefined)wear[i]=v});
 // heavy rain alert
-const hv=hs.map((x,i)=>x.c==='heavy'||(x.mm||0)>=8?i:-1).filter(i=>i>=0);
-const alert=hv.length?{s:hs[hv[0]].h,e:hs[hv[hv.length-1]].h+1,mm:Math.max(...hv.map(i=>hs[i].mm||0))}:null;
+// rain wording follows JMA's 1-hour rainfall scale: 10–20 mm やや強い雨, 20–30 mm 強い雨 and up
+const win=fn=>{const ix=hs.map((x,i)=>fn(x)?i:-1).filter(i=>i>=0);return ix.length?{s:hs[ix[0]].h,e:hs[ix[ix.length-1]].h+1,mm:Math.max(...ix.map(i=>hs[i].mm||0))}:null};
+const storm=win(x=>[95,96,99].includes(x.code)),heavyR=win(x=>(x.mm||0)>=20),strongR=heavyR?null:win(x=>(x.mm||0)>=10);
+const alert=storm?{...storm,kind:'storm'}:heavyR?{...heavyR,kind:'heavy'}:null;
 // big swing: morning feel vs warmest
 const am=Math.min(...hs.slice(1,4).map(x=>x.a)),pk=Math.max(...day.map(x=>x.a)),pkH=day.find(x=>x.a===pk).h;
 let swing=null;if(pk-am>=10){const off=lim=>{const x=day.find(y=>y.h>8&&y.a-shift()>=lim);return x?x.h:null};swing={am,pk,pkH,coat:off(st.cut.cool),mid:off(st.cut.mild)}}
-return{who,items,all:it,top,f,wear,base,band,alert,swing}}
+return{who,items,all:it,top,f,wear,base,band,alert,strongR,swing}}
 const nameOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.name:'Item'}return ITEM[k]||k};
 const iconOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.icon:'bottle'}return k==='sunumbrella'?'umbrella':k};
 
@@ -377,9 +381,11 @@ const nowI=Math.max(0,Math.min(18,hr-6));$('tick').style.display=dsel?'none':'';
 $('sum').textContent=summary(g)+(live?'':' (sample day)');
 $('wear').innerHTML=pl.wear.length?`<b>Wear:</b> ${pl.wear.map(esc).join(', ')}`:'<b>Wear:</b> add clothes in Styles';
 const tip=$('tip');if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.coat)}`,sw.mid&&sw.mid!==sw.coat&&`next layer off around ${fmtH(sw.mid)}`].filter(Boolean);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);tip.innerHTML=`<b>Layer up:</b> feels ${fmtT(sw.am)} early, ${fmtT(sw.pk)} by ${fmtH(sw.pkH)}.${lay.length?' '+esc(cap(lay.join(', ')))+'.':''}`;tip.hidden=false}else tip.hidden=true;
+const rl=$('rain2');if(pl.strongR){rl.innerHTML=`<b>Strong rain ${fmtH(pl.strongR.s)}–${fmtH(pl.strongR.e)}:</b> up to ${Math.round(pl.strongR.mm)} mm an hour. Wear waterproof shoes.`;rl.hidden=false}else rl.hidden=true;
 const al=$('alert'),sc=$('scene');let ah='';
 if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.at?new Date(W.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'a sample day'}.</span><button type="button" id="retry">Retry</button>`;
-else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour. Rain boots, and leave early if you can.</span>`;
+else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
+else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.</span>`;
 al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
 document.querySelectorAll('#dayseg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===dsel)));
 const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
