@@ -30,6 +30,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .av{width:36px;height:36px;border-radius:18px;background:var(--pill);display:grid;place-items:center;font-weight:700;font-size:13px}
 .scene{position:relative;height:510px;overflow:hidden;background:var(--sky);transition:background .6s}
 .scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.scene svg.bg path,.scene svg.bg ellipse{transition:filter .6s}.scene.night svg.bg path,.scene.night svg.bg ellipse{filter:brightness(.55) saturate(.8)}
 .badge{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#1F2024;color:#fff}
 .badge .k{font:700 10px/1 ui-monospace,monospace;letter-spacing:.06em;color:#C9CBD3}
 .badge .t{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.03em}
@@ -230,7 +231,10 @@ const dkey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const SEASON={spring:{sky:'#D6EEF2',orb:'#FFFFFF',hill:'#BFD99A',leaf:'#C9DE8A',trunk:'#8A4B3C',ground:'#7FB069',bd:'#E5F2EA'},
 summer:{sky:'#8FD3CF',orb:'#FFFFFF',hill:'#A9CC5A',leaf:'#6FAE4A',trunk:'#5C3A2E',ground:'#8FBF4A',bd:'#DCEFE9'},
 autumn:{sky:'#F2B27A',orb:'#FFF1D6',hill:'#E8A04E',leaf:'#E0662E',trunk:'#6B2E3A',ground:'#C84E6A',bd:'#F5E3D6'},
-winter:{sky:'#3F4FA3',orb:'#FFFFFF',hill:'#6E7FC4',leaf:'#9FB4E0',trunk:'#2A2460',ground:'#EAF2F8',bd:'#D9DEF0'}};
+winter:{sky:'#A9CBEA',orb:'#FFFFFF',hill:'#A9B48F',leaf:'#C9BFA6',trunk:'#5B4636',ground:'#CFC8A8',bd:'#DDE4EE'}};
+// sky by the weather at the hour shown; ground turns white only on snow days
+const SKY={rain:'#9DB0BF',heavy:'#8796A6',snow:'#C9D2DE',wind:'#B4CCD6',cloud:'#C3CAD3',night:'#2A3158'};
+const SNOWLAND={hill:'#D8E2EE',ground:'#F1F5F9'};
 const CN={sun:'Sunny',cloud:'Cloudy',rain:'Rain',heavy:'Heavy rain',snow:'Snow',wind:'Windy',night:'Clear'};
 const COL={sun:'#F5C451',cloud:'#B9BDC9',rain:'#5B8BDB',heavy:'#2D5BB0',snow:'#A9C7EE',wind:'#7FC4BE',night:'#2A2F4A'};
 const S='fill="none" stroke="#1F2024" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
@@ -359,10 +363,10 @@ el.innerHTML=h}
 
 function render(){
 const D=W.days[dsel],d=D.date,sea=SEASON[seasonOf(d)],pl=plan(),g=groups(),hs=D.hours;
-$('scene').style.setProperty('--sky',pl.top==='rain'?'#9DB0BF':sea.sky);document.body.style.setProperty('--bd',sea.bd);
-$('orb').setAttribute('fill',sea.orb);$('orb').setAttribute('opacity',pl.top==='sun'?1:.5);$('hill').setAttribute('fill',sea.hill);$('ground').setAttribute('fill',sea.ground);
-document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',sea.leaf);e.setAttribute('opacity',seasonOf(d)==='winter'?.55:1)});document.querySelectorAll('.trunk').forEach(e=>e.setAttribute('stroke',sea.trunk));
-fx(pl.top==='snow'?'snow':pl.top==='rain'?'rain':'');
+const snowy=pl.top==='snow';sceneCtx={sea,snowy};paintSky();document.body.style.setProperty('--bd',sea.bd);
+$('hill').setAttribute('fill',snowy?SNOWLAND.hill:sea.hill);$('ground').setAttribute('fill',snowy?SNOWLAND.ground:sea.ground);
+document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6ECF3':sea.leaf);e.setAttribute('opacity',seasonOf(d)==='winter'?.6:1)});document.querySelectorAll('.trunk').forEach(e=>e.setAttribute('stroke',sea.trunk));
+
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
 const t0=dsel?hs[2].t:W.now.t,a0=dsel?hs[2].a:W.now.a;
@@ -393,9 +397,14 @@ $('check').hidden=!(hr>=17&&st.checkin!==dkey());
 const fresh=st.played!==dkey()&&!speaking;$('play').classList.toggle('fresh',fresh);if(!speaking)$('playTxt').textContent=dsel?'Play tomorrow':fresh?"Play today's brief":'Play my day';
 move()}
 
+let sceneCtx=null,fxKind=null;
+function paintSky(){if(!sceneCtx||!W)return;const x=W.days[dsel].hours[idx],c=x.c,{sea}=sceneCtx;
+const sky=c==='sun'?sea.sky:SKY[c]||sea.sky;$('scene').style.setProperty('--sky',sky);
+const orb=$('orb');orb.setAttribute('fill',c==='night'?'#F3F0DE':sea.orb);orb.setAttribute('opacity',c==='sun'||c==='night'?1:c==='cloud'?.35:.2);orb.setAttribute('r',c==='night'?18:26);
+$('scene').classList.toggle('night',c==='night');const k=c==='snow'?'snow':(c==='rain'||c==='heavy')?'rain':'';if(k!==fxKind){fxKind=k;fx(k)}}
 function move(){const hs=W.days[dsel].hours,x=hs[idx],n=18;$('slider').value=idx;$('knob').style.left=idx/n*100+'%';$('knob').style.background=COL[x.c];
 const nowI=Math.max(0,Math.min(18,new Date().getHours()-6)),t=!dsel&&idx===nowI?'Now':fmtH(x.h);
-$('read').innerHTML=`<b>${t}</b> · ${fmtT(x.t)} · ${CN[x.c]}${x.p>=20&&x.c!=='night'?` · ${x.p}% chance of ${x.c==='snow'?'snow':'rain'}`:''}`;$('slider').setAttribute('aria-valuetext',`${t}, ${fmtT(x.t)}, ${CN[x.c]}`)}
+$('read').innerHTML=`<b>${t}</b> · ${fmtT(x.t)} · ${CN[x.c]}${x.p>=20&&x.c!=='night'?` · ${x.p}% chance of ${x.c==='snow'?'snow':'rain'}`:''}`;paintSky();$('slider').setAttribute('aria-valuetext',`${t}, ${fmtT(x.t)}, ${CN[x.c]}`)}
 $('slider').addEventListener('input',e=>{idx=+e.target.value;move()});
 $('dayseg').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;dsel=+b.dataset.d;idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()};
 $('check').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=+b.dataset.v,prev=st.bias;st.bias=Math.max(-6,Math.min(6,st.bias+v));st.checkin=dkey();store.set('bias',st.bias);store.set('checkin',st.checkin);render();
