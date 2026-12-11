@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UXWorkspace · UI/UX &amp; service design</title>
-<meta name="claude:search" content="UXWorkspace, a design website about the stories behind good design, with UI/UX and service design projects, notes and an about section with a pencil portrait. It opens on a dark full-screen slider of projects with large serif headlines, then an edge-to-edge grid of project tiles, and a case study for Kion, a smart outfit planner app. A design studio style portfolio, like an agency homepage.">
+<meta name="claude:search" content="UXWorkspace, a design website about the stories behind good design, with UI/UX and service design projects, notes. It opens on a dark full-screen slider of projects with large serif headlines, then an edge-to-edge grid of project tiles, and a case study for Kion, a smart outfit planner app. A design studio style portfolio, like an agency homepage.">
 <link rel="preload" href="fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Variable.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:swap}
@@ -120,7 +120,7 @@ a{color:inherit}
 
 <style>
 .sec{margin:12px 0 0;font:500 clamp(32px,4vw,52px)/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance}
-.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:center;max-width:1200px}
+.about{max-width:760px}
 .portrait{margin:0;background:#F3F1EC;border-radius:4px;overflow:hidden}
 .portrait img{display:block;width:100%;height:auto}
 .about .copy p{max-width:60ch;margin:16px 0 0;font-size:17px;color:#3F4047}
@@ -147,7 +147,6 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 
 <section class="light band" id="about" aria-labelledby="aboutH">
 <div class="about">
-<figure class="portrait"><img src="img/raine.webp" alt="Pencil portrait of Raine smiling, making a finger heart, in a black tee that says hello" width="720" height="1032" loading="lazy"></figure>
 <div class="copy">
 <p class="cap" style="color:var(--mute)">About</p>
 <h2 class="sec" id="aboutH">A little about this space.</h2>
@@ -155,7 +154,6 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 <p>But there's much more to UX than what ends up in a portfolio: the research, the conversations, the compromises, the unexpected problems and what you learn along the way.</p>
 <p>UXWorkspace started with a simple thought: what if we talked more about that side of design? Here you'll find projects told with their messy middle, notes on what worked and what didn't, and things worth your time.</p>
 <p>No need to have all the answers. We're all figuring things out.</p>
-<p class="by">UXWorkspace is run by <b>Raine</b>, a UI/UX and service designer in Tokyo.</p>
 </div>
 </div>
 </section>
@@ -231,7 +229,7 @@ body.casing #home,body.casing .hero{display:none}
 </section>
 </article>
 
-<footer><span>© 2026 UXWorkspace</span><span>Run by Raine · Tokyo</span></footer>
+<footer><span>© 2026 UXWorkspace</span><span>UI/UX & service design · Tokyo</span></footer>
 
 <script>
 {
