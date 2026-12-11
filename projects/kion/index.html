@@ -285,12 +285,14 @@ const fmtH=h=>(h=h%24||(h?24:0),h===12)?'12 PM':h===24||h===0?'12 AM':h>12?(h-12
 const shift=()=>(st.feel==='cold'?3:st.feel==='warm'?-3:0)+st.bias; // positive = you feel it colder
 
 function seasonOf(d){const m=d.getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
-function cond(code,pr,gust,day){
+function cond(code,pr,gust,day,pp=100){
+const faint=pr<.5&&pp<30&&![61,63,65,66,67,80,81,82,95,96,99].includes(code); // a trace of drizzle nobody would carry an umbrella for
 if([71,73,75,77,85,86].includes(code))return'snow';
 if([65,67,82,95,96,99].includes(code)||pr>=4)return'heavy';
-if((code>=51&&code<=67)||code===80||code===81||pr>=.3)return'rain';
+if(!faint&&((code>=51&&code<=67)||code===80||code===81||pr>=.3))return'rain';
 if(gust>=40)return'wind';
 if(!day)return'night';
+if(code>=51&&code<=67)return'cloud';
 if([3,45,48].includes(code))return'cloud';
 return'sun'}
 
@@ -310,7 +312,7 @@ const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
 const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=8`;
 const jp=p.lat>24&&p.lat<46&&p.lon>122&&p.lon<146;const r=await fetch(jp?u+'&models=jma_seamless,best_match':u);if(!r.ok)throw 0;const j=mergeModels(await r.json());const H=j.hourly,D=j.daily;
-const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h;hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,code:H.weather_code[i],c:cond(H.weather_code[i],H.precipitation[i],H.wind_gusts_10m[i],H.is_day[i])})}
+const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h,k=Math.min(i+1,H.time.length-1); /* rain & sky values cover the hour before their timestamp, so read the next one */ const pp=H.precipitation_probability[k]??0,mm=H.precipitation[k]??0,code=H.weather_code[k];hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:pp,mm,code,c:cond(code,mm,H.wind_gusts_10m[k],H.is_day[i],pp)})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
 store.set('cache',{place:p.name,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
