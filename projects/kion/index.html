@@ -327,8 +327,8 @@ else{W=sample();live=false;offline=navigator.onLine===false}}
 idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()}
 
 // Illustrations: slot = band-weather. Add a file to ART and it shows up; missing slots fall back to the nearest drawn one.
-const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','mild-windy':'mild-windy','cool-windy':'wind','hot-rain':'hot-rain','cold-rain':'rain','hot-storm':'hot-storm'};
-const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals'};
+const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','mild-windy':'mild-windy','cool-windy':'wind','hot-rain':'hot-rain','cold-rain':'rain','hot-storm':'hot-storm','mild-rain':'mild-rain','cool-rain':'cool-rain','mild-storm':'mild-storm','cool-storm':'cool-storm','cold-storm':'cold-storm','cold-windy':'cold-windy','snow':'snow'};
+const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals','mild-rain':'Character in a light jacket and tee with an umbrella','cool-rain':'Character in a jacket, sweater and rain boots with an umbrella','mild-storm':'Character in a hooded rain jacket and trousers','cool-storm':'Character in a hooded rain jacket and rain boots','cold-storm':'Character in a hooded raincoat over a wool coat, with rain boots','cold-windy':'Character in a wool coat and beanie, scarf blowing in the wind','snow':'Character in a down jacket, beanie, gloves and snow boots'};
 function artFor(band,w){const B=['hot','mild','cool','cold'],i=B.indexOf(band),c=[];
 const colder=B.slice(i+1),near=[B[i+1],i>1?B[i-1]:null].filter(Boolean);
 const chain={sun:['sun','clear'],clear:['clear'],windy:['windy','clear'],rain:['rain'],storm:['storm','rain'],snow:['snow']}[w]||['clear'];
@@ -365,7 +365,7 @@ const DAYLIGHT=['sunglasses','hat','sunscreen','sunumbrella'],late=d===0&&new Da
 const items=()=>it.filter(k=>!(d===0&&st.off[k])&&!(late&&DAYLIGHT.includes(k)));
 const band=bandOf(f);let wear=(st.ward[band]||[]).slice();
 const FOOT=/boot|shoe|sneaker|sandal|loafer|heel|flat/i,rw=st.ward.rain||[],rFoot=rw.filter(x=>FOOT.test(x)),rCoat=rw.filter(x=>!FOOT.test(x));
-if(coatL&&rCoat.length)wear=rCoat.concat(wear.slice(1));else if(windy&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
+if(coatL&&rCoat.length)wear=rCoat.concat(wear.slice(1));else if(windy&&(band==='mild'||band==='cool')&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
 const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
 wear=[...new Set(wear)].slice(0,5);
 const putFoot=v=>{const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=v;else if(wear.length<5)wear.push(v);else wear[4]=v;wear=[...new Set(wear)]};
