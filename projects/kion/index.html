@@ -37,7 +37,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .badge .f{font-size:13px;font-weight:700;color:#E4E5EA}
 .badge .hl{display:flex;gap:10px;font-size:14px;font-weight:700}
 .hi{color:#FFB27A}.lo{color:#9CC3FF}
-.who{position:absolute;left:50%;top:auto;bottom:96px;transform:translateX(-50%);height:350px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:bob 4s ease-in-out infinite}
+.who{position:absolute;left:50%;top:auto;bottom:96px;transform:translateX(-50%);transform-origin:50% 100%;height:350px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
 .items{position:absolute;right:16px;top:16px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .items li,.edit{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center}
@@ -337,6 +337,8 @@ idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()}
 
 // Illustrations: slot = band-weather. Add a file to ART and it shows up; missing slots fall back to the nearest drawn one.
 const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','mild-windy':'mild-windy','cool-windy':'wind','hot-rain':'hot-rain','cold-rain':'cold-rain','hot-storm':'hot-storm','mild-rain':'mild-rain','cool-rain':'cool-rain','mild-storm':'mild-storm','cool-storm':'cool-storm','cold-storm':'cold-storm','cold-windy':'cold-windy','snow':'snow','hot-windy':'hot-windy'};
+// Umbrella pictures: share of the image height that is the person (the canopy adds the rest), so they're scaled to match the others
+const ART_K={'hot-rain':.9,'mild-rain':.885,'cool-rain':.87,'cold-rain':.88,'rain':.87};
 const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals','mild-rain':'Character in a light jacket and tee with an umbrella','cool-rain':'Character in a jacket, sweater and rain boots with an umbrella','mild-storm':'Character in a hooded rain jacket and trousers','cool-storm':'Character in a hooded rain jacket and rain boots','cold-storm':'Character in a hooded raincoat over a wool coat, with rain boots','cold-windy':'Character in a wool coat and beanie, scarf blowing in the wind','snow':'Character in a down jacket, beanie, gloves and snow boots','hot-windy':'Character in a tee and shorts, hair blowing, holding his cap','cold-rain':'Character in a raincoat over a wool coat, scarf, beanie and rain boots, with a clear umbrella'};
 function artFor(band,w){const B=['hot','mild','cool','cold'],i=B.indexOf(band),c=[];
 const colder=B.slice(i+1),near=[B[i+1],i>1?B[i-1]:null].filter(Boolean);
@@ -415,7 +417,7 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
-const who=$('who');if(!who.getAttribute('src').endsWith('/'+pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=ART_ALT[pl.who]||'';
+const who=$('who');if(!who.getAttribute('src').endsWith('/'+pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=ART_ALT[pl.who]||'';who.style.scale=ART_K[pl.who]?String(+(1/ART_K[pl.who]).toFixed(3)):'';
 const show=pl.items.length>5?pl.items.slice(0,4):pl.items,more=pl.items.length-show.length;
 $('items').innerHTML=`<li class="cond" id="condTile"></li>`+show.map(k=>`<li title="${esc(nameOf(k))}">${svg(iconOf(k))}<span class="vh">${esc(nameOf(k))}</span></li>`).join('')+(more?`<li class="more" title="${more} more">+${more}<span class="vh"> more items</span></li>`:'')+`<li style="background:none"><button class="edit" id="edit" type="button" aria-label="Edit what to bring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>EDIT</button></li>`;
 $('edit').onclick=openEdit;

@@ -177,6 +177,11 @@ body.casing #home,body.casing .hero{display:none}
 .split p,.block p{color:var(--mute);font-size:17px;max-width:62ch}
 .cover-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}.phone.demo{margin:0;width:min(100%,300px);overflow:visible;border:0;box-shadow:none}.phone.demo img{border-radius:32px;border:1px solid var(--line);box-shadow:0 30px 60px rgba(11,11,12,.18)}.phone.demo figcaption{margin-top:14px;text-align:center;font-size:13px;color:var(--mute)}
 @media(max-width:800px){.cover-grid{grid-template-columns:minmax(0,1fr)}.phone.demo{width:min(100%,280px)}}
+.vs{margin:0;justify-self:center;width:min(100%,420px);display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.vs-a,.vs-b{border-radius:24px;padding:22px}.vs-a{background:#fff;border:1px solid var(--line)}.vs-b{background:#1F2024;color:#fff}.vs .cap{color:var(--mute);margin:0 0 14px}.vs-b .cap{color:#A9ABB3}
+.vs-h{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}.vs-h li{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}.vs-h b{font:500 20px/1 var(--sans);color:var(--ink)}.vs-h i{font-style:normal;color:#3D6FB6;font-weight:600}
+.split .vs-m{margin:16px 0 0;font-size:13px;color:var(--mute);line-height:1.5}.vs-arrow{text-align:center;font-size:20px;color:var(--mute)}
+.split .vs-k{margin:0;font-size:17px;line-height:1.45;color:#fff;max-width:none}.split .vs-m{max-width:none}.vs-k+.vs-k{margin-top:10px}.vs-k b{display:inline-block;min-width:52px;font-weight:600;color:#9CD8D3}
 .phone{justify-self:center;width:min(100%,330px);border-radius:36px;overflow:hidden;box-shadow:0 30px 60px rgba(11,11,12,.18);border:1px solid var(--line)}
 .phone img{display:block;width:100%;height:auto}
 .trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:40px}
@@ -206,12 +211,16 @@ body.casing #home,body.casing .hero{display:none}
 <p class="cap" style="margin-top:40px;color:#1E6E72">Kion · Smart outfit planner</p>
 <h1 id="kionH">What to wear, decided before you leave the house.</h1>
 </div>
-<figure class="phone demo"><img src="img/kion-demo.gif?v=4" width="360" height="779" alt="Kion in use: dragging the day bar from morning to midnight changes the sky and the hour shown, then tapping Tomorrow, Monday and Tuesday changes the outfit for rain, sun and wind"><figcaption>Drag the day, tap a day: the outfit follows.</figcaption></figure></div>
+<figure class="phone demo"><img src="img/kion-demo.gif?v=5" width="360" height="779" alt="Kion in use: dragging the day bar from morning to midnight changes the sky and the hour shown, then tapping Tomorrow, Monday and Tuesday changes the outfit for rain, sun and wind"><figcaption>Drag the day, tap a day: the outfit follows.</figcaption></figure></div>
 <div class="facts"><div><span class="cap">Role</span><span>Product & service design, build</span></div><div><span class="cap">Platform</span><span>Web app, mobile first</span></div><div><span class="cap">Year</span><span>2026</span></div><div><span class="cap">Status</span><span>Working prototype</span></div></div>
 </header>
 <section class="band split" style="background:#F4F5F7">
 <div><p class="cap" style="color:var(--mute)">The problem</p><h2>Weather apps give numbers. You still have to decide.</h2><p>Tokyo can start at 2° and reach 13° by lunch, with rain at 1 PM. A forecast shows all of that, but the question at the door is simpler: what do I put on, and what do I take?</p></div>
-<div class="phone"><img src="img/app.webp?v=4" alt="Kion's Today screen for John: 4° and snowing in Tokyo, a character in a down jacket, beanie and gloves, item tiles for umbrella, scarf, gloves and beanie, a week picker, and a bar showing snow from 12 to 5 PM"></div>
+<figure class="vs" aria-label="A typical forecast full of numbers, next to Kion's answer">
+<div class="vs-a"><p class="cap">A typical forecast</p><ul class="vs-h"><li><span>6 AM</span><b>2°</b><i>10%</i></li><li><span>9 AM</span><b>6°</b><i>20%</i></li><li><span>12 PM</span><b>13°</b><i>40%</i></li><li><span>1 PM</span><b>12°</b><i>70%</i></li><li><span>3 PM</span><b>11°</b><i>60%</i></li><li><span>6 PM</span><b>7°</b><i>20%</i></li></ul><p class="vs-m">Wind 18 km/h · Gusts 32 · UV 3 · Humidity 71% · Feels 0° to 11°</p></div>
+<div class="vs-arrow" aria-hidden="true">↓</div>
+<div class="vs-b"><p class="cap">Kion's answer</p><p class="vs-k"><b>Wear</b> Wool coat you can take off by lunch, sweater, jeans</p><p class="vs-k"><b>Bring</b> Umbrella: rain from 1 PM</p></div>
+</figure>
 </section>
 <section class="band block" id="kion-system">
 <p class="cap" style="color:var(--mute)">The idea</p>
@@ -223,12 +232,12 @@ body.casing #home,body.casing .hero{display:none}
 </div>
 </section>
 <section class="looks" aria-label="Six looks from one system">
-<figure style="background:#3F4FA3"><img src="img/winter.webp" alt="Winter look: wool coat, beanie and scarf"><figcaption class="cap" style="color:#fff">Cold</figcaption></figure>
-<figure style="background:#D6EEF2"><img src="img/spring.webp" alt="Mild look: cardigan and chinos"><figcaption class="cap">Mild</figcaption></figure>
-<figure style="background:#8FD3CF"><img src="img/summer.webp" alt="Hot look: short-sleeve shirt and shorts"><figcaption class="cap">Hot</figcaption></figure>
-<figure style="background:#F2B27A"><img src="img/autumn.webp" alt="Cool look: sherpa jacket and jeans"><figcaption class="cap">Cool</figcaption></figure>
-<figure style="background:#9DB0BF"><img src="img/rain.webp" alt="Rain look: raincoat, boots and umbrella"><figcaption class="cap">Rain</figcaption></figure>
-<figure style="background:#E8A04E"><img src="img/wind.webp" alt="Wind look: windbreaker and beanie"><figcaption class="cap">Wind</figcaption></figure>
+<figure style="background:#3F4FA3"><img src="/projects/kion/img/winter.webp" alt="Winter look: wool coat, beanie and scarf"><figcaption class="cap" style="color:#fff">Cold</figcaption></figure>
+<figure style="background:#D6EEF2"><img src="/projects/kion/img/spring.webp" alt="Mild look: cardigan and chinos"><figcaption class="cap">Mild</figcaption></figure>
+<figure style="background:#8FD3CF"><img src="/projects/kion/img/hot-sun.webp" alt="Hot look: tee, shorts, cap and sunglasses"><figcaption class="cap">Hot</figcaption></figure>
+<figure style="background:#F2B27A"><img src="/projects/kion/img/autumn.webp" alt="Cool look: sherpa jacket and jeans"><figcaption class="cap">Cool</figcaption></figure>
+<figure style="background:#9DB0BF"><img src="/projects/kion/img/mild-rain.webp" alt="Rain look: light jacket and umbrella" style="scale:1.13;transform-origin:50% 100%"><figcaption class="cap">Rain</figcaption></figure>
+<figure style="background:#E8A04E"><img src="/projects/kion/img/mild-windy.webp" alt="Wind look: windbreaker and chinos"><figcaption class="cap">Wind</figcaption></figure>
 </section>
 <section class="band block" id="kion-looks">
 <p class="cap" style="color:var(--mute)">Illustration system</p>
