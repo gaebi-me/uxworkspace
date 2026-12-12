@@ -177,6 +177,17 @@ body.casing #home,body.casing .hero{display:none}
 .split p,.block p{color:var(--mute);font-size:17px;max-width:62ch}
 .cover-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}.phone.demo{margin:0;width:min(100%,300px);overflow:visible;border:0;box-shadow:none}.phone.demo img{border-radius:32px;border:1px solid var(--line);box-shadow:0 30px 60px rgba(11,11,12,.18)}.phone.demo figcaption{margin-top:14px;text-align:center;font-size:13px;color:var(--mute)}
 @media(max-width:800px){.cover-grid{grid-template-columns:minmax(0,1fr)}.phone.demo{width:min(100%,280px)}}
+/* Kion cover: CTA in the first fold, demo sized to the screen */
+.case .cover{padding-top:clamp(96px,10vw,132px)}
+.case .cover h1{font-size:clamp(36px,4.8vw,68px);margin-top:12px}
+.lede{margin:20px 0 0;max-width:46ch;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta .btn{gap:8px;transition:transform .15s,box-shadow .15s}.cta .btn:not(.ghost){background:#1E6E72;box-shadow:0 8px 20px rgba(30,110,114,.28)}
+.cta .btn:hover{transform:translateY(-1px)}.btn:focus-visible{outline:3px solid #1E6E72;outline-offset:3px}
+.cta-note{margin:14px 0 0;font-size:14px;color:var(--mute)}
+@media(min-width:801px){.case .phone.demo{width:min(300px,calc((100svh - 190px) * .462));justify-self:center}}
+@media(max-width:800px){.case .cover h1{font-size:clamp(34px,9vw,44px)}.cta .btn{flex:1 1 auto;justify-content:center}.case .phone.demo{margin-top:8px;justify-self:center}}
+@media(max-width:600px){.top{padding:18px 16px}.top .logo{font-size:20px}.top nav{gap:14px;flex-wrap:nowrap}.top nav a{letter-spacing:.08em}}
 .vs{margin:0;justify-self:center;width:min(100%,420px);display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .vs-a,.vs-b{border-radius:24px;padding:22px}.vs-a{background:#fff;border:1px solid var(--line)}.vs-b{background:#1F2024;color:#fff}.vs .cap{color:var(--mute);margin:0 0 14px}.vs-b .cap{color:#A9ABB3}
 .vs-h{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}.vs-h li{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}.vs-h b{font:500 20px/1 var(--sans);color:var(--ink)}.vs-h i{font-style:normal;color:#3D6FB6;font-weight:600}
@@ -208,8 +219,11 @@ body.casing #home,body.casing .hero{display:none}
 <article class="case" id="kion" aria-labelledby="kionH">
 <header class="cover">
 <div class="cover-grid"><div><a class="cap" href="#work" style="color:var(--mute);text-decoration:none">← All projects</a>
-<p class="cap" style="margin-top:40px;color:#1E6E72">Kion · Smart outfit planner</p>
+<p class="cap" style="margin-top:28px;color:#1E6E72">Kion · Smart outfit planner</p>
 <h1 id="kionH">What to wear, decided before you leave the house.</h1>
+<p class="lede">Kion reads the forecast and tells you what to wear and what to bring. One glance, or a short spoken brief.</p>
+<div class="cta"><a class="btn" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a><a class="btn ghost" href="#kion-looks">Find all the looks</a></div>
+<p class="cta-note">No sign-up · Opens in your browser · Any city</p>
 </div>
 <figure class="phone demo"><img src="img/kion-demo.gif?v=6" width="360" height="779" alt="Kion in use: dragging the day bar from morning to midnight changes the sky and the hour shown, then tapping Tomorrow, Monday and Tuesday changes the outfit for rain, sun and wind"><figcaption>Drag the day, tap a day: the outfit follows.</figcaption></figure></div>
 <div class="facts"><div><span class="cap">Role</span><span>Product & service design, build</span></div><div><span class="cap">Platform</span><span>Web app, mobile first</span></div><div><span class="cap">Year</span><span>2026</span></div><div><span class="cap">Status</span><span>Working prototype</span></div></div>
@@ -241,35 +255,59 @@ body.casing #home,body.casing .hero{display:none}
 </section>
 <section class="band block" id="kion-looks">
 <p class="cap" style="color:var(--mute)">Illustration system</p>
-<h2>Every forecast has a look: all 17 drawn.</h2>
-<p>The app picks the picture from how warm it feels to you plus the weather. Try it: pick a temperature, how you feel the cold, and the weather.</p>
+<h2>Every forecast has a look. Can you find all <span id="pgTotal">18</span>?</h2>
+<p>Kion picks the picture from how warm it feels to you plus the weather. Tap the weather and move the temperature to find every look.</p>
 <style>
-.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:36px;align-items:stretch}
-.pg-art{position:relative;border-radius:24px;min-height:440px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:background .4s}
-.pg-art img{height:86%;max-height:400px;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.2));position:absolute;bottom:20px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);margin-top:36px;align-items:start}
+.pg-art{position:relative;border-radius:24px;height:min(520px,72svh);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:background .4s;z-index:2}
+.pg-art img{height:84%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.2));position:absolute;bottom:22px;transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.pg-art img.swap{opacity:0;transform:translateY(8px) scale(.98)}
 .pg-badge{position:absolute;left:16px;top:16px;background:#1F2024;color:#fff;border-radius:16px;padding:12px 16px;min-width:110px}
 .pg-badge b{display:block;font:600 40px/1 var(--sans)}.pg-badge span{display:block;font-size:13px;margin-top:6px;opacity:.85}
-.pg-ctl{display:flex;flex-direction:column;gap:22px}
-.pg-ctl .lb{display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.pg-new{position:absolute;right:16px;top:16px;background:#fff;color:#1E6E72;border-radius:99px;padding:8px 14px;font:600 13px/1 var(--sans);box-shadow:0 6px 16px rgba(0,0,0,.12);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.pg-new.on{opacity:1;transform:none}
+.pg-ctl{display:flex;flex-direction:column;gap:26px}
+.pg-ctl .lb{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
 .pg-ctl output{font:600 20px/1 var(--sans);letter-spacing:0;color:var(--ink);text-transform:none}
 .pg input[type=range]{width:100%;height:44px;margin:0;accent-color:#1F2024;cursor:pointer}
-.pg-scale{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:-6px}.pg-scale i{display:block;height:100%;transition:flex-basis .3s}
-.pg-ticks{display:flex;font-size:12px;color:var(--mute);margin-top:6px}.pg-ticks span{transition:flex-basis .3s;white-space:nowrap;overflow:hidden;padding-right:4px;line-height:1.3}.pg-ticks small{display:block;font-size:12px}
-.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#F1F2F6;font:500 15px/1 var(--sans);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:#1F2024;color:#fff;border-color:#1F2024}.seg button:focus-visible{outline:3px solid #1E6E72;outline-offset:2px}
-.pg-why{background:#F4F5F7;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.5;color:var(--ink);margin:0}.pg-why b{font-weight:600}
-@media(max-width:800px){.pg{grid-template-columns:minmax(0,1fr)}.pg-art{min-height:360px}}
+.pg-scale{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:-4px}.pg-scale i{display:block;height:100%;transition:flex-basis .3s}
+.pg-ticks{display:flex;font-size:12px;color:var(--mute);margin-top:8px}.pg-ticks span{transition:flex-basis .3s;white-space:nowrap;overflow:hidden;padding-right:4px;line-height:1.3}.pg-ticks small{display:block;font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#F1F2F6;font:500 15px/1 var(--sans);color:var(--ink);cursor:pointer;transition:background .15s}
+.seg button:hover{background:#E6E8EE}
+.seg button[aria-pressed=true]{background:#1F2024;color:#fff;border-color:#1F2024}.seg button:focus-visible,.pg-dex button:focus-visible,.pg-luck:focus-visible{outline:3px solid #1E6E72;outline-offset:2px}
+.pg-luck{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:600 13px/1 var(--sans);letter-spacing:0;text-transform:none;color:#1E6E72;cursor:pointer}
+.block .pg-why{background:#F4F5F7;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.5;color:var(--ink);margin:0;max-width:none}.pg-why b{font-weight:600}
+.pg-dexwrap{margin-top:clamp(28px,4vw,44px);padding-top:24px;border-top:1px solid var(--line)}
+.pg-count{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pg-count b{font:600 15px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.pg-bar{flex:1;height:6px;border-radius:99px;background:#ECEDF1;overflow:hidden}.pg-bar i{display:block;height:100%;width:0;background:#1E6E72;border-radius:99px;transition:width .4s}
+.pg-dex{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:8px}
+.pg-dex button{aspect-ratio:3/4;border:1px solid var(--line);border-radius:12px;background:#F4F5F7;padding:4px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:44px}
+.pg-dex img{height:92%;width:auto;max-width:100%;object-fit:contain}
+.pg-dex button.lock img{filter:brightness(0);opacity:.13}
+.pg-dex button.cur{border-color:#1F2024;box-shadow:0 0 0 1px #1F2024}
+.pg-done{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#1F2024;color:#fff;border-radius:20px;padding:20px 24px}
+.pg-done p{margin:0;color:#fff;font-size:17px;max-width:none}.pg-done p span{display:block;color:#A9ABB3;font-size:14px;margin-top:4px}
+.pg-done .btn{background:#fff;color:#1F2024;gap:8px}
+@media(max-width:1000px){.pg-dex{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:800px){.pg{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:24px}.pg-art{height:270px}.pg-ctl{gap:18px}.pg-ctl .lb{margin-bottom:8px}.seg button{padding:0 13px}.pg-art img{height:86%;bottom:12px}.pg-badge{padding:10px 12px;min-width:0}.pg-badge b{font-size:30px}.pg-dex{gap:6px}}
+@media(prefers-reduced-motion:reduce){.pg-art img,.pg-new,.pg-bar i{transition:none}}
 </style>
 <div class="pg" id="pg">
-<div class="pg-art" id="pgArt"><img id="pgImg" src="/projects/kion/img/spring.webp" alt=""><div class="pg-badge"><b id="pgT">18°</b><span id="pgBand">Mild</span></div></div>
+<div class="pg-art" id="pgArt"><img id="pgImg" src="/projects/kion/img/spring.webp" alt=""><div class="pg-badge"><b id="pgT">18°</b><span id="pgBand">Mild</span></div><span class="pg-new" id="pgNew" aria-hidden="true">New look found</span></div>
 <div class="pg-ctl">
+<div><div class="lb"><span>Weather</span><button type="button" class="pg-luck" id="pgLuck">Surprise me</button></div><div class="seg" id="pgWx"><button type="button" data-v="sunny" aria-pressed="false">Sunny</button><button type="button" data-v="cloudy" aria-pressed="true">Cloudy</button><button type="button" data-v="windy" aria-pressed="false">Windy</button><button type="button" data-v="rain" aria-pressed="false">Rain</button><button type="button" data-v="storm" aria-pressed="false">Storm</button><button type="button" data-v="snow" aria-pressed="false">Snow</button></div></div>
 <div><div class="lb"><span>Feels like</span><output id="pgTv" for="pgTemp">18°</output></div>
 <input type="range" id="pgTemp" min="-5" max="35" step="1" value="18" aria-label="Feels-like temperature">
 <div class="pg-scale" id="pgScale" aria-hidden="true"></div><div class="pg-ticks" id="pgTicks" aria-hidden="true"></div></div>
 <div><div class="lb"><span>How you feel the cold</span></div><div class="seg" id="pgFeel"><button type="button" data-v="cold" aria-pressed="false">Get cold easily</button><button type="button" data-v="normal" aria-pressed="true">Average</button><button type="button" data-v="warm" aria-pressed="false">Run warm</button></div></div>
-<div><div class="lb"><span>Weather</span></div><div class="seg" id="pgWx"><button type="button" data-v="sunny" aria-pressed="false">Sunny</button><button type="button" data-v="cloudy" aria-pressed="true">Cloudy</button><button type="button" data-v="windy" aria-pressed="false">Windy</button><button type="button" data-v="rain" aria-pressed="false">Rain</button><button type="button" data-v="storm" aria-pressed="false">Storm</button><button type="button" data-v="snow" aria-pressed="false">Snow</button></div></div>
 <p class="pg-why" id="pgWhy" aria-live="polite"></p>
 </div></div>
+<div class="pg-dexwrap">
+<div class="pg-count"><b id="pgCount" aria-live="polite">1 of 18 found</b><div class="pg-bar" aria-hidden="true"><i id="pgBar"></i></div></div>
+<div class="pg-dex" id="pgDex" role="list" aria-label="Looks found so far"></div>
+</div>
+<div class="pg-done"><p id="pgDoneT">Want the right look for tomorrow?<span>Kion picks it from your city's forecast every morning.</span></p><a class="btn" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -278,25 +316,43 @@ const BG={sunny:'#F6E7B6',cloudy:'#E3E7EC',windy:'#D6E9E6',rain:'#C8D3DE',storm:
 const COL={cold:'#3F4FA3',cool:'#8FB8D8',mild:'#9BD3C2',hot:'#F2B27A'};
 const NAME={cold:'Cold',cool:'Cool',mild:'Mild',hot:'Hot'};
 const SH={cold:3,normal:0,warm:-3};
+const MID={hot:28,mild:20,cool:12,cold:3};
 const WHY={sunny:'Clear sky, no rain, gusts under 40 km/h. On hot days the look adds a cap and sunglasses.',cloudy:'No rain and gusts under 40 km/h.',windy:'Gusts of 40 km/h or more between 7 AM and 8 PM. Under 40, a breezy tip warns that a flowy skirt may lift.',rain:'A 40%+ chance of rain, or 0.3 mm an hour or more: bring an umbrella. 3+ mm an hour adds waterproof shoes; 10+ mm adds rain boots.',storm:'Rain plus gusts of 55 km/h or more. Umbrellas may break, so the look switches to a hooded raincoat.',snow:'Snow in the forecast, at any temperature: down jacket, gloves and snow boots.'};
 const cap={"hot-sun": "Sunny: tee, cap", "summer": "Cloudy: shirt, shorts", "hot-windy": "Tee, hair and cap blowing", "hot-rain": "Tee, umbrella, sandals", "hot-storm": "Poncho, sandals", "spring": "Cardigan, chinos", "mild-windy": "Windbreaker, chinos", "mild-rain": "Light jacket, umbrella", "mild-storm": "Hooded rain shell", "autumn": "Sherpa, jeans", "wind": "Windbreaker, beanie", "cool-rain": "Jacket, umbrella, rain boots", "cool-storm": "Hooded rain jacket", "winter": "Wool coat, scarf", "cold-windy": "Coat, scarf blowing", "cold-rain": "Raincoat over coat, umbrella", "cold-storm": "Raincoat over coat", "snow": "Down jacket, gloves, snow boots"};
-let t=18,feel='normal',wx='cloudy';
+// one slot per look, so a click on a found look (or Surprise me) can recreate it
+const SLOT={};for(const[k,f]of Object.entries(ART)){if(SLOT[f])continue;if(k==='snow'){SLOT[f]={b:'mild',wx:'snow'};continue}const[b,w]=k.split('-');SLOT[f]={b,wx:w==='sun'?'sunny':w==='clear'?(b==='hot'?'cloudy':'cloudy'):w}}
+const LOOKS=Object.keys(SLOT),N=LOOKS.length;
+let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('kion-found')||'[]').filter(f=>SLOT[f]))}catch(e){}
+let t=18,feel='normal',wx='cloudy',cur='';
 const cuts=()=>{const s=SH[feel];return{hot:24+s,mild:16+s,cool:9+s}};
 const band=()=>{const c=cuts();return t>=c.hot?'hot':t>=c.mild?'mild':t>=c.cool?'cool':'cold'};
 function scale(){const c=cuts(),lo=-5,hi=35,pct=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
 const seg=[['cold',lo,c.cool],['cool',c.cool,c.mild],['mild',c.mild,c.hot],['hot',c.hot,hi]];
 $('pgScale').innerHTML=seg.map(([b,a,z])=>`<i style="flex-basis:${pct(z)-pct(a)}%;background:${COL[b]}"></i>`).join('');
 $('pgTicks').innerHTML=seg.map(([b,a,z])=>`<span style="flex-basis:${pct(z)-pct(a)}%">${NAME[b]}<small>${b==='cold'?'<'+z:b==='hot'?a+'+':a+'–'+(z-1)}°</small></span>`).join('')}
+$('pgTotal').textContent=N;
+$('pgDex').innerHTML=LOOKS.map(f=>`<button type="button" role="listitem" data-f="${f}"><img src="/projects/kion/img/${f}.webp" alt="" loading="lazy"></button>`).join('');
+function dex(){const n=found.size;$('pgCount').textContent=n===N?`All ${N} found`:`${n} of ${N} found`;$('pgBar').style.width=(n/N*100)+'%';
+$('pgDex').querySelectorAll('button').forEach(b=>{const f=b.dataset.f,ok=found.has(f);b.classList.toggle('lock',!ok);b.classList.toggle('cur',f===cur);b.setAttribute('aria-label',ok?cap[f]:'Not found yet')});
+$('pgDoneT').innerHTML=n===N?`You found every look.<span>Now let Kion pick the right one from your city's forecast each morning.</span>`:`Want the right look for tomorrow?<span>Kion picks it from your city's forecast every morning.</span>`}
+let newT;
 function draw(){const b=band(),c=cuts();
 const k=wx==='snow'?'snow':b+'-'+(wx==='sunny'?(b==='hot'?'sun':'clear'):wx==='cloudy'?'clear':wx),f=ART[k];
-const img=$('pgImg');img.src='/projects/kion/img/'+f+'.webp';img.alt=cap[f]||'';
-$('pgArt').style.background=BG[wx];$('pgT').textContent=t+'°';$('pgTv').textContent=t+'°';$('pgBand').textContent=wx==='snow'?'Snow':NAME[b]+' · '+$('pgWx').querySelector('[aria-pressed=true]').textContent;
+const img=$('pgImg');
+if(f!==cur){img.classList.add('swap');const nx=new Image();nx.src='/projects/kion/img/'+f+'.webp';const show=()=>{img.src=nx.src;img.alt=cap[f]||'';requestAnimationFrame(()=>img.classList.remove('swap'))};nx.decode?nx.decode().then(show,show):show()}
+if(cur&&!found.has(f)){$('pgNew').classList.add('on');clearTimeout(newT);newT=setTimeout(()=>$('pgNew').classList.remove('on'),1400)}
+cur=f;found.add(f);try{localStorage.setItem('kion-found',JSON.stringify([...found]))}catch(e){}
+$('pgArt').style.background=BG[wx];$('pgT').textContent=t+'°';$('pgTv').textContent=t+'°';$('pgTemp').value=t;$('pgBand').textContent=wx==='snow'?'Snow':NAME[b]+' · '+$('pgWx').querySelector('[aria-pressed=true]').textContent;
 const rng=b==='cold'?'below '+c.cool+'°':b==='hot'?c.hot+'° and up':(b==='cool'?c.cool+'–'+(c.mild-1):c.mild+'–'+(c.hot-1))+'°';
 $('pgWhy').innerHTML=`<b>${cap[f]}.</b> ${wx==='snow'?'':`${NAME[b]} means feels-like ${rng}${feel==='normal'?'':feel==='cold'?' for someone who gets cold easily (3° warmer than average)':' for someone who runs warm (3° cooler than average)'}. `}${WHY[wx]}`;
-scale()}
+scale();dex()}
+const press=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+function go(f){const s=SLOT[f];wx=s.wx;if(s.wx!=='snow')t=MID[s.b]+SH[feel];press('pgWx',wx);draw()}
 $('pgTemp').addEventListener('input',e=>{t=+e.target.value;draw()});
-const seg=(id,set)=>$(id).addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===bt));set(bt.dataset.v);draw()});
+const seg=(id,set)=>$(id).addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;press(id,bt.dataset.v);set(bt.dataset.v);draw()});
 seg('pgFeel',v=>feel=v);seg('pgWx',v=>wx=v);
+$('pgLuck').addEventListener('click',()=>{const pool=LOOKS.filter(f=>!found.has(f)&&f!==cur);const all=LOOKS.filter(f=>f!==cur);const p=pool.length?pool:all;go(p[Math.floor(Math.random()*p.length)])});
+$('pgDex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(found.has(f))go(f);else{b.animate&&b.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:240})}});
 draw();
 }
 </script>
