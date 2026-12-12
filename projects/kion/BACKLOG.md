@@ -1,7 +1,7 @@
 # Kion backlog
 
 The nightly build takes the first unticked item, builds it, and ticks it.
-Ulan can reorder, add or remove items here at any time.
+John can reorder, add or remove items here at any time.
 
 - [ ] Home-screen install: web app manifest, icons, theme colour, standalone display, so Kion opens like an app from the iPhone home screen
 - [ ] Item detail: tapping a clothing or bring item opens a sheet with its warmth range, why it was picked today, and Remove / Swap
