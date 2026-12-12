@@ -220,6 +220,15 @@ nav.tabs button{flex:none;flex-direction:row;gap:6px;padding:0 14px;font-size:13
 .toast[hidden]{display:none}
 .sheet:not([hidden])~.toast{bottom:auto;top:16px}
 .toast button{height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#1F2024;font-weight:800;font-size:12px}
+@media(max-width:999px){
+.scene{height:420px}
+.who{height:300px;bottom:66px}
+.items{gap:8px;top:14px;right:14px}.items li,.edit{width:48px;height:48px;border-radius:14px}.items li svg{width:22px;height:22px}
+.play{height:40px;bottom:12px;padding:0 16px 0 5px;gap:8px;font-size:13px;border-radius:20px}.play .dot{width:30px;height:30px;border-radius:15px}.play .dot svg{width:11px;height:11px}
+nav.tabs{position:sticky;bottom:0;z-index:5;flex:none;height:68px;padding:6px 20px 12px}
+.day{padding-bottom:20px}
+}
+@media(min-width:600px) and (max-width:999px){.app{overflow:clip}}
 </style>
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="ph"><h2 id="sheetTitle"></h2><button class="done" id="done" type="button">Done</button></div><div id="sheetBody"></div></div></div>
 <div class="setup" id="setup" hidden></div>
