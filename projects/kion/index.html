@@ -49,6 +49,9 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .play.on .dot,.play.fresh .dot{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(.86)}}
 .fx{position:absolute;inset:0;pointer-events:none}
+.fx b{position:absolute;left:-30%;display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.8);animation:blow linear infinite}
+.fx b.lf{width:9px!important;height:6px;border-radius:6px 0;background:var(--lf,#B8A06A)}
+@keyframes blow{0%{left:-20%;transform:translateY(0) rotate(0)}100%{left:110%;transform:translateY(var(--dy,10px)) rotate(var(--r,0deg))}}
 .fx i{position:absolute;top:-20px;display:block;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--dx,0),560px)}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -323,6 +326,14 @@ if(c&&c.place===p.name){W={now:c.now,at:c.at,days:c.days.map(x=>({...x,date:new 
 else{W=sample();live=false;offline=navigator.onLine===false}}
 idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()}
 
+// Illustrations: slot = band-weather. Add a file to ART and it shows up; missing slots fall back to the nearest drawn one.
+const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','mild-windy':'mild-windy','cool-windy':'wind','hot-rain':'hot-rain','cold-rain':'rain','hot-storm':'hot-storm'};
+const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals'};
+function artFor(band,w){const B=['hot','mild','cool','cold'],i=B.indexOf(band),c=[];
+const colder=B.slice(i+1),near=[B[i+1],i>1?B[i-1]:null].filter(Boolean);
+const chain={sun:['sun','clear'],clear:['clear'],windy:['windy','clear'],rain:['rain'],storm:['storm','rain'],snow:['snow']}[w]||['clear'];
+for(const x of chain){if(x==='snow'){c.push('snow');continue}c.push(band+'-'+x);if(x==='windy')near.forEach(b=>c.push(b+'-windy'));if(x==='rain'||x==='storm')colder.forEach(b=>c.push(b+'-'+x))}
+c.push(band+'-clear',w==='snow'?'cold-clear':band+'-clear');const k=c.find(k=>ART[k]);return ART[k]}
 const fmtG=g=>st.unit==='F'?Math.round(g/1.609)+' mph':Math.round(g)+' km/h';
 const bandOf=f=>f>=st.cut.hot?'hot':f>=st.cut.mild?'mild':f>=st.cut.cool?'cool':'cold';
 function plan(d=dsel){
@@ -336,7 +347,8 @@ const dh=hs.filter(x=>x.h>=7&&x.h<=20),mmMax=Math.max(0,...dh.map(x=>x.mm||0)),m
 const rainHrs=dh.filter(x=>x.c==='rain'||x.c==='heavy').length;
 const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=25)||mmMax>=20||(gMax>=55&&rainHrs>=1);
 const gw=dh.filter(x=>(x.g||0)>=25),wind=gMax>=25?{lvl:gMax>=55?'very':gMax>=40?'windy':'breezy',g:gMax,s:gw[0].h,e:gw[gw.length-1].h+1}:null;
-const who=coatL||bootsL||rainy?'rain':windy?'wind':{hot:'summer',mild:'spring',cool:'autumn',cold:'winter'}[bandOf(f)];
+const pw=snow?'snow':(rainHrs>=1&&gMax>=55)?'storm':coatL||bootsL||rainy?'rain':(windy||gMax>=40)?'windy':(bandOf(f)==='hot'&&sunny)?'sun':'clear';
+const who=artFor(bandOf(f),pw);
 const strongSun=D.uv>=6||(sunny&&hiF>=st.cut.hot);
 const it=[];
 if(wet||snow)it.push('umbrella');
@@ -380,7 +392,9 @@ const bits=g.filter(x=>x.c!=='night').slice(0,3).map(x=>x.c==='sun'||x.c==='clou
 const s=bits.join(' · ')+` · ${fmtT(hs[18].t)} at midnight`;return s.charAt(0).toUpperCase()+s.slice(1)}
 
 function fx(kind){const el=$('fx');let h='';if(kind==='snow')for(let i=0;i<26;i++)h+=`<i style="left:${Math.random()*100}%;width:6px;height:6px;border-radius:3px;background:#fff;opacity:.85;animation-duration:${6+Math.random()*6}s;animation-delay:-${Math.random()*10}s;--dx:${(Math.random()*40-20)|0}px"></i>`;
-if(kind==='rain')for(let i=0;i<34;i++)h+=`<i style="left:${Math.random()*100}%;width:2px;height:16px;border-radius:1px;background:rgba(255,255,255,.75);transform:rotate(12deg);animation-duration:${.8+Math.random()*.6}s;animation-delay:-${Math.random()*2}s;--dx:-60px"></i>`;
+if(kind==='rain'||kind==='rainwind')for(let i=0;i<34;i++)h+=`<i style="left:${Math.random()*100}%;width:2px;height:16px;border-radius:1px;background:rgba(255,255,255,.75);transform:rotate(${kind==='rain'?12:30}deg);animation-duration:${.8+Math.random()*.6}s;animation-delay:-${Math.random()*2}s;--dx:${kind==='rain'?-60:-180}px"></i>`;
+if(kind==='wind'||kind==='rainwind')for(let i=0;i<(kind==='wind'?10:6);i++)h+=`<b style="top:${8+Math.random()*70}%;width:${40+Math.random()*60}px;animation-duration:${1.4+Math.random()*1.2}s;animation-delay:-${Math.random()*3}s;--dy:${(Math.random()*30-10)|0}px"></b>`;
+if(kind==='wind')for(let i=0;i<6;i++)h+=`<b class="lf" style="top:${20+Math.random()*60}%;animation-duration:${2.2+Math.random()*1.6}s;animation-delay:-${Math.random()*4}s;--dy:${(Math.random()*80-30)|0}px;--r:${360+Math.random()*360|0}deg"></b>`;
 el.innerHTML=h}
 
 function render(){
@@ -391,8 +405,7 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
-const alts={rain:'Character in a raincoat and rain boots with an umbrella',wind:'Character in a windbreaker and beanie',summer:'Character in a short-sleeve shirt and shorts',spring:'Character in a cardigan and chinos',autumn:'Character in a sherpa jacket and jeans',winter:'Character in a wool coat, beanie and scarf'};
-const who=$('who');if(!who.getAttribute('src').endsWith(pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=alts[pl.who];
+const who=$('who');if(!who.getAttribute('src').endsWith('/'+pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=ART_ALT[pl.who]||'';
 const show=pl.items.length>5?pl.items.slice(0,4):pl.items,more=pl.items.length-show.length;
 $('items').innerHTML=`<li class="cond" id="condTile"></li>`+show.map(k=>`<li title="${esc(nameOf(k))}">${svg(iconOf(k))}<span class="vh">${esc(nameOf(k))}</span></li>`).join('')+(more?`<li class="more" title="${more} more">+${more}<span class="vh"> more items</span></li>`:'')+`<li style="background:none"><button class="edit" id="edit" type="button" aria-label="Edit what to bring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>EDIT</button></li>`;
 $('edit').onclick=openEdit;
@@ -422,7 +435,7 @@ let sceneCtx=null,fxKind=null;
 function paintSky(){if(!sceneCtx||!W)return;const x=W.days[dsel].hours[idx],c=x.c,{sea}=sceneCtx;
 const sky=c==='sun'?sea.sky:SKY[c]||sea.sky;$('scene').style.setProperty('--sky',sky);
 const orb=$('orb');orb.setAttribute('fill',c==='night'?'#F3F0DE':sea.orb);orb.setAttribute('opacity',c==='sun'||c==='night'?1:c==='cloud'?.35:.2);orb.setAttribute('r',c==='night'?18:26);
-$('scene').classList.toggle('night',c==='night');const ct=$('condTile');if(ct){const ic=c==='heavy'?'rain':c;ct.innerHTML=`${svg(ic)}<span class="vh">${CN[c]}</span>`;ct.title=CN[c]}const k=c==='snow'?'snow':(c==='rain'||c==='heavy')?'rain':'';if(k!==fxKind){fxKind=k;fx(k)}}
+$('scene').classList.toggle('night',c==='night');const ct=$('condTile');if(ct){const ic=c==='heavy'?'rain':c;ct.innerHTML=`${svg(ic)}<span class="vh">${CN[c]}</span>`;ct.title=CN[c]}const gy=(x.g||0)>=40||c==='wind',k=c==='snow'?'snow':(c==='rain'||c==='heavy')?(gy?'rainwind':'rain'):gy?'wind':'';if(k!==fxKind){fxKind=k;fx(k)}}
 function move(){const hs=W.days[dsel].hours,x=hs[idx],n=18;$('slider').value=idx;$('knob').style.left=idx/n*100+'%';$('knob').style.background=COL[x.c];
 const nowI=Math.max(0,Math.min(18,new Date().getHours()-6)),t=!dsel&&idx===nowI?'Now':fmtH(x.h);
 const isNow=!dsel&&idx===nowI,t0=isNow?W.now.t:x.t,a0=isNow?W.now.a:x.a,D=W.days[dsel],kw=dsel?dayWord(dsel):'Today';
