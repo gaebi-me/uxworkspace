@@ -379,9 +379,6 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
-const t0=dsel?hs[2].t:W.now.t,a0=dsel?hs[2].a:W.now.a;
-$('bKey').hidden=!dsel;$('bKey').textContent=dsel?dayWord(dsel).toUpperCase():'';$('tNow').textContent=fmtT(t0);$('tFeel').textContent=(dsel?'8 AM · feels ':'Feels ')+fmtT(a0);$('tHi').textContent=fmtT(D.hi);$('tLo').textContent=fmtT(D.lo);
-$('badge').setAttribute('aria-label',`${dsel?dayWord(dsel)+' 8 AM':'Now'} ${fmtT(t0)}, feels like ${fmtT(a0)}, high ${fmtT(D.hi)}, low ${fmtT(D.lo)}`);
 const alts={rain:'Character in a raincoat and rain boots with an umbrella',wind:'Character in a windbreaker and beanie',summer:'Character in a short-sleeve shirt and shorts',spring:'Character in a cardigan and chinos',autumn:'Character in a sherpa jacket and jeans',winter:'Character in a wool coat, beanie and scarf'};
 const who=$('who');if(!who.getAttribute('src').endsWith(pl.who+'.webp'))who.src='img/'+pl.who+'.webp';who.alt=alts[pl.who];
 const show=pl.items.length>5?pl.items.slice(0,4):pl.items,more=pl.items.length-show.length;
@@ -414,6 +411,9 @@ const orb=$('orb');orb.setAttribute('fill',c==='night'?'#F3F0DE':sea.orb);orb.se
 $('scene').classList.toggle('night',c==='night');const ct=$('condTile');if(ct){const ic=c==='heavy'?'rain':c;ct.innerHTML=`${svg(ic)}<span class="vh">${CN[c]}</span>`;ct.title=CN[c]}const k=c==='snow'?'snow':(c==='rain'||c==='heavy')?'rain':'';if(k!==fxKind){fxKind=k;fx(k)}}
 function move(){const hs=W.days[dsel].hours,x=hs[idx],n=18;$('slider').value=idx;$('knob').style.left=idx/n*100+'%';$('knob').style.background=COL[x.c];
 const nowI=Math.max(0,Math.min(18,new Date().getHours()-6)),t=!dsel&&idx===nowI?'Now':fmtH(x.h);
+const isNow=!dsel&&idx===nowI,t0=isNow?W.now.t:x.t,a0=isNow?W.now.a:x.a,D=W.days[dsel],kw=dsel?dayWord(dsel):'Today';
+$('bKey').hidden=isNow;$('bKey').textContent=kw.toUpperCase();$('tNow').textContent=fmtT(t0);$('tFeel').textContent=(isNow?'Feels ':fmtH(x.h)+' · feels ')+fmtT(a0);$('tHi').textContent=fmtT(D.hi);$('tLo').textContent=fmtT(D.lo);
+$('badge').setAttribute('aria-label',`${isNow?'Now':kw+' '+fmtH(x.h)} ${fmtT(t0)}, feels like ${fmtT(a0)}, high ${fmtT(D.hi)}, low ${fmtT(D.lo)}`);
 $('read').innerHTML=`<b>${t}</b> · ${fmtT(x.t)} · ${CN[x.c]}${x.p>=20&&x.c!=='night'?` · ${x.p}% chance of ${x.c==='snow'?'snow':'rain'}`:''}`;paintSky();$('slider').setAttribute('aria-valuetext',`${t}, ${fmtT(x.t)}, ${CN[x.c]}`)}
 $('slider').addEventListener('input',e=>{idx=+e.target.value;move()});
 $('dayseg').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;dsel=+b.dataset.d;idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()};
