@@ -115,6 +115,9 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 .hrs span{position:absolute;white-space:nowrap}
 .tip{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F4F5F9;font-size:13px;line-height:18px}
 .tip b{font-weight:800}
+.wear .hint{color:var(--mute)}
+.notes .more{margin-top:6px;min-height:32px;padding:0 12px;border:0;border-radius:99px;background:#F4F5F9;font:600 12px/1 system-ui,sans-serif;color:#1F2024;cursor:pointer}
+.notes .more:focus-visible{outline:2px solid #1F2024;outline-offset:2px}
 .read{margin:12px 0 0;font-size:14px;color:var(--mute)}
 .read b{color:var(--ink)}
 .check{margin-top:16px;padding:14px;border-radius:18px;background:#F4F5F9}
@@ -129,9 +132,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <div class="dhead"><p class="sum" id="sum">Loading the forecast…</p></div>
 <div class="seg week" id="dayseg" role="group" aria-label="Which day" style="margin-top:10px"></div>
 <p class="wear" id="wear"></p>
-<p class="tip" id="rain2" hidden></p>
-<p class="tip" id="tip" hidden></p>
-<p class="tip" id="wind2" hidden></p>
+<div class="notes" id="notes"></div>
 <div class="icons" id="icons"></div>
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
 <div class="hrs" id="hrs"></div>
@@ -250,7 +251,7 @@ autumn:{sky:'#F2B27A',orb:'#FFF1D6',hill:'#E8A04E',leaf:'#E0662E',trunk:'#6B2E3A
 winter:{sky:'#A9CBEA',orb:'#FFFFFF',hill:'#A9B48F',leaf:'#C9BFA6',trunk:'#5B4636',ground:'#CFC8A8',bd:'#DDE4EE'}};
 // sky by the weather at the hour shown; ground turns white only on snow days
 const SKY={rain:'#9DB0BF',heavy:'#8796A6',snow:'#C9D2DE',wind:'#B4CCD6',cloud:'#C3CAD3',night:'#2A3158'};
-const SNOWLAND={hill:'#D8E2EE',ground:'#F1F5F9'};
+const SNOWLAND={hill:'#D8E2EE',ground:'#F1F5F9'},FROST={hill:'#CBD5D9',ground:'#DFE6E9'};
 const CN={sun:'Sunny',cloud:'Cloudy',rain:'Rain',heavy:'Heavy rain',snow:'Snow',wind:'Windy',night:'Clear'};
 const COL={sun:'#F5C451',cloud:'#B9BDC9',rain:'#5B8BDB',heavy:'#2D5BB0',snow:'#A9C7EE',wind:'#7FC4BE',night:'#2A2F4A'};
 const S='fill="none" stroke="#1F2024" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
@@ -281,7 +282,8 @@ card:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" 
 lunch:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9M3 13h18"/>',
 fan:'<path d="M12 12c0-5 2-8 5-8 2 0 3 1.5 3 3 0 3-4 5-8 5zM12 12c-5 0-8-2-8-5 0-2 1.5-3 3-3 3 0 5 4 5 8zM12 12v9"/>'};
 const svg=(k,size=30,stroke)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${stroke?S.replace('#1F2024',stroke):S} aria-hidden="true">${IC[k]||IC.bottle}</svg>`;
-const ITEM={umbrella:'Umbrella',sunumbrella:'Sun umbrella',sunglasses:'Sunglasses',scarf:'Scarf',gloves:'Gloves',beanie:'Beanie',leggings:'Thermal leggings',boots:'Waterproof shoes',hat:'Hat',sunscreen:'Sunscreen'};
+IC.facecover=IC.mask;IC.water=IC.bottle;
+const ITEM={umbrella:'Umbrella',sunumbrella:'Sun umbrella',sunglasses:'Sunglasses',scarf:'Scarf',gloves:'Gloves',beanie:'Beanie',leggings:'Thermal leggings',facecover:'Face cover',water:'Water',boots:'Waterproof shoes',hat:'Hat',sunscreen:'Sunscreen'};
 const PICK=[['bottle','Bottle'],['hat','Hat'],['sunscreen','Sunscreen'],['mask','Mask'],['towel','Towel'],['warmer','Warmer'],['tote','Eco bag'],['battery','Charger'],['keys','Keys'],['card','Pass'],['lunch','Lunch'],['fan','Fan']];
 const RULE={daily:'Every day',hot:'Hot or sunny days',cold:'Cold days',rain:'Rainy days',today:'Only today'};
 const CITIES=[['Tokyo','Japan',35.68,139.69],['Osaka','Japan',34.69,135.5],['Kyoto','Japan',35.01,135.77],['Sapporo','Japan',43.06,141.35],['Fukuoka','Japan',33.59,130.4],['Naha','Japan',26.21,127.68],['Manila','Philippines',14.6,120.98],['Cebu','Philippines',10.32,123.89],['Seoul','South Korea',37.57,126.98],['Taipei','Taiwan',25.03,121.57],['Singapore','Singapore',1.35,103.82],['London','United Kingdom',51.51,-.13],['New York','United States',40.71,-74.01]];
@@ -327,9 +329,9 @@ function mergeModels(j){for(const k of['current','hourly','daily']){const o=j[k]
 async function load(){
 const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
-const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=8`;
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day,relative_humidity_2m,dew_point_2m&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=8`;
 const jp=p.lat>24&&p.lat<46&&p.lon>122&&p.lon<146;const r=await fetch(jp?u+'&models=jma_seamless,best_match':u);if(!r.ok)throw 0;const j=mergeModels(await r.json());const H=j.hourly,D=j.daily;
-const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h,k=Math.min(i+1,H.time.length-1); /* rain & sky values cover the hour before their timestamp, so read the next one */ const pp=H.precipitation_probability[k]??0,mm=H.precipitation[k]??0,code=H.weather_code[k];hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:pp,mm,code,g:H.wind_gusts_10m[k]??0,c:cond(code,mm,H.wind_gusts_10m[k],H.is_day[i],pp)})}
+const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h,k=Math.min(i+1,H.time.length-1); /* rain & sky values cover the hour before their timestamp, so read the next one */ const pp=H.precipitation_probability[k]??0,mm=H.precipitation[k]??0,code=H.weather_code[k];hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],rh:H.relative_humidity_2m?H.relative_humidity_2m[i]:null,dp:H.dew_point_2m?H.dew_point_2m[i]:null,p:pp,mm,code,g:H.wind_gusts_10m[k]??0,c:cond(code,mm,H.wind_gusts_10m[k],H.is_day[i],pp)})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 tzOff=j.utc_offset_seconds??null;W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
 store.set('cache',{place:p.name,tz:tzOff,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
@@ -362,7 +364,18 @@ const rainHrs=dh.filter(x=>x.c==='rain'||x.c==='heavy').length;
 const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=25)||mmMax>=20||(gMax>=55&&rainHrs>=1);
 const gw=dh.filter(x=>(x.g||0)>=25),wind=gMax>=25?{lvl:gMax>=55?'very':gMax>=40?'windy':'breezy',g:gMax,s:gw[0].h,e:gw[gw.length-1].h+1}:null;
 const pw=snow?'snow':(rainHrs>=1&&gMax>=55)?'storm':coatL||bootsL||rainy?'rain':(windy||gMax>=40)?'windy':(bandOf(f)==='hot'&&sunny)?'sun':'clear';
-const who=artFor(bandOf(f),pw);
+// extremes: very cold below −10° feels-like, extreme below −25° (after your cold setting)
+const vcold=f<=-10,xcold=f<=-25;
+const who=vcold?ART.snow:artFor(bandOf(f),pw);
+// heat stress: WBGT estimated from temperature and humidity (Ono & Tonouchi), daytime only. Japan: 28+ severe warning, 31+ danger
+const hd=hs.filter(x=>x.h>=9&&x.h<=17),wb=hd.map(x=>x.rh==null?(x.t>=35?x.t-5:null):.725*x.t+.0368*x.rh+.00364*x.t*x.rh-3.246);
+const wbMax=Math.max(-99,...wb.filter(v=>v!=null)),tMax=Math.max(...hd.map(x=>x.t));
+const heat=(wbMax>=31||tMax>=40)?{lvl:'danger',wb:wbMax,t:tMax}:wbMax>=28?{lvl:'warn',wb:wbMax,t:tMax}:null;
+if(heat)heat.s=hd[Math.max(0,wb.findIndex(v=>v!=null&&v>=(heat.lvl==='danger'?Math.min(31,wbMax):28)))].h;
+// muggy: dew point 20°+ in the daytime, on a mild or hot day
+const muggy=!heat&&f>=st.cut.mild&&hd.some(x=>x.dp!=null&&x.dp>=20);
+// icy paths: at or below 0° after rain or snow today, or freezing rain
+const fr=[56,57,66,67];let wetSoFar=false,icy=null;for(const x of hs){if(x.c==='rain'||x.c==='heavy'||x.c==='snow'||fr.includes(x.code))wetSoFar=true;if(!icy&&(fr.includes(x.code)||(wetSoFar&&x.t<=0)))icy={s:x.h}}
 const strongSun=D.uv>=6||(sunny&&hiF>=st.cut.hot);
 const it=[];
 if(wet||snow)it.push('umbrella');
@@ -370,10 +383,13 @@ if(sunny)it.push('sunglasses');
 if(strongSun){it.push('hat');it.push('sunscreen')}
 
 if(f<=st.cut.cool+1||(windy&&f<=st.cut.mild-2))it.push('scarf');
-if(lo<=2)it.push('gloves');
+if(lo<=2||vcold)it.push('gloves');
 // thermal base layer (e.g. HEATTECH-style leggings): coldest daytime feels-like at least 4° under your Cool cut-off (5° for average)
-const aMin=Math.min(...dh.map(x=>x.a))-shift();if(aMin<=st.cut.cool-4)it.push('leggings');
+const aMin=Math.min(...dh.map(x=>x.a))-shift();if(aMin<=st.cut.cool-4||vcold)it.push('leggings');
 if(f<=4||(windy&&f<=12))it.push('beanie');
+if(vcold&&!it.includes('scarf'))it.push('scarf');
+if(xcold)it.push('facecover');
+if(heat&&heat.lvl==='danger')it.push('water');
 const today=dkey(D.date);
 st.mine.forEach(m=>{const on=m.rule==='daily'||(m.rule==='hot'&&(strongSun||hiF>=st.cut.hot))||(m.rule==='cold'&&f<5)||(m.rule==='rain'&&(wet||snow))||(m.rule==='today'&&m.day===today);
 if(on&&!it.includes(m.icon==='hat'?'hat':'c:'+m.id))it.push('c:'+m.id)});
@@ -382,6 +398,9 @@ const items=()=>it.filter(k=>!(d===0&&st.off[k])&&!(late&&DAYLIGHT.includes(k)))
 const band=bandOf(f);let wear=(st.ward[band]||[]).slice();
 const FOOT=/boot|shoe|sneaker|sandal|loafer|heel|flat/i,rw=st.ward.rain||[],rFoot=rw.filter(x=>FOOT.test(x)),rCoat=rw.filter(x=>!FOOT.test(x));
 if(coatL&&rCoat.length)wear=rCoat.concat(wear.slice(1));else if(windy&&(band==='mild'||band==='cool')&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
+if((snow||vcold)&&(band==='cold'||band==='cool'))wear[0]='Down jacket';
+if(xcold){const bi=wear.findIndex(x=>/jean|chino|trouser|pant|legging|skirt/i.test(x));if(bi>=0)wear[bi]='Insulated trousers'}
+if(vcold){const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]='Insulated boots';else wear.push('Insulated boots')}
 const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
 wear=[...new Set(wear)].slice(0,5);
 const putFoot=v=>{const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=v;else if(wear.length<5)wear.push(v);else wear[4]=v;wear=[...new Set(wear)]};
@@ -399,7 +418,7 @@ const alert=storm?{...storm,kind:'storm'}:heavyR?{...heavyR,kind:'heavy'}:null;
 // big swing: morning feel vs warmest
 const am=Math.min(...hs.slice(1,4).map(x=>x.a)),pk=Math.max(...day.map(x=>x.a)),pkH=day.find(x=>x.a===pk).h;
 let swing=null;if(pk-am>=10){const off=lim=>{const x=day.find(y=>y.h>8&&y.a-shift()>=lim);return x?x.h:null};swing={am,pk,pkH,coat:off(st.cut.cool),mid:off(st.cut.mild)}}
-return{who,items:items(),wind,all:it,top,f,wear,base,band,alert,strongR,swing}}
+return{who,items:items(),wind,all:it,top,f,wear,base,band,alert,strongR,swing,heat,muggy,icy,vcold,xcold,lo:D.lo,coatL,f0:feel0}}
 const nameOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.name:'Item'}return ITEM[k]||k};
 const iconOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.icon:'bottle'}return k==='sunumbrella'?'umbrella':k};
 
@@ -414,11 +433,31 @@ if(kind==='wind'||kind==='rainwind')for(let i=0;i<(kind==='wind'?10:6);i++)h+=`<
 if(kind==='wind')for(let i=0;i<6;i++)h+=`<b class="lf" style="top:${20+Math.random()*60}%;animation-duration:${2.2+Math.random()*1.6}s;animation-delay:-${Math.random()*4}s;--dy:${(Math.random()*80-30)|0}px;--r:${360+Math.random()*360|0}deg"></b>`;
 el.innerHTML=h}
 
+// every note ranked; danger ones can take the scene banner
+let notesOpen=false;
+function notes(pl){const N=[],D=W.days[dsel],sk='A flowy skirt may lift, so trousers or a fitted skirt is safer.';
+if(pl.alert&&pl.alert.kind==='storm')N.push({r:1,danger:1,t:`Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}`,b:'Stay indoors when you can and keep away from open ground.',say:`Thunderstorms from ${fmtH(pl.alert.s)}, so stay indoors when you can.`});
+if(pl.heat&&pl.heat.lvl==='danger')N.push({r:2,danger:1,t:`Dangerous heat from ${fmtH(pl.heat.s)}`,b:`Up to ${fmtT(pl.heat.t)} with humidity. Heatstroke risk: drink water often, stay in the shade or indoors around midday.`,say:'Heat is dangerous today, so drink water often and stay out of the midday sun.'});
+if(pl.xcold)N.push({r:2,danger:1,t:'Frostbite risk',b:`Feels ${fmtT(pl.f0)}. Cover every bit of skin, including your face, and keep time outside short.`,say:'There is a frostbite risk, so cover your face and keep time outside short.'});
+if(pl.alert&&pl.alert.kind==='heavy')N.push({r:3,danger:1,t:`Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}`,b:`Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.`,say:`Heavy rain from ${fmtH(pl.alert.s)}, so leave early if you can.`});
+if(pl.heat&&pl.heat.lvl==='warn')N.push({r:4,t:`Hot and humid from ${fmtH(pl.heat.s)}`,b:'Heatstroke is possible. Drink water before you feel thirsty and take breaks in the shade.',say:'It gets hot and humid, so drink water before you feel thirsty.'});
+if(pl.icy)N.push({r:4,t:`Icy paths from ${fmtH(pl.icy.s)}`,b:'Wet ground freezes at 0°. Wear shoes with grip and take small steps.',say:'Paths may be icy, so wear shoes with grip.'});
+if(pl.vcold&&!pl.xcold)N.push({r:4,t:'Very cold',b:`Feels ${fmtT(pl.f0)}. Down jacket, thermals, gloves and a hat; cover your ears and neck.`,say:'It is very cold, so wear thermals, gloves and a hat.'});
+if(pl.strongR)N.push({r:5,t:`Strong rain ${fmtH(pl.strongR.s)}–${fmtH(pl.strongR.e)}`,b:`Up to ${Math.round(pl.strongR.mm)} mm an hour. Wear rain boots or waterproof shoes.`,say:`Strong rain from ${fmtH(pl.strongR.s)}, so wear waterproof shoes.`});
+const wd=pl.wind;if(wd){const sp=fmtG(wd.g),when=`${fmtH(wd.s)}–${fmtH(wd.e)}`,cold=pl.f<st.cut.cool,lab=wd.lvl==='very'?'Very windy':wd.lvl==='windy'?'Windy':'Breezy';
+let b=`Gusts up to ${sp}. `;if(cold){const dh=D.hours.filter(x=>x.h>=wd.s&&x.h<wd.e),ch=Math.round(Math.max(0,...dh.map(x=>x.t-x.a)));b+=(ch>=3?`The wind makes it feel ${ch}° colder. `:'')+'Cover your ears and neck.'}else b+=(wd.lvl==='very'?(pl.coatL?'Umbrellas may break, so a hooded raincoat is better. ':'Umbrellas may break. '):'')+sk+(wd.lvl==='windy'?' Hold onto your hat.':'');
+N.push({r:wd.lvl==='very'?4:6,t:`${lab} ${when}`,b,say:cold?`It gets ${lab.toLowerCase()}, so cover your ears and neck.`:wd.lvl==='very'?(pl.coatL?'It gets very windy, so skip the umbrella and wear a hooded raincoat.':'It gets very windy, so hold onto your umbrella.'):`It gets ${lab.toLowerCase()}, so a flowy skirt may lift.`})}
+if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.coat)}`,sw.mid&&sw.mid!==sw.coat&&`next layer off around ${fmtH(sw.mid)}`].filter(Boolean),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);N.push({r:7,t:'Layer up',b:`feels ${fmtT(sw.am)} early, ${fmtT(sw.pk)} by ${fmtH(sw.pkH)}.${lay.length?' '+esc(cap(lay.join(', ')))+'.':''}`,say:`It warms up from ${fmtT(sw.am)} to ${fmtT(sw.pk)}, so dress in layers.`})}
+return N.sort((a,b)=>a.r-b.r)}
 function render(){
-const D=W.days[dsel],d=D.date,sea=SEASON[seasonOf(d)],pl=plan(),g=groups(),hs=D.hours;
+const D=W.days[dsel],d=D.date,pl=plan(),g=groups(),hs=D.hours;
+// scene season follows how it feels, not just the calendar (tropics, poles, odd days)
+const cal=seasonOf(d),frost=pl.top!=='snow'&&(pl.f<=0||Math.min(...hs.slice(0,13).map(x=>x.t))<=0);
+const sk=frost||pl.band==='cold'?'winter':pl.band==='hot'?'summer':pl.band==='mild'?(cal==='winter'?'spring':cal):(cal==='summer'?'autumn':cal);
+const sea=SEASON[sk];
 const snowy=pl.top==='snow';sceneCtx={sea,snowy};paintSky();document.body.style.setProperty('--bd',sea.bd);
-$('hill').setAttribute('fill',snowy?SNOWLAND.hill:sea.hill);$('ground').setAttribute('fill',snowy?SNOWLAND.ground:sea.ground);
-document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6ECF3':sea.leaf);e.setAttribute('opacity',seasonOf(d)==='winter'?.6:1)});document.querySelectorAll('.trunk').forEach(e=>e.setAttribute('stroke',sea.trunk));
+$('hill').setAttribute('fill',snowy?SNOWLAND.hill:frost?FROST.hill:sea.hill);$('ground').setAttribute('fill',snowy?SNOWLAND.ground:frost?FROST.ground:sea.ground);
+document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6ECF3':sea.leaf);e.setAttribute('opacity',sk==='winter'?.6:1)});document.querySelectorAll('.trunk').forEach(e=>e.setAttribute('stroke',sea.trunk));
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=cityNow().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
@@ -432,15 +471,16 @@ $('icons').innerHTML=g.map(x=>{const a=x.s===0?0:pct(x.s-.5),b=x.e===n?100:pct(x
 $('hrs').innerHTML=[0,6,12,18].map(i=>`<span style="left:${pct(i)}%;transform:translateX(${i===0?'0':i===n?'-100%':'-50%'})">${fmtH(hs[i].h)}</span>`).join('');
 const nowI=Math.max(0,Math.min(18,hr-6));$('tick').style.display=dsel?'none':'';$('tick').style.left=pct(nowI)+'%';
 $('sum').textContent=summary(g)+(live?'':' (sample day)');
-$('wear').innerHTML=pl.wear.length?`<b>Wear:</b> ${pl.wear.map(esc).join(', ')}`:'<b>Wear:</b> add clothes in Styles';
-const tip=$('tip');if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.coat)}`,sw.mid&&sw.mid!==sw.coat&&`next layer off around ${fmtH(sw.mid)}`].filter(Boolean);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);tip.innerHTML=`<b>Layer up:</b> feels ${fmtT(sw.am)} early, ${fmtT(sw.pk)} by ${fmtH(sw.pkH)}.${lay.length?' '+esc(cap(lay.join(', ')))+'.':''}`;tip.hidden=false}else tip.hidden=true;
-const wl=$('wind2'),wd=pl.wind;if(wd){const sp=fmtG(wd.g),when=`${fmtH(wd.s)}–${fmtH(wd.e)}`,skirt='A flowy skirt may lift, so trousers or a fitted skirt is safer.';
-wl.innerHTML=wd.lvl==='very'?`<b>Very windy ${when}:</b> gusts up to ${sp}. Umbrellas may break, so a hooded raincoat is better. ${skirt}`:wd.lvl==='windy'?`<b>Windy ${when}:</b> gusts up to ${sp}. ${skirt} Hold onto your hat.`:`<b>Breezy ${when}:</b> gusts up to ${sp}. ${skirt}`;wl.hidden=false}else wl.hidden=true;
-const rl=$('rain2');if(pl.strongR){rl.innerHTML=`<b>Strong rain ${fmtH(pl.strongR.s)}–${fmtH(pl.strongR.e)}:</b> up to ${Math.round(pl.strongR.mm)} mm an hour. Wear rain boots or waterproof shoes.`;rl.hidden=false}else rl.hidden=true;
-const al=$('alert'),sc=$('scene');let ah='';
+$('wear').innerHTML=(pl.wear.length?`<b>Wear:</b> ${pl.wear.map(esc).join(', ')}`:'<b>Wear:</b> add clothes in Styles')+(pl.muggy?'<span class="hint"> · Muggy: pick breathable fabrics</span>':'');
+
+
+
+const al=$('alert'),sc=$('scene');let ah='';const NS=notes(pl),top=NS.find(n=>n.danger);
 if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.at?new Date(W.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'a sample day'}.</span><button type="button" id="retry">Retry</button>`;
-else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
-else if(pl.alert)ah=`<span style="flex:1"><b>Heavy rain ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Up to ${Math.round(pl.alert.mm)} mm an hour: you'll get wet even with an umbrella. Waterproof shoes, and leave early if you can.</span>`;
+else if(top)ah=`<span style="flex:1"><b>${top.t}</b>${top.b}</span>`;
+const rest=NS.filter(n=>offline||n!==top),nb=$('notes');
+nb.innerHTML=rest.map((n,i)=>`<p class="tip"${i&&!notesOpen?' hidden':''}><b>${n.t}:</b> ${n.b}</p>`).join('')+(rest.length>1?`<button type="button" class="more" id="moreNotes" aria-expanded="${notesOpen}">${notesOpen?'Show less':'+'+(rest.length-1)+' more'}</button>`:'');
+if($('moreNotes'))$('moreNotes').onclick=()=>{notesOpen=!notesOpen;render()};
 al.innerHTML=ah;al.hidden=!ah;sc.classList.toggle('has-alert',!!ah);if($('retry'))$('retry').onclick=()=>load();
 if(dsel>=W.days.length)dsel=0;$('dayseg').innerHTML=W.days.map((x,d)=>`<button type="button" data-d="${d}" aria-pressed="${d===dsel}" aria-label="${d===0?dayLab(0):dayWord(d)}, high ${fmtT(x.hi)}, low ${fmtT(x.lo)}"><span>${dayLab(d)}</span><i class="wi" title="${CN[dayCond(x)]}">${svg(dayCond(x)==='heavy'?'rain':dayCond(x))}</i><small>${fmtT(x.hi)}</small></button>`).join('');
 const note=$('note');note.hidden=live||offline;note.textContent='Sample weather. Live forecast loads when hosted on your own site.';
@@ -474,7 +514,7 @@ try{window.claude&&window.claude.use&&window.claude.use('tts').then(x=>{tts=x;tt
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function brief(){const pl=plan(),g=groups(),D=W.days[dsel],items=pl.items.filter(k=>k!=='leggings').map(k=>nameOf(k).toLowerCase()),legs=pl.items.includes('leggings');
 const lead=dsel?`Here's ${dayWord(dsel)} in ${st.place.name}. At 8 AM it's ${fmtT(D.hours[2].t)} and feels like ${fmtT(D.hours[2].a)}.`:`${$('hello').textContent}. In ${st.place.name} it's ${fmtT(W.now.t)} now and feels like ${fmtT(W.now.a)}.`;
-return `${lead} ${summary(g)}. ${pl.wear.length?'Wear your '+list([...new Set(pl.wear.slice(0,3).concat(pl.wear.filter(x=>/waterproof|rain boot/i.test(x))))].map(s=>s.toLowerCase()))+(legs?', with thermal leggings underneath':'')+'.':''} ${items.length?'Bring your '+list(items)+'.':'You don\'t need to bring anything extra.'} ${pl.wind?(pl.wind.lvl==='very'?'It gets very windy, so skip the umbrella and wear a hooded raincoat. ':pl.wind.lvl==='windy'?'It gets windy, so a flowy skirt may lift. ':'It\'s breezy, so a flowy skirt may lift. '):''}${D.uv>=6?'UV is high, so cover up around midday. ':''}Have a good ${dsel?'night':'day'}.`}
+return `${lead} ${summary(g)}. ${pl.wear.length?'Wear your '+list([...new Set(pl.wear.slice(0,3).concat(pl.wear.filter(x=>/waterproof|rain boot/i.test(x))))].map(s=>s.toLowerCase()))+(legs?', with thermal leggings underneath':'')+'.':''} ${items.length?'Bring your '+list(items)+'.':'You don\'t need to bring anything extra.'} ${(()=>{const n=notes(pl)[0];return n?n.say+' ':''})()}${D.uv>=6?'UV is high, so cover up around midday. ':''}Have a good ${dsel?'night':'day'}.`}
 function setPlaying(on){speaking=on;$('play').classList.toggle('on',on);$('play').classList.remove('fresh');$('playTxt').textContent=on?'Stop':dsel?'Play '+dayWord(dsel):'Play my day'}
 const PREF=[/natural/i,/neural/i,/google us english/i,/samantha/i,/ava/i,/allison/i,/aria/i,/jenny/i,/zira/i,/karen/i,/serena/i,/google uk english female/i];
 function bestVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));for(const re of PREF){const v=vs.find(x=>re.test(x.name));if(v)return v}return vs.find(v=>!/fred|albert|bad|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|organ|ralph|junior|grandpa|grandma|rocko|eddy|reed|shelley|jester|superstar|wobble/i.test(v.name))||vs[0]||null}
