@@ -35,7 +35,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;padding
 .when{margin:0;display:flex;align-items:center;gap:6px;font:11px/1 ui-monospace,monospace;letter-spacing:.06em;color:#71727A}
 .loc{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border:0;border-radius:14px;background:var(--pill);font:700 11px/1 ui-monospace,monospace;letter-spacing:.06em}
 h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
-.av{width:36px;height:36px;border-radius:18px;background:var(--pill);display:grid;place-items:center;font-weight:700;font-size:13px}
+.av{width:44px;height:44px;border:0;cursor:pointer;color:var(--ink);border-radius:22px;background:var(--pill);display:grid;place-items:center;font-weight:700;font-size:13px}
 .scene{position:relative;height:510px;overflow:hidden;background:var(--sky);transition:background .6s}
 .scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .scene svg.bg path,.scene svg.bg ellipse{transition:filter .6s}.scene.night svg.bg path,.scene.night svg.bg ellipse{filter:brightness(.55) saturate(.8)}
@@ -83,7 +83,7 @@ h1{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800}
 <button class="loc" id="locBtn" type="button" aria-label="Change location"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="city">TOKYO</span><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></p>
 <h1 id="hello">Good morning</h1>
 </div>
-<span class="av" id="av" aria-hidden="true">U</span>
+<button type="button" class="av" id="av" aria-label="You: your name and data">U</button>
 </header>
 
 <section class="scene" id="scene" aria-label="Today's look">
@@ -249,6 +249,8 @@ nav.tabs button{flex:none;flex-direction:row;gap:6px;padding:0 14px;font-size:13
 .play{height:40px;bottom:10px;padding:0 16px 0 5px;gap:8px;font-size:13px;border-radius:20px}.play .dot{width:30px;height:30px;border-radius:15px}.play .dot svg{width:11px;height:11px}
 nav.tabs{position:sticky;bottom:0;z-index:5;flex:none;height:68px;padding:6px 20px 12px}
 .day{padding-bottom:20px;flex:1 0 auto}
+.sheet{position:fixed;z-index:50}.toast{position:fixed;z-index:60}
+body:has(.sheet:not([hidden])){overflow:hidden}
 }
 @media(min-width:600px) and (max-width:999px){.app{overflow:clip}}
 </style>
@@ -700,10 +702,17 @@ load();
 // Refresh when the page is left open overnight or reopened later
 let lastDay=dkey();setInterval(()=>{if(dkey()!==lastDay){lastDay=dkey();st.off={};store.set('off2',{});st.offDate=lastDay;store.set('offDate',lastDay);dsel=0;load()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&dkey()!==lastDay){lastDay=dkey();dsel=0;load()}});
-}
 
+// You: name, where your data lives, quick links
+function youHTML(){return `<label class="search" style="margin-top:4px"><input id="nmYou" type="text" value="${esc(st.name)}" aria-label="Your name" placeholder="Your name" autocomplete="given-name"></label>
+<p class="muted" style="margin:6px 4px 0">Used in your greeting and spoken brief.</p>
+<p class="lab">YOUR DATA</p><p class="why" style="font-size:14px">No account needed. Your city, clothes and settings are saved only in this browser, on this device. Nothing is sent to us.</p>
+<div class="btnrow"><button type="button" class="big ghost" id="youStyles">My clothes</button><button type="button" class="big ghost" id="youSet">Settings</button></div>`}
+$('av').onclick=()=>open('You',youHTML(),()=>{const n=$('nmYou');n.oninput=()=>{st.name=n.value.trim()||'there';store.set('name',st.name);render()};
+$('youStyles').onclick=()=>{close();openStyles()};$('youSet').onclick=()=>{close();open('Settings',settingsHTML(),wireSettings)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){e.preventDefault();close()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W&&(!W.at||Date.now()-W.at>30*6e4))load()});addEventListener('online',()=>{if(offline)load()});
+}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
