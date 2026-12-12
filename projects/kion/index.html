@@ -369,9 +369,10 @@ if(coatL&&rCoat.length)wear=rCoat.concat(wear.slice(1));else if(windy&&st.ward.w
 const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
 wear=[...new Set(wear)].slice(0,5);
 const putFoot=v=>{const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=v;else if(wear.length<5)wear.push(v);else wear[4]=v;wear=[...new Set(wear)]};
-if(shoesL)putFoot('Waterproof shoes');
+const hotDay=bandOf(f)==='hot';
+if(shoesL||(bootsL&&hotDay))putFoot(hotDay?'Waterproof sandals':'Waterproof shoes');
 if(wind&&wind.lvl==='very'&&coatL){const u=it.indexOf('umbrella');if(u>=0)it.splice(u,1)}
-if(bootsL){if(rFoot.length){const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=rFoot[0];else if(wear.length<5)wear.push(rFoot[0]);else wear[4]=rFoot[0];wear=[...new Set(wear)]}else it.push('boots')}
+if(bootsL&&!hotDay){if(rFoot.length){const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=rFoot[0];else if(wear.length<5)wear.push(rFoot[0]);else wear[4]=rFoot[0];wear=[...new Set(wear)]}else it.push('boots')}
 const base=wear.slice();
 if(d===0&&st.wov.date===dkey())Object.entries(st.wov.map).forEach(([i,v])=>{if(wear[i]!==undefined)wear[i]=v});
 // heavy rain alert
