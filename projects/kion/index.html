@@ -128,6 +128,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <p class="wear" id="wear"></p>
 <p class="tip" id="rain2" hidden></p>
 <p class="tip" id="tip" hidden></p>
+<p class="tip" id="wind2" hidden></p>
 <div class="icons" id="icons"></div>
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
 <div class="hrs" id="hrs"></div>
@@ -313,7 +314,7 @@ const p=st.place;$('city').textContent=p.name.toUpperCase();
 try{
 const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_gusts_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=8`;
 const jp=p.lat>24&&p.lat<46&&p.lon>122&&p.lon<146;const r=await fetch(jp?u+'&models=jma_seamless,best_match':u);if(!r.ok)throw 0;const j=mergeModels(await r.json());const H=j.hourly,D=j.daily;
-const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h,k=Math.min(i+1,H.time.length-1); /* rain & sky values cover the hour before their timestamp, so read the next one */ const pp=H.precipitation_probability[k]??0,mm=H.precipitation[k]??0,code=H.weather_code[k];hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:pp,mm,code,c:cond(code,mm,H.wind_gusts_10m[k],H.is_day[i],pp)})}
+const days=[0,1,2,3,4,5,6].filter(d=>D.time[d]&&H.temperature_2m[d*24+24]!==undefined).map(d=>{const hours=[];for(let h=6;h<=24;h++){const i=d*24+h,k=Math.min(i+1,H.time.length-1); /* rain & sky values cover the hour before their timestamp, so read the next one */ const pp=H.precipitation_probability[k]??0,mm=H.precipitation[k]??0,code=H.weather_code[k];hours.push({h,t:H.temperature_2m[i],a:H.apparent_temperature[i],p:pp,mm,code,g:H.wind_gusts_10m[k]??0,c:cond(code,mm,H.wind_gusts_10m[k],H.is_day[i],pp)})}
 return{hours,hi:D.temperature_2m_max[d],lo:Math.min(D.temperature_2m_min[d],H.temperature_2m[d*24+24]),uv:D.uv_index_max?D.uv_index_max[d]:0,date:new Date(D.time[d]+'T12:00')}});
 W={now:{t:j.current.temperature_2m,a:j.current.apparent_temperature},days,at:Date.now()};live=true;offline=false;
 store.set('cache',{place:p.name,at:W.at,now:W.now,days:days.map(x=>({...x,date:x.date.toISOString()}))});
@@ -322,6 +323,7 @@ if(c&&c.place===p.name){W={now:c.now,at:c.at,days:c.days.map(x=>({...x,date:new 
 else{W=sample();live=false;offline=navigator.onLine===false}}
 idx=dsel?2:Math.max(0,Math.min(18,new Date().getHours()-6));render()}
 
+const fmtG=g=>st.unit==='F'?Math.round(g/1.609)+' mph':Math.round(g)+' km/h';
 const bandOf=f=>f>=st.cut.hot?'hot':f>=st.cut.mild?'mild':f>=st.cut.cool?'cool':'cold';
 function plan(d=dsel){
 const D=W.days[d],hs=D.hours,day=hs.slice(0,13);
@@ -330,13 +332,17 @@ const f=feel0-shift(),lo=D.lo-shift(),hiF=Math.max(...day.map(x=>x.a))-shift();
 const isWet=x=>x.c==='rain'||x.c==='heavy'||(x.c!=='night'&&x.p>=st.rainPct);
 const wet=hs.some(isWet),heavy=hs.some(x=>x.c==='heavy'),snow=hs.some(x=>x.c==='snow'),windy=hs.some(x=>x.c==='wind'),sunny=day.filter(x=>x.c==='sun').length>=4;
 const rainy=heavy||hs.filter(x=>x.c==='rain'||x.c==='heavy').length>=4;
-const who=rainy?'rain':windy?'wind':{hot:'summer',mild:'spring',cool:'autumn',cold:'winter'}[bandOf(f)];
+const dh=hs.filter(x=>x.h>=7&&x.h<=20),mmMax=Math.max(0,...dh.map(x=>x.mm||0)),mmSum=dh.reduce((a,x)=>a+(x.mm||0),0),gMax=Math.max(0,...dh.map(x=>x.g||0));
+const rainHrs=dh.filter(x=>x.c==='rain'||x.c==='heavy').length;
+const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=25)||mmMax>=20||(gMax>=55&&rainHrs>=1);
+const gw=dh.filter(x=>(x.g||0)>=25),wind=gMax>=25?{lvl:gMax>=55?'very':gMax>=40?'windy':'breezy',g:gMax,s:gw[0].h,e:gw[gw.length-1].h+1}:null;
+const who=coatL||bootsL||rainy?'rain':windy?'wind':{hot:'summer',mild:'spring',cool:'autumn',cold:'winter'}[bandOf(f)];
 const strongSun=D.uv>=6||(sunny&&hiF>=st.cut.hot);
 const it=[];
 if(wet||snow)it.push('umbrella');
 if(sunny)it.push('sunglasses');
 if(strongSun){it.push('hat');it.push('sunscreen')}
-if(heavy||snow)it.push('boots');
+
 if(f<=st.cut.cool+1||(windy&&f<=st.cut.mild-2))it.push('scarf');
 if(lo<=2)it.push('gloves');
 if(f<=4||(windy&&f<=12))it.push('beanie');
@@ -344,11 +350,17 @@ const today=dkey(D.date);
 st.mine.forEach(m=>{const on=m.rule==='daily'||(m.rule==='hot'&&(strongSun||hiF>=st.cut.hot))||(m.rule==='cold'&&f<5)||(m.rule==='rain'&&(wet||snow))||(m.rule==='today'&&m.day===today);
 if(on&&!it.includes(m.icon==='hat'?'hat':'c:'+m.id))it.push('c:'+m.id)});
 const DAYLIGHT=['sunglasses','hat','sunscreen','sunumbrella'],late=d===0&&new Date().getHours()>=18;
-const items=it.filter(k=>!(d===0&&st.off[k])&&!(late&&DAYLIGHT.includes(k)));
+const items=()=>it.filter(k=>!(d===0&&st.off[k])&&!(late&&DAYLIGHT.includes(k)));
 const band=bandOf(f);let wear=(st.ward[band]||[]).slice();
-if(rainy)wear=(st.ward.rain||[]).concat(wear.slice(1));else if(windy&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
+const FOOT=/boot|shoe|sneaker|sandal|loafer|heel|flat/i,rw=st.ward.rain||[],rFoot=rw.filter(x=>FOOT.test(x)),rCoat=rw.filter(x=>!FOOT.test(x));
+if(coatL&&rCoat.length)wear=rCoat.concat(wear.slice(1));else if(windy&&st.ward.wind&&st.ward.wind.length)wear=st.ward.wind.concat(wear.slice(1));
 const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
-wear=[...new Set(wear)].slice(0,5);const base=wear.slice();
+wear=[...new Set(wear)].slice(0,5);
+const putFoot=v=>{const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=v;else if(wear.length<5)wear.push(v);else wear[4]=v;wear=[...new Set(wear)]};
+if(shoesL)putFoot('Waterproof shoes');
+if(wind&&wind.lvl==='very'&&coatL){const u=it.indexOf('umbrella');if(u>=0)it.splice(u,1)}
+if(bootsL){if(rFoot.length){const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=rFoot[0];else if(wear.length<5)wear.push(rFoot[0]);else wear[4]=rFoot[0];wear=[...new Set(wear)]}else it.push('boots')}
+const base=wear.slice();
 if(d===0&&st.wov.date===dkey())Object.entries(st.wov.map).forEach(([i,v])=>{if(wear[i]!==undefined)wear[i]=v});
 // heavy rain alert
 // rain wording follows JMA's 1-hour rainfall scale: 10–20 mm やや強い雨, 20–30 mm 強い雨 and up
@@ -358,7 +370,7 @@ const alert=storm?{...storm,kind:'storm'}:heavyR?{...heavyR,kind:'heavy'}:null;
 // big swing: morning feel vs warmest
 const am=Math.min(...hs.slice(1,4).map(x=>x.a)),pk=Math.max(...day.map(x=>x.a)),pkH=day.find(x=>x.a===pk).h;
 let swing=null;if(pk-am>=10){const off=lim=>{const x=day.find(y=>y.h>8&&y.a-shift()>=lim);return x?x.h:null};swing={am,pk,pkH,coat:off(st.cut.cool),mid:off(st.cut.mild)}}
-return{who,items,all:it,top,f,wear,base,band,alert,strongR,swing}}
+return{who,items:items(),wind,all:it,top,f,wear,base,band,alert,strongR,swing}}
 const nameOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.name:'Item'}return ITEM[k]||k};
 const iconOf=k=>{if(k.startsWith('c:')){const m=st.mine.find(x=>'c:'+x.id===k);return m?m.icon:'bottle'}return k==='sunumbrella'?'umbrella':k};
 
@@ -392,7 +404,9 @@ const nowI=Math.max(0,Math.min(18,hr-6));$('tick').style.display=dsel?'none':'';
 $('sum').textContent=summary(g)+(live?'':' (sample day)');
 $('wear').innerHTML=pl.wear.length?`<b>Wear:</b> ${pl.wear.map(esc).join(', ')}`:'<b>Wear:</b> add clothes in Styles';
 const tip=$('tip');if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.coat)}`,sw.mid&&sw.mid!==sw.coat&&`next layer off around ${fmtH(sw.mid)}`].filter(Boolean);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);tip.innerHTML=`<b>Layer up:</b> feels ${fmtT(sw.am)} early, ${fmtT(sw.pk)} by ${fmtH(sw.pkH)}.${lay.length?' '+esc(cap(lay.join(', ')))+'.':''}`;tip.hidden=false}else tip.hidden=true;
-const rl=$('rain2');if(pl.strongR){rl.innerHTML=`<b>Strong rain ${fmtH(pl.strongR.s)}–${fmtH(pl.strongR.e)}:</b> up to ${Math.round(pl.strongR.mm)} mm an hour. Wear waterproof shoes.`;rl.hidden=false}else rl.hidden=true;
+const wl=$('wind2'),wd=pl.wind;if(wd){const sp=fmtG(wd.g),when=`${fmtH(wd.s)}–${fmtH(wd.e)}`,skirt='A flowy skirt may lift, so trousers or a fitted skirt is safer.';
+wl.innerHTML=wd.lvl==='very'?`<b>Very windy ${when}:</b> gusts up to ${sp}. Umbrellas may break, so a hooded raincoat is better. ${skirt}`:wd.lvl==='windy'?`<b>Windy ${when}:</b> gusts up to ${sp}. ${skirt} Hold onto your hat.`:`<b>Breezy ${when}:</b> gusts up to ${sp}. ${skirt}`;wl.hidden=false}else wl.hidden=true;
+const rl=$('rain2');if(pl.strongR){rl.innerHTML=`<b>Strong rain ${fmtH(pl.strongR.s)}–${fmtH(pl.strongR.e)}:</b> up to ${Math.round(pl.strongR.mm)} mm an hour. Wear rain boots or waterproof shoes.`;rl.hidden=false}else rl.hidden=true;
 const al=$('alert'),sc=$('scene');let ah='';
 if(offline)ah=`<span style="flex:1"><b>Can't load the forecast.</b>Showing ${W.at?new Date(W.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'a sample day'}.</span><button type="button" id="retry">Retry</button>`;
 else if(pl.alert&&pl.alert.kind==='storm')ah=`<span style="flex:1"><b>Thunderstorms ${fmtH(pl.alert.s)}–${fmtH(pl.alert.e)}</b>Stay indoors when you can and keep away from open ground.</span>`;
@@ -430,7 +444,7 @@ try{window.claude&&window.claude.use&&window.claude.use('tts').then(x=>{tts=x;tt
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function brief(){const pl=plan(),g=groups(),D=W.days[dsel],items=pl.items.map(k=>nameOf(k).toLowerCase());
 const lead=dsel?`Here's ${dayWord(dsel)} in ${st.place.name}. At 8 AM it's ${fmtT(D.hours[2].t)} and feels like ${fmtT(D.hours[2].a)}.`:`${$('hello').textContent}. In ${st.place.name} it's ${fmtT(W.now.t)} now and feels like ${fmtT(W.now.a)}.`;
-return `${lead} ${summary(g)}. ${pl.wear.length?'Wear your '+list(pl.wear.slice(0,3).map(s=>s.toLowerCase()))+'.':''} ${items.length?'Bring your '+list(items)+'.':'You don\'t need to bring anything extra.'} ${D.uv>=6?'UV is high, so cover up around midday. ':''}Have a good ${dsel?'night':'day'}.`}
+return `${lead} ${summary(g)}. ${pl.wear.length?'Wear your '+list([...new Set(pl.wear.slice(0,3).concat(pl.wear.filter(x=>/waterproof|rain boot/i.test(x))))].map(s=>s.toLowerCase()))+'.':''} ${items.length?'Bring your '+list(items)+'.':'You don\'t need to bring anything extra.'} ${pl.wind?(pl.wind.lvl==='very'?'It gets very windy, so skip the umbrella and wear a hooded raincoat. ':pl.wind.lvl==='windy'?'It gets windy, so a flowy skirt may lift. ':'It\'s breezy, so a flowy skirt may lift. '):''}${D.uv>=6?'UV is high, so cover up around midday. ':''}Have a good ${dsel?'night':'day'}.`}
 function setPlaying(on){speaking=on;$('play').classList.toggle('on',on);$('play').classList.remove('fresh');$('playTxt').textContent=on?'Stop':dsel?'Play '+dayWord(dsel):'Play my day'}
 const PREF=[/natural/i,/neural/i,/google us english/i,/samantha/i,/ava/i,/allison/i,/aria/i,/jenny/i,/zira/i,/karen/i,/serena/i,/google uk english female/i];
 function bestVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));for(const re of PREF){const v=vs.find(x=>re.test(x.name));if(v)return v}return vs.find(v=>!/fred|albert|bad|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|organ|ralph|junior|grandpa|grandma|rocko|eddy|reed|shelley|jester|superstar|wobble/i.test(v.name))||vs[0]||null}
