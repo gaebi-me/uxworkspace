@@ -175,6 +175,8 @@ body.casing #home,body.casing .hero{display:none}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
 .split h2,.block h2{margin:0;font:400 clamp(30px,3.6vw,48px)/1.1 var(--serif);text-wrap:balance}
 .split p,.block p{color:var(--mute);font-size:17px;max-width:62ch}
+.cover-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}.phone.demo{margin:0;width:min(100%,300px);overflow:visible;border:0;box-shadow:none}.phone.demo img{border-radius:32px;border:1px solid var(--line);box-shadow:0 30px 60px rgba(11,11,12,.18)}.phone.demo figcaption{margin-top:14px;text-align:center;font-size:13px;color:var(--mute)}
+@media(max-width:800px){.cover-grid{grid-template-columns:minmax(0,1fr)}.phone.demo{width:min(100%,280px)}}
 .phone{justify-self:center;width:min(100%,330px);border-radius:36px;overflow:hidden;box-shadow:0 30px 60px rgba(11,11,12,.18);border:1px solid var(--line)}
 .phone img{display:block;width:100%;height:auto}
 .trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:40px}
@@ -200,9 +202,11 @@ body.casing #home,body.casing .hero{display:none}
 </style>
 <article class="case" id="kion" aria-labelledby="kionH">
 <header class="cover">
-<a class="cap" href="#work" style="color:var(--mute);text-decoration:none">← All projects</a>
+<div class="cover-grid"><div><a class="cap" href="#work" style="color:var(--mute);text-decoration:none">← All projects</a>
 <p class="cap" style="margin-top:40px;color:#1E6E72">Kion · Smart outfit planner</p>
 <h1 id="kionH">What to wear, decided before you leave the house.</h1>
+</div>
+<figure class="phone demo"><img src="img/kion-demo.gif" width="360" height="779" alt="Kion in use: dragging the day bar from morning to midnight changes the sky and the hour shown, then tapping Tomorrow, Monday and Tuesday changes the outfit for rain, sun and wind"><figcaption>Drag the day, tap a day: the outfit follows.</figcaption></figure></div>
 <div class="facts"><div><span class="cap">Role</span><span>Product & service design, build</span></div><div><span class="cap">Platform</span><span>Web app, mobile first</span></div><div><span class="cap">Year</span><span>2026</span></div><div><span class="cap">Status</span><span>Working prototype</span></div></div>
 </header>
 <section class="band split" style="background:#F4F5F7">
