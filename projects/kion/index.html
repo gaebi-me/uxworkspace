@@ -171,9 +171,8 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .search:focus-within,.field:focus-within{border-color:#1F2024;box-shadow:0 0 0 3px rgba(30,110,114,.28)}
 .search input:focus-visible,.field input:focus-visible{outline:none;box-shadow:none}
 .search input::placeholder,.field input::placeholder{color:#8A8C96}
-.lc{display:grid;gap:8px}.lc-opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:1.5px solid #D5D6DE;border-radius:16px;background:#fff;cursor:pointer}
-.lc-opt:has(input:checked){border:2px solid #1F2024;padding:9.5px 13.5px}.lc-opt input{flex:none;width:20px;height:20px;margin:0;accent-color:#1F2024}
-.lc-opt b{display:block;font-size:15px}.lc-opt small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}.lc-city{margin-top:12px}.sheet .lc-city .list{min-height:52vh}.lc-city[hidden]{display:none}
+.lc-geo{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 4px 0;font-size:15px;font-weight:600;cursor:pointer}.lc-geo input{flex:none;width:20px;height:20px;margin:0;accent-color:#1F2024}
+.sheet .lc-wrap .list{min-height:52vh}.lc-city[hidden]{display:none}
 .search input,.field input{flex:1;border:0;background:none;font-size:16px;outline:none}
 .list{list-style:none;margin:8px 0 0;padding:0}
 .list button{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
@@ -599,19 +598,17 @@ navigator.geolocation.getCurrentPosition(pos=>{st.place={name:'Near you',country
 function cityRows(list){return list.length?list.map((c,i)=>`<li><button type="button" data-i="${i}"><span>${esc(c.name)}<small>${esc(c.country||'')}</small></span><span aria-hidden="true">${c.name===st.place.name?'✓':''}</span></button></li>`).join(''):'<li class="muted" style="padding:16px 4px">No city found.</li>'}
 // Location: one choice. Current location, or a city from the search
 let locMode=st.place&&st.place.name==='Near you'?'geo':'city',locFound=[];
-const allCities=()=>CITIES.map(c=>({name:c[0],country:c[1],lat:c[2],lon:c[3]}));
-function locHTML(){return `<div class="lc" role="radiogroup" aria-label="Location">
-<label class="lc-opt"><input type="radio" name="lc" value="geo"${locMode==='geo'?' checked':''}><span><b>Use my current location</b><small>${st.place.name==='Near you'?'In use now':'Your browser asks once'}</small></span></label>
-<label class="lc-opt"><input type="radio" name="lc" value="city"${locMode==='city'?' checked':''}><span><b>Choose a city</b><small>${locMode==='city'?esc(st.place.name)+' now · any city in the world':'Any city in the world'}</small></span></label></div>
-<div id="lcCity" class="lc-city"${locMode==='city'?'':' hidden'}><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71727A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Type a city, e.g. Osaka" aria-label="Search a city" autocomplete="off" enterkeyhint="search"></label><ul class="list" id="cl">${cityRows(locFound=allCities())}</ul></div>`}
-function wireLoc(onPick){const city=$('lcCity'),cl=$('cl'),q=$('q');let t;
-document.querySelectorAll('input[name=lc]').forEach(r=>r.onchange=()=>{locMode=r.value;city.hidden=locMode!=='city';
-if(locMode==='geo')locate(()=>onPick(),()=>{locMode='city';document.querySelector('input[name=lc][value=city]').checked=true;city.hidden=false;q.focus()});else q.focus()});
-cl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.stopPropagation();st.place=locFound[+b.dataset.i];store.set('place',st.place);locMode='city';onPick()};
+const allCities=()=>{const l=CITIES.map(c=>({name:c[0],country:c[1],lat:c[2],lon:c[3]}));return st.place.name!=='Near you'&&!l.some(c=>c.name===st.place.name)?[st.place,...l]:l};
+function locHTML(){const geo=locMode==='geo';return `<div class="lc-wrap"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71727A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search any city, e.g. Osaka" aria-label="Search any city" autocomplete="off" enterkeyhint="search"></label>
+<label class="lc-geo"><input type="checkbox" id="lcGeo"${geo?' checked':''}>Use my current location</label>
+<ul class="list" id="cl">${cityRows(locFound=allCities())}</ul></div>`}
+function wireLoc(onPick){const cl=$('cl'),q=$('q'),g=$('lcGeo');let t;
+g.onchange=()=>{if(g.checked){locMode='geo';locate(()=>onPick(),()=>{g.checked=false;locMode='city';q.focus()})}else{locMode='city';q.focus()}};
+cl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.stopPropagation();st.place=locFound[+b.dataset.i];store.set('place',st.place);locMode='city';g.checked=false;onPick()};
 q.addEventListener('input',e=>{const v=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{locFound=allCities().filter(c=>!v||(c.name+' '+c.country).toLowerCase().includes(v.toLowerCase()));
 if(v.length>=2){try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=8&language=en`);const j=await r.json();if(j.results)locFound=j.results.map(x=>({name:x.name,country:[x.admin1,x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude}))}catch(err){}}
 cl.innerHTML=cityRows(locFound)},250)})}
-$('locBtn').onclick=()=>{locMode=st.place.name==='Near you'?'geo':'city';open('Your location',locHTML(),()=>wireLoc(()=>{close();load()}))};
+$('locBtn').onclick=()=>{locMode=st.place.name==='Near you'?'geo':'city';open('Your location',locHTML(),()=>wireLoc(()=>{close();load()}));$('q').focus()};
 
 // Edit: today's items + your own things to bring
 let draft={icon:'bottle',rule:'daily'};
@@ -686,7 +683,7 @@ return head('What do you own?')+`<p>Tap your basics. Kion builds outfits from th
 function showSetup(){su={step:1,picked:new Set()};$('setup').hidden=false;paintSetup()}
 function finishSetup(){if(su.picked.size){const w={hot:[],mild:[],cool:[],cold:[],rain:[],wind:[]};su.picked.forEach(i=>w[BASICS[i][1]].push(BASICS[i][0]));Object.keys(w).forEach(k=>{if(w[k].length)st.ward[k]=w[k]});store.set('ward',st.ward)}
 st.setupDone=true;store.set('setupDone',true);$('setup').hidden=true;load()}
-$('setup').onclick=e=>{if(e.target.closest('.lc,.lc-city'))return;const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+$('setup').onclick=e=>{if(e.target.closest('.lc-wrap'))return;const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
 if(a==='skip'){finishSetup();return}
 if(a==='geo'){locate(()=>{su.step=2;paintSetup()});return}
 if(b.dataset.city!==undefined){const c=CITIES[+b.dataset.city];st.place={name:c[0],country:c[1],lat:c[2],lon:c[3]};store.set('place',st.place)}
