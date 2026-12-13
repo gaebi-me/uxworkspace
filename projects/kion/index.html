@@ -572,7 +572,8 @@ const items=pl.items.filter(k=>k!=='leggings').map(k=>nameOf(k).toLowerCase());
 // the day in plain words: when it's wet, otherwise what the sky does
 const wet=g.filter(x=>['rain','heavy','snow'].includes(x.c));
 const span=x=>`from ${fmtH(hs[x.s].h)} to ${fmtH(Math.min(hs[x.e].h+1,24))}`;
-let sky;if(wet.length){const x=wet[0],kind=x.c==='snow'?'Snow':x.c==='heavy'?'Heavy rain':'Rain';sky=wet.length>1?`${kind} on and off from ${fmtH(hs[x.s].h)}.`:`${kind} ${span(x)}.`}
+const mm=Math.round(hs.reduce((a,x)=>a+(x.mm||0),0)),amt=mm>=2?`, about ${mm} mm${mm>=30?': a very wet day':mm>=10?': a properly wet one':''}`:'';
+let sky;if(wet.length){const x=wet[0],last=wet[wet.length-1],kind=wet.some(y=>y.c==='snow')?'Snow':wet.some(y=>y.c==='heavy')?'Heavy rain':'Rain';sky=wet.length>1&&last.s-x.e>3?`${kind} on and off from ${fmtH(hs[x.s].h)}${amt}.`:`${kind} from ${fmtH(hs[x.s].h)} to ${fmtH(Math.min(hs[last.e].h+1,24))}${amt}.`}
 else{const sun=hs.filter(x=>x.c==='sun').length;sky=sun>=8?'Dry and sunny.':sun>=3?'Dry, with some sun.':'Dry and cloudy.'}
 const lead=dsel?`${dayWord(dsel).charAt(0).toUpperCase()+dayWord(dsel).slice(1)} in ${st.place.name}: at 8 AM it feels like ${fmtT(D.hours[2].a)}.`:`${$('hello').textContent}. It's ${fmtT(W.now.t)} in ${st.place.name}, feels like ${fmtT(W.now.a)}.`;
 const range=`High ${fmtT(D.hi)}, low ${fmtT(D.lo)}.`;
