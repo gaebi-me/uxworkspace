@@ -602,7 +602,7 @@ u.onstart=()=>setPlaying(true);u.onend=u.onerror=()=>setPlaying(false);sy.cancel
 
 // Sheets
 const sheet=$('sheet');let lastFocus=null,onClose=null;
-function open(title,html,after){lastFocus=document.activeElement;$('sheetTitle').textContent=title;$('sheetBody').innerHTML=html;sheet.hidden=false;onClose=null;after&&after();$('done').focus()}
+function open(title,html,after){lastFocus=document.activeElement;$('sheetTitle').textContent=title;const sb=$('sheetBody');sb.onsubmit=sb.onclick=sb.oninput=sb.onchange=null;sb.innerHTML=html;sheet.hidden=false;onClose=null;after&&after();$('done').focus()}
 function close(){sheet.hidden=true;onClose&&onClose();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('done').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
