@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kion · Know what to wear before you leave</title>
+<meta name="description" content="Kion reads the forecast for your city and tells you what to wear and what to bring, with a short spoken brief every morning. Free, works in your browser.">
+<meta property="og:title" content="Kion · Know what to wear before you leave">
+<meta property="og:description" content="The forecast, turned into an outfit. Any city, any weather.">
+<meta property="og:image" content="/projects/kion/icons/icon-512.png">
+<meta name="theme-color" content="#1F2024">
+<link rel="icon" type="image/png" href="/projects/kion/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/projects/kion/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Satoshi';src:url('/fonts/Satoshi-Variable.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:swap}
+:root{--ink:#1F2024;--paper:#FFFFFF;--mute:#62646C;--line:#E4E5EA;--teal:#1E6E72;--sans:'Satoshi',system-ui,-apple-system,sans-serif;--serif:var(--sans)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.cap{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.band{padding:clamp(64px,9vw,120px) clamp(16px,6vw,96px)}
+.block h2{margin:0;font:500 clamp(30px,3.6vw,48px)/1.1 var(--sans);letter-spacing:-.025em;text-wrap:balance}
+.block p{color:var(--mute);font-size:17px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 26px;border-radius:26px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.teal{background:var(--teal);box-shadow:0 8px 20px rgba(30,110,114,.28)}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px clamp(16px,6vw,96px);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 20px/1 var(--sans);letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:9px}
+.top nav{display:flex;align-items:center;gap:clamp(12px,2.4vw,28px)}
+.top nav a.ln{text-decoration:none;font-size:15px;color:var(--mute)}.top nav a.ln:hover{color:var(--ink)}
+.top .btn{height:44px;padding:0 18px;font-size:15px}
+@media(max-width:700px){.top nav a.ln{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(40px,7vw,96px) clamp(16px,6vw,96px) clamp(48px,7vw,96px);background:linear-gradient(180deg,#EAF3F4 0%,#F7F3EA 100%)}
+.hero h1{margin:16px 0 0;font:600 clamp(40px,6vw,80px)/1.02 var(--sans);letter-spacing:-.035em;text-wrap:balance}
+.lede{margin:22px 0 0;max-width:44ch;font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.cta-note{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.hero figure{margin:0;justify-self:center;width:min(100%,320px,calc((100svh - 220px) * .462 + 20px));padding:10px;border-radius:46px;background:#1F2024;box-shadow:0 40px 70px -20px rgba(31,32,36,.45),inset 0 0 0 1.5px #3A3C42}
+.hero figure img{display:block;width:100%;height:auto;border-radius:36px}
+.proof{display:flex;flex-wrap:wrap;gap:8px 18px;margin:28px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.proof li::before{content:"✓ ";color:var(--teal);font-weight:700}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero figure{width:min(100%,290px)}.cta .btn{flex:1 1 auto;justify-content:center}}
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:36px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:#F4F5F7;border-radius:20px;padding:24px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:18px;background:var(--ink);color:#fff;font-weight:700;margin-bottom:16px}
+.steps b{display:block;font-size:19px;letter-spacing:-.01em}
+.steps span{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin:40px 0 0}
+.feat div{border-top:1px solid var(--line);padding-top:18px}
+.feat svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.feat b{display:block;margin-top:10px;font-size:18px;letter-spacing:-.01em}
+.feat p{margin:6px 0 0;font-size:15px}
+@media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+.faq{margin:32px 0 0;max-width:780px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:14px 0;font-size:18px;font-weight:600;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;font-weight:400;color:var(--mute);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;font-size:16px}
+/* closing */
+.end{text-align:center;background:var(--ink);color:#fff}
+.end h2{color:#fff;margin:0 auto;max-width:18ch}
+.end p{color:#B5B7BF;margin:16px auto 0}
+.end .btn{background:#fff;color:var(--ink);margin-top:28px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:28px clamp(16px,6vw,96px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+<a class="brand" href="#top"><img src="/projects/kion/icons/icon-192.png" alt="" width="32" height="32">Kion</a>
+<nav aria-label="Main"><a class="ln" href="#how">How it works</a><a class="ln" href="#kion-looks">Looks</a><a class="ln" href="#faq">FAQ</a><a class="btn" href="/projects/kion/">Open Kion</a></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<p class="cap" style="color:var(--teal);margin:0">Your morning weather, turned into an outfit</p>
+<h1>Know what to wear before you open the door.</h1>
+<p class="lede">Kion reads your city's forecast and tells you what to wear and what to bring. One glance, or a 30-second spoken brief while you get ready.</p>
+<div class="cta"><a class="btn teal" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a><a class="btn ghost" href="#how">How it works</a></div>
+<ul class="proof"><li>Free</li><li>Opens in your browser</li><li>Any city in the world</li></ul>
+</div>
+<figure><img src="/img/kion-demo.gif?v=9" width="360" height="779" alt="Kion on a phone: the day bar moves from morning to midnight and the outfit changes with the weather; tapping tomorrow shows a raincoat and umbrella."></figure>
+</section>
+
+<section class="band block" id="how">
+<p class="cap" style="color:var(--mute)">How it works</p>
+<h2>Set it up once. Get dressed right every day.</h2>
+<ol class="steps">
+<li><b>Pick your city</b><span>Or use your location. Any city works, from Manila to Reykjavik.</span></li>
+<li><b>Tell it about you</b><span>How you feel the cold, which clothes you own, and the things you always carry.</span></li>
+<li><b>Get your look</b><span>Every morning: what to wear, what to bring, and one clear warning if the weather turns.</span></li>
+</ol>
+</section>
+<section class="band block" id="kion-looks">
+<p class="cap" style="color:var(--mute)">The looks</p>
+<h2>Every forecast has a look. Can you find all <span id="pgTotal">18</span>?</h2>
+<p>Kion picks the picture from how warm it feels to you plus the weather. Tap the weather and move the temperature to find every look.</p>
+<style>
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);margin-top:36px;align-items:start}
+.pg-art{position:relative;border-radius:24px;height:min(520px,72svh);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:background .4s;z-index:2}
+.pg-art img{height:84%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.2));position:absolute;bottom:22px;transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.pg-art img.swap{opacity:0;transform:translateY(8px) scale(.98)}
+.pg-badge{position:absolute;left:16px;top:16px;background:#1F2024;color:#fff;border-radius:16px;padding:12px 16px;min-width:110px}
+.pg-badge b{display:block;font:600 40px/1 var(--sans)}.pg-badge span{display:block;font-size:13px;margin-top:6px;opacity:.85}
+.pg-new{position:absolute;right:16px;top:16px;background:#fff;color:#1E6E72;border-radius:99px;padding:8px 14px;font:600 13px/1 var(--sans);box-shadow:0 6px 16px rgba(0,0,0,.12);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.pg-new.on{opacity:1;transform:none}
+.pg-ctl{display:flex;flex-direction:column;gap:26px}
+.pg-ctl .lb{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+.pg-ctl output{font:600 20px/1 var(--sans);letter-spacing:0;color:var(--ink);text-transform:none}
+.pg input[type=range]{width:100%;height:44px;margin:0;accent-color:#1F2024;cursor:pointer}
+.pg-scale{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:-4px}.pg-scale i{display:block;height:100%;transition:flex-basis .3s}
+.pg-ticks{display:flex;font-size:11px;color:var(--mute);margin-top:8px}.pg-ticks span{transition:flex-basis .3s;white-space:nowrap;overflow:hidden;padding-right:4px;line-height:1.3}.pg-ticks small{display:block;font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#F1F2F6;font:500 15px/1 var(--sans);color:var(--ink);cursor:pointer;transition:background .15s}
+.seg button:hover{background:#E6E8EE}
+.seg button[aria-pressed=true]{background:#1F2024;color:#fff;border-color:#1F2024}.seg button:focus-visible,.pg-dex button:focus-visible,.pg-luck:focus-visible{outline:3px solid #1E6E72;outline-offset:2px}
+.pg-luck{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:600 13px/1 var(--sans);letter-spacing:0;text-transform:none;color:#1E6E72;cursor:pointer}
+.block .pg-why{background:#F4F5F7;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.5;color:var(--ink);margin:0;max-width:none}.pg-why b{font-weight:600}
+.pg-dexwrap{margin-top:clamp(28px,4vw,44px);padding-top:24px;border-top:1px solid var(--line)}
+.pg-count{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pg-count b{font:600 15px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.pg-bar{flex:1;height:6px;border-radius:99px;background:#ECEDF1;overflow:hidden}.pg-bar i{display:block;height:100%;width:0;background:#1E6E72;border-radius:99px;transition:width .4s}
+.pg-dex{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:8px}
+.pg-dex button{aspect-ratio:3/4;border:1px solid var(--line);border-radius:12px;background:#F4F5F7;padding:4px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:44px}
+.pg-dex img{height:92%;width:auto;max-width:100%;object-fit:contain}
+.pg-dex button.lock img{filter:brightness(0);opacity:.13}
+.pg-dex button.cur{border-color:#1F2024;box-shadow:0 0 0 1px #1F2024}
+.pg-done{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#1F2024;color:#fff;border-radius:20px;padding:20px 24px}
+.pg-done p{margin:0;color:#fff;font-size:17px;max-width:none}.pg-done p span{display:block;color:#A9ABB3;font-size:14px;margin-top:4px}
+.pg-done .btn{background:#fff;color:#1F2024;gap:8px}
+.pg-share{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#fff;color:#1F2024;font:600 14px/1 var(--sans);box-shadow:0 6px 16px rgba(0,0,0,.12);cursor:pointer;z-index:3}
+.pg-share:hover{background:#F4F5F7}.pg-share:focus-visible{outline:3px solid #1E6E72;outline-offset:2px}.pg-share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pg-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1F2024;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30}
+.pg-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.pg-toast a{color:#85CED1;font-weight:600}
+@media(max-width:1000px){.pg-dex{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:800px){.pg-ticks{font-size:10px}.pg-ticks span{padding-right:2px}.pg{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:24px}.pg-art{height:270px}.pg-ctl{gap:18px}.pg-ctl .lb{margin-bottom:8px}.seg button{padding:0 13px}.pg-art img{height:86%;bottom:12px}.pg-badge{padding:10px 12px;min-width:0}.pg-badge b{font-size:30px}.pg-dex{gap:6px}}
+@media(prefers-reduced-motion:reduce){.pg-art img,.pg-new,.pg-bar i{transition:none}}
+</style>
+<div class="pg" id="pg">
+<div class="pg-art" id="pgArt"><img id="pgImg" src="/projects/kion/img/spring.webp" alt=""><div class="pg-badge"><b id="pgT">18°</b><span id="pgBand">Mild</span></div><span class="pg-new" id="pgNew" aria-hidden="true">New look found</span><button type="button" class="pg-share" id="pgShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share my look</button></div><div class="pg-toast" id="pgToast" role="status"><span id="pgToastT"></span><a id="pgToastA" href="#" download="kion-look.png">Save image</a></div>
+<div class="pg-ctl">
+<div><div class="lb"><span>Weather</span><button type="button" class="pg-luck" id="pgLuck">Surprise me</button></div><div class="seg" id="pgWx"><button type="button" data-v="sunny" aria-pressed="false">Sunny</button><button type="button" data-v="cloudy" aria-pressed="true">Cloudy</button><button type="button" data-v="windy" aria-pressed="false">Windy</button><button type="button" data-v="rain" aria-pressed="false">Rain</button><button type="button" data-v="storm" aria-pressed="false">Storm</button><button type="button" data-v="snow" aria-pressed="false">Snow</button></div></div>
+<div><div class="lb"><span>Feels like</span><output id="pgTv" for="pgTemp">18°</output></div>
+<input type="range" id="pgTemp" min="-35" max="45" step="1" value="18" aria-label="Feels-like temperature">
+<div class="pg-scale" id="pgScale" aria-hidden="true"></div><div class="pg-ticks" id="pgTicks" aria-hidden="true"></div></div>
+<div><div class="lb"><span>How you feel the cold</span></div><div class="seg" id="pgFeel"><button type="button" data-v="cold" aria-pressed="false">Get cold easily</button><button type="button" data-v="normal" aria-pressed="true">Average</button><button type="button" data-v="warm" aria-pressed="false">Run warm</button></div></div>
+<p class="pg-why" id="pgWhy" aria-live="polite"></p>
+</div></div>
+<div class="pg-dexwrap">
+<div class="pg-count"><b id="pgCount" aria-live="polite">1 of 18 found</b><div class="pg-bar" aria-hidden="true"><i id="pgBar"></i></div></div>
+<div class="pg-dex" id="pgDex" role="list" aria-label="Looks found so far"></div>
+</div>
+<div class="pg-done"><p id="pgDoneT">Want the right look for tomorrow?<span>Kion picks it from your city's forecast every morning.</span></p><a class="btn" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','hot-windy':'hot-windy','mild-windy':'mild-windy','cool-windy':'wind','cold-windy':'cold-windy','hot-rain':'hot-rain','mild-rain':'mild-rain','cool-rain':'cool-rain','cold-rain':'cold-rain','hot-storm':'hot-storm','mild-storm':'mild-storm','cool-storm':'cool-storm','cold-storm':'cold-storm','snow':'snow'};
+const BG={sunny:'#F6E7B6',cloudy:'#E3E7EC',windy:'#D6E9E6',rain:'#C8D3DE',storm:'#A3AEBC',snow:'#EDF2F8'};
+const COL={xcold:'#1B2458',vcold:'#2E3A86',cold:'#5566B8',cool:'#8FB8D8',mild:'#9BD3C2',hot:'#F2B27A',heat:'#D9534F'};
+const NAME={xcold:'Extreme cold',vcold:'Very cold',cold:'Cold',cool:'Cool',mild:'Mild',hot:'Hot',heat:'Dangerous heat'};
+const SHORT={xcold:'Extreme',vcold:'Very cold',cold:'Cold',cool:'Cool',mild:'Mild',hot:'Hot',heat:'Danger'};
+const EXTRA={vcold:'Very cold: Kion switches to a down jacket, insulated boots, thermals and gloves.',xcold:'Extreme cold: insulated trousers and a face cover too, with a frostbite warning at the top of the screen.',heat:'Dangerous heat: Kion adds water to bring and a heatstroke warning. In humid weather it starts sooner, from a heat index (WBGT) of 31.'};
+const SH={cold:3,normal:0,warm:-3};
+const MID={hot:28,mild:20,cool:12,cold:3};
+const WHY={sunny:'Clear sky, no rain, gusts under 40 km/h. On hot days the look adds a cap and sunglasses.',cloudy:'No rain and gusts under 40 km/h.',windy:'Gusts of 40 km/h or more between 7 AM and 8 PM. Under 40, a breezy tip warns that a flowy skirt may lift.',rain:'A 40%+ chance of rain, or 0.3 mm an hour or more: bring an umbrella. 3+ mm an hour adds waterproof shoes; 10+ mm adds rain boots.',storm:'Rain plus gusts of 55 km/h or more. Umbrellas may break, so the look switches to a hooded raincoat.',snow:'Snow in the forecast, at any temperature: down jacket, gloves and snow boots.'};
+const cap={"hot-sun": "Sunny: tee, cap", "summer": "Cloudy: shirt, shorts", "hot-windy": "Tee, hair and cap blowing", "hot-rain": "Tee, umbrella, sandals", "hot-storm": "Poncho, sandals", "spring": "Cardigan, chinos", "mild-windy": "Windbreaker, chinos", "mild-rain": "Light jacket, umbrella", "mild-storm": "Hooded rain shell", "autumn": "Sherpa, jeans", "wind": "Windbreaker, beanie", "cool-rain": "Jacket, umbrella, rain boots", "cool-storm": "Hooded rain jacket", "winter": "Wool coat, scarf", "cold-windy": "Coat, scarf blowing", "cold-rain": "Raincoat over coat, umbrella", "cold-storm": "Raincoat over coat", "snow": "Down jacket, gloves, snow boots"};
+// one slot per look, so a click on a found look (or Surprise me) can recreate it
+const SLOT={};for(const[k,f]of Object.entries(ART)){if(SLOT[f])continue;if(k==='snow'){SLOT[f]={b:'mild',wx:'snow'};continue}const[b,w]=k.split('-');SLOT[f]={b,wx:w==='sun'?'sunny':w==='clear'?(b==='hot'?'cloudy':'cloudy'):w}}
+const LOOKS=Object.keys(SLOT),N=LOOKS.length;
+let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('kion-found')||'[]').filter(f=>SLOT[f]))}catch(e){}
+let t=18,feel='normal',wx='cloudy',cur='';
+const cuts=()=>{const s=SH[feel];return{heat:35,hot:24+s,mild:16+s,cool:9+s,vcold:-10+s,xcold:-25+s}};
+const band=()=>{const c=cuts();return t>=c.heat?'heat':t>=c.hot?'hot':t>=c.mild?'mild':t>=c.cool?'cool':t>c.vcold?'cold':t>c.xcold?'vcold':'xcold'};
+const artBand=b=>b==='heat'?'hot':b==='vcold'||b==='xcold'?'cold':b;
+function scale(){const c=cuts(),lo=-35,hi=45,pct=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+const seg=[['xcold',lo,c.xcold+1],['vcold',c.xcold+1,c.vcold+1],['cold',c.vcold+1,c.cool],['cool',c.cool,c.mild],['mild',c.mild,c.hot],['hot',c.hot,c.heat],['heat',c.heat,hi]];
+const lab=(b,a,z)=>b==='xcold'?'≤'+(z-1):b==='heat'?a+'+':''+a;
+$('pgScale').innerHTML=seg.map(([b,a,z])=>`<i style="flex-basis:${pct(z)-pct(a)}%;background:${COL[b]}"></i>`).join('');
+$('pgTicks').innerHTML=seg.map(([b,a,z])=>`<span style="flex-basis:${pct(z)-pct(a)}%" title="${NAME[b]}">${SHORT[b]}<small>${lab(b,a,z).replace(/-/g,'−')}°</small></span>`).join('')}
+$('pgTotal').textContent=N;
+$('pgDex').innerHTML=LOOKS.map(f=>`<button type="button" role="listitem" data-f="${f}"><img src="/projects/kion/img/${f}.webp" alt="" loading="lazy"></button>`).join('');
+function dex(){const n=found.size;$('pgCount').textContent=n===N?`All ${N} found`:`${n} of ${N} found`;$('pgBar').style.width=(n/N*100)+'%';
+$('pgDex').querySelectorAll('button').forEach(b=>{const f=b.dataset.f,ok=found.has(f);b.classList.toggle('lock',!ok);b.classList.toggle('cur',f===cur);b.setAttribute('aria-label',ok?cap[f]:'Not found yet')});
+$('pgDoneT').innerHTML=n===N?`You found every look.<span>Now let Kion pick the right one from your city's forecast each morning.</span>`:`Want the right look for tomorrow?<span>Kion picks it from your city's forecast every morning.</span>`}
+let newT;
+function draw(){const b=band(),c=cuts();
+const ab=artBand(b),k=wx==='snow'||b==='vcold'||b==='xcold'?'snow':ab+'-'+(wx==='sunny'?(ab==='hot'?'sun':'clear'):wx==='cloudy'?'clear':wx),f=ART[k];
+const img=$('pgImg');
+if(f!==cur){img.classList.add('swap');const nx=new Image();nx.src='/projects/kion/img/'+f+'.webp';const show=()=>{img.src=nx.src;img.alt=cap[f]||'';requestAnimationFrame(()=>img.classList.remove('swap'))};nx.decode?nx.decode().then(show,show):show()}
+if(cur&&!found.has(f)){$('pgNew').classList.add('on');clearTimeout(newT);newT=setTimeout(()=>$('pgNew').classList.remove('on'),1400)}
+cur=f;found.add(f);try{localStorage.setItem('kion-found',JSON.stringify([...found]))}catch(e){}
+$('pgArt').style.background=BG[wx];$('pgT').textContent=String(t).replace('-','−')+'°';$('pgTv').textContent=String(t).replace('-','−')+'°';$('pgTemp').value=t;$('pgBand').textContent=wx==='snow'?'Snow':NAME[b]+' · '+$('pgWx').querySelector('[aria-pressed=true]').textContent;
+const rng=(b==='xcold'?c.xcold+'° and below':b==='vcold'?(c.xcold+1)+' to '+c.vcold+'°':b==='cold'?(c.vcold+1)+' to '+(c.cool-1)+'°':b==='heat'?c.heat+'° and up':b==='hot'?c.hot+'–'+(c.heat-1)+'°':(b==='cool'?c.cool+'–'+(c.mild-1):c.mild+'–'+(c.hot-1))+'°').replace(/-(\d)/g,'−$1');
+const why=wx==='windy'&&['cold','vcold','xcold'].includes(b)?'Gusts of 40 km/h or more between 7 AM and 8 PM. In the cold, Kion says how much colder the wind makes it feel and to cover your ears and neck.':WHY[wx];
+$('pgWhy').innerHTML=`<b>${cap[f]}.</b> ${EXTRA[b]?EXTRA[b]+' ':''}${wx==='snow'?'':`${NAME[b]} means feels-like ${rng}${feel==='normal'?'':feel==='cold'?' for someone who gets cold easily (3° warmer than average)':' for someone who runs warm (3° cooler than average)'}. `}${why}`;
+scale();dex();if(typeof prep==='function')prep()}
+const press=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+function go(f){const s=SLOT[f];wx=s.wx;if(s.wx!=='snow')t=MID[s.b]+SH[feel];press('pgWx',wx);draw()}
+$('pgTemp').addEventListener('input',e=>{t=+e.target.value;draw()});
+const seg=(id,set)=>$(id).addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;press(id,bt.dataset.v);set(bt.dataset.v);draw()});
+seg('pgFeel',v=>feel=v);seg('pgWx',v=>wx=v);
+window.pgSet=(tv,w)=>{t=tv;wx=w;press('pgWx',wx);draw()};
+$('pgLuck').addEventListener('click',()=>{const pool=LOOKS.filter(f=>!found.has(f)&&f!==cur);const all=LOOKS.filter(f=>f!==cur);const p=pool.length?pool:all;go(p[Math.floor(Math.random()*p.length)])});
+// shared links: /?look=hot-windy&t=28&feel=normal#kion-looks opens that exact look
+{const q=new URLSearchParams(location.search),f=q.get('look');if(f&&SLOT[f]){const fv=q.get('feel');if(SH[fv]!==undefined){feel=fv;press('pgFeel',feel)}const tv=parseInt(q.get('t'),10);wx=SLOT[f].wx;t=isNaN(tv)?MID[SLOT[f].b]+SH[feel]:Math.max(-35,Math.min(45,tv));press('pgWx',wx)}}
+const shareUrl=()=>`${location.origin}${location.pathname}?look=${cur}&t=${t}${feel==='normal'?'':'&feel='+feel}#kion-looks`;
+const shareText=()=>{const w=$('pgWx').querySelector('[aria-pressed=true]').textContent.toLowerCase();return wx==='snow'?`My look for a snowy day, picked by Kion. Can you find all ${N}?`:`My look for ${t}° and ${w}, picked by Kion. Can you find all ${N}?`};
+async function card(){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+x.fillStyle=BG[wx];x.fillRect(0,0,W,H);
+const im=new Image();im.src='/projects/kion/img/'+cur+'.webp';await im.decode();const ih=H*.68,iw=im.width*ih/im.height;
+x.save();x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=40;x.shadowOffsetY=24;x.drawImage(im,(W-iw)/2,H-ih-150,iw,ih);x.restore();
+const r=(X,Y,w,h,rad)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rad):x.rect(X,Y,w,h)};
+x.fillStyle='#1F2024';r(64,64,330,190,40);x.fill();x.fillStyle='#fff';x.font='600 104px Satoshi, system-ui, sans-serif';x.fillText(t+'°',100,180);
+x.font='500 34px Satoshi, system-ui, sans-serif';x.globalAlpha=.85;x.fillText($('pgBand').textContent,100,228);x.globalAlpha=1;
+x.fillStyle='#1F2024';x.font='600 46px Satoshi, system-ui, sans-serif';x.fillText(cap[cur],64,H-84);
+x.font='500 30px Satoshi, system-ui, sans-serif';x.fillStyle='rgba(31,32,36,.65)';x.fillText('Kion · '+location.host+location.pathname,64,H-36);
+return new Promise(res=>c.toBlob(res,'image/png'))}
+let toastT;function toast(msg,blob){$('pgToastT').textContent=msg;const a=$('pgToastA');if(blob){a.href=URL.createObjectURL(blob);a.hidden=false}else a.hidden=true;$('pgToast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('pgToast').classList.remove('on'),5000)}
+// build the card ahead of time: Safari only allows share() straight after the tap
+let cardKey='',cardBlob=null,prepT;const key=()=>cur+'|'+t+'|'+wx+'|'+feel;
+function prep(){const k=key();if(k===cardKey)return;clearTimeout(prepT);prepT=setTimeout(async()=>{try{const bl=await card();if(key()===k){cardKey=k;cardBlob=bl}}catch(e){}},500)}
+$('pgShare').addEventListener('click',async()=>{const url=shareUrl(),text=shareText();let blob=key()===cardKey?cardBlob:null;
+const file=blob&&new File([blob],'kion-look.png',{type:'image/png'});
+try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+url});return}if(navigator.share){await navigator.share({title:'My Kion look',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+if(!blob){try{blob=await card()}catch(e){}}
+try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied',blob)}catch(e){toast(url,blob)}});
+$('pgDex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(found.has(f))go(f);else{b.animate&&b.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:240})}});
+draw();
+}
+</script>
+</section>
+<section class="band block" id="kion-anywhere" style="background:#F4F5F7">
+<p class="cap" style="color:var(--mute)">Any city, any weather</p>
+<h2>From Manila heat to Antarctic cold.</h2>
+<p>Kion forecasts any city in the world. Extreme days change the outfit and put one clear warning on top: heat, frostbite, icy paths, storms. Tap a city to see its look.</p>
+<style>
+.wx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.wx-card{position:relative;text-align:left;border:0;border-radius:20px;background:var(--bg);color:#1F2024;padding:18px 18px 18px;min-height:210px;overflow:hidden;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}
+.wx-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}.wx-card:focus-visible{outline:3px solid #1E6E72;outline-offset:3px}
+.wx-card img{position:absolute;left:81%;transform:translateX(-50%);bottom:16px;height:84%;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18));pointer-events:none}
+.wx-top{display:flex;flex-direction:column;gap:6px;max-width:62%}.wx-top small{font-size:13px;opacity:.75}
+.wx-t{font:600 44px/1 var(--sans);letter-spacing:-.02em;margin-top:6px}
+.wx-n{margin-top:auto;max-width:62%;font-size:14px;line-height:1.4;position:relative;z-index:1}.wx-n b{display:block;font-weight:600;margin-bottom:2px}
+.wx-card[style*="#5566B8"]{color:#fff}
+.wx-facts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.wx-facts li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:14px}
+@media(max-width:900px){.wx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wx-grid{gap:10px}.wx-card{min-height:190px;padding:14px}.wx-t{font-size:34px}.wx-n{font-size:13px;max-width:70%}.wx-card img{height:68%;bottom:12px;left:auto;right:4px;transform:none}.wx-top{max-width:80%}}
+</style>
+<div class="wx-grid">
+<button type="button" class="wx-card" data-t="33" data-w="sunny" style="--bg:#F2B27A"><span class="wx-top"><span class="cap">Manila</span><small>Philippines</small></span><b class="wx-t">33°</b><span class="wx-n"><b>Dangerous heat</b>Humid 33°: water added to Bring, heatstroke warning on top.</span><img src="/projects/kion/img/hot-sun.webp" alt="" loading="lazy"></button>
+<button type="button" class="wx-card" data-t="44" data-w="sunny" style="--bg:#F6D58E"><span class="wx-top"><span class="cap">Dubai</span><small>UAE</small></span><b class="wx-t">44°</b><span class="wx-n"><b>Dangerous heat</b>Stay out of the midday sun; shade and water first.</span><img src="/projects/kion/img/summer.webp" alt="" loading="lazy"></button>
+<button type="button" class="wx-card" data-t="27" data-w="cloudy" style="--bg:#D6EEF2"><span class="wx-top"><span class="cap">Tokyo</span><small>Japan · August</small></span><b class="wx-t">27°</b><span class="wx-n"><b>Muggy</b>Dew point over 20°: pick breathable fabrics.</span><img src="/projects/kion/img/summer.webp" alt="" loading="lazy"></button>
+<button type="button" class="wx-card" data-t="0" data-w="cloudy" style="--bg:#C8D3DE"><span class="wx-top"><span class="cap">Sapporo</span><small>Japan</small></span><b class="wx-t">0°</b><span class="wx-n"><b>Icy paths</b>Rain then 0°: shoes with grip, small steps.</span><img src="/projects/kion/img/winter.webp" alt="" loading="lazy"></button>
+<button type="button" class="wx-card" data-t="-22" data-w="cloudy" style="--bg:#9DB0D8"><span class="wx-top"><span class="cap">Toronto</span><small>Canada</small></span><b class="wx-t">−22°</b><span class="wx-n"><b>Very cold</b>Down jacket, insulated boots, thermals and gloves.</span><img src="/projects/kion/img/snow.webp" alt="" loading="lazy"></button>
+<button type="button" class="wx-card" data-t="-35" data-w="windy" style="--bg:#5566B8"><span class="wx-top"><span class="cap">McMurdo Station</span><small>Antarctica</small></span><b class="wx-t">−35°</b><span class="wx-n"><b>Frostbite risk</b>Face cover and insulated trousers; keep time outside short.</span><img src="/projects/kion/img/snow.webp" alt="" loading="lazy"></button>
+</div>
+<ul class="wx-facts" aria-label="What Kion supports"><li>Any city in the world</li><li>°C or °F</li><li>Free, no account</li><li>Works offline with the last forecast</li><li>Your settings stay in your browser</li><li>Extra precise in Japan (JMA)</li></ul>
+<script>
+document.querySelectorAll('.wx-card').forEach(b=>b.addEventListener('click',()=>{window.pgSet&&window.pgSet(+b.dataset.t,b.dataset.w);document.getElementById('pg').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
+</script>
+</section>
+<section class="band block" id="features">
+<p class="cap" style="color:var(--mute)">What you get</p>
+<h2>Everything the forecast means for you, nothing else.</h2>
+<div class="feat">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-2 3-4 3S8 5 8 3z"/></svg><b>What to wear</b><p>Picked from your own clothes by how warm it feels to you, not just the number.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 1-4 0"/></svg><b>What to bring</b><p>Umbrella, sunglasses, gloves, water: added only when the day needs them.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><b>Spoken brief</b><p>A short, plain-words summary to listen to while you get ready.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg><b>One clear warning</b><p>Heavy rain, storms, dangerous heat, frostbite or icy paths, with when to expect them.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg><b>Learns from you</b><p>Tell it each evening whether you were too cold or too warm, and tomorrow's pick adjusts.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Like an app</b><p>Add it to your home screen. The last forecast stays available offline.</p></div>
+</div>
+</section>
+
+<section class="band block" id="faq" style="background:#F4F5F7">
+<p class="cap" style="color:var(--mute)">Questions</p>
+<h2>Good to know</h2>
+<div class="faq">
+<details><summary>Is Kion free?</summary><p>Yes. Open it in your browser and start; there's nothing to install or pay.</p></details>
+<details><summary>Does it work in my city?</summary><p>Yes, any city in the world. Search for yours or use your location. In Japan, Kion uses the Japan Meteorological Agency's model for extra detail.</p></details>
+<details><summary>Where does the forecast come from?</summary><p>Open-Meteo, which combines national weather services' models. Forecasts can differ from other apps by a few degrees or millimetres, especially for rain totals.</p></details>
+<details><summary>Do I need an account?</summary><p>Not today. Your city, clothes and settings are saved in your browser on your device. An optional account to keep them across phone and laptop is coming.</p></details>
+<details><summary>Can I add it to my home screen?</summary><p>Yes. On iPhone, tap Share then Add to Home Screen. On Android, tap Install in the browser menu. It opens like an app and keeps the last forecast for offline use.</p></details>
+<details><summary>Celsius or Fahrenheit?</summary><p>Both. Switch in Settings.</p></details>
+</div>
+</section>
+
+<section class="band block end">
+<h2>Tomorrow's outfit is one tap away.</h2>
+<p>Free, in your browser, for any city.</p>
+<a class="btn" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a>
+</section>
+</main>
+<footer><span>Kion · designed and built by Ulan at UXWorkspace</span><nav aria-label="Footer"><a href="/#kion">Case study</a><a href="/projects/kion/">Open app</a></nav></footer>
+<script>addEventListener('scroll',()=>document.getElementById('top').classList.toggle('scrolled',scrollY>8),{passive:true})</script>
+</body>
+</html>

@@ -222,8 +222,7 @@ body.casing #home,body.casing .hero{display:none}
 <p class="cap" style="margin-top:28px;color:#1E6E72">Kion · Smart outfit planner</p>
 <h1 id="kionH">What to wear, decided before you leave the house.</h1>
 <p class="lede">Kion reads the forecast and tells you what to wear and what to bring. One glance, or a short spoken brief.</p>
-<div class="cta"><a class="btn" href="/projects/kion/">Try Kion free <span aria-hidden="true">→</span></a><a class="btn ghost" href="#kion-looks">Find all the looks</a></div>
-<p class="cta-note">No sign-up · Opens in your browser · Any city</p>
+<div class="cta"><a class="btn ghost" href="/projects/kion/">Try the live app <span aria-hidden="true">→</span></a><a class="btn ghost" href="/kion/">Product page</a></div>
 </div>
 <figure class="phone demo"><img src="img/kion-demo.gif?v=9" width="360" height="779" alt="Kion in use: dragging the day bar from morning to midnight changes the sky and the hour shown, then tapping Tomorrow, Monday and Tuesday changes the outfit for rain, sun and wind"><figcaption>Drag the day, tap a day: the outfit follows.</figcaption></figure></div>
 <div class="facts"><div><span class="cap">Role</span><span>Product & service design, build</span></div><div><span class="cap">Platform</span><span>Web app, mobile first</span></div><div><span class="cap">Year</span><span>2026</span></div><div><span class="cap">Status</span><span>Working prototype</span></div></div>
@@ -255,10 +254,11 @@ body.casing #home,body.casing .hero{display:none}
 </section>
 <section class="band block" id="kion-looks">
 <p class="cap" style="color:var(--mute)">Illustration system</p>
-<h2>Every forecast has a look. Can you find all <span id="pgTotal">18</span>?</h2>
-<p>Kion picks the picture from how warm it feels to you plus the weather. Tap the weather and move the temperature to find every look.</p>
+<h2><span id="pgTotal">18</span> looks, one for every forecast.</h2>
+<p>The picture is chosen from two inputs: how warm it feels to this person (feels-like temperature shifted by their cold setting) and the weather. Move the temperature and switch the weather to see how the system decides.</p>
 <style>
 .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);margin-top:36px;align-items:start}
+#kion-looks .pg-dexwrap,#kion-looks .pg-done,#kion-looks .pg-share,#kion-looks .pg-luck,#kion-looks .pg-new{display:none!important}
 .pg-art{position:relative;border-radius:24px;height:min(520px,72svh);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:background .4s;z-index:2}
 .pg-art img{height:84%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.2));position:absolute;bottom:22px;transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .pg-art img.swap{opacity:0;transform:translateY(8px) scale(.98)}
@@ -388,37 +388,6 @@ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied',blob)}
 $('pgDex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(found.has(f))go(f);else{b.animate&&b.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:240})}});
 draw();
 }
-</script>
-</section>
-<section class="band block" id="kion-anywhere" style="background:#F4F5F7">
-<p class="cap" style="color:var(--mute)">Any city, any weather</p>
-<h2>From Manila heat to Antarctic cold.</h2>
-<p>Kion forecasts any city in the world. Extreme days change the outfit and put one clear warning on top: heat, frostbite, icy paths, storms. Tap a city to try it in the looks above.</p>
-<style>
-.wx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
-.wx-card{position:relative;text-align:left;border:0;border-radius:20px;background:var(--bg);color:#1F2024;padding:18px 18px 18px;min-height:210px;overflow:hidden;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}
-.wx-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}.wx-card:focus-visible{outline:3px solid #1E6E72;outline-offset:3px}
-.wx-card img{position:absolute;left:81%;transform:translateX(-50%);bottom:16px;height:84%;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18));pointer-events:none}
-.wx-top{display:flex;flex-direction:column;gap:6px;max-width:62%}.wx-top small{font-size:13px;opacity:.75}
-.wx-t{font:600 44px/1 var(--sans);letter-spacing:-.02em;margin-top:6px}
-.wx-n{margin-top:auto;max-width:62%;font-size:14px;line-height:1.4;position:relative;z-index:1}.wx-n b{display:block;font-weight:600;margin-bottom:2px}
-.wx-card[style*="#5566B8"]{color:#fff}
-.wx-facts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
-.wx-facts li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:14px}
-@media(max-width:900px){.wx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.wx-grid{gap:10px}.wx-card{min-height:190px;padding:14px}.wx-t{font-size:34px}.wx-n{font-size:13px;max-width:70%}.wx-card img{height:68%;bottom:12px;left:auto;right:4px;transform:none}.wx-top{max-width:80%}}
-</style>
-<div class="wx-grid">
-<button type="button" class="wx-card" data-t="33" data-w="sunny" style="--bg:#F2B27A"><span class="wx-top"><span class="cap">Manila</span><small>Philippines</small></span><b class="wx-t">33°</b><span class="wx-n"><b>Dangerous heat</b>Humid 33°: water added to Bring, heatstroke warning on top.</span><img src="/projects/kion/img/hot-sun.webp" alt="" loading="lazy"></button>
-<button type="button" class="wx-card" data-t="44" data-w="sunny" style="--bg:#F6D58E"><span class="wx-top"><span class="cap">Dubai</span><small>UAE</small></span><b class="wx-t">44°</b><span class="wx-n"><b>Dangerous heat</b>Stay out of the midday sun; shade and water first.</span><img src="/projects/kion/img/summer.webp" alt="" loading="lazy"></button>
-<button type="button" class="wx-card" data-t="27" data-w="cloudy" style="--bg:#D6EEF2"><span class="wx-top"><span class="cap">Tokyo</span><small>Japan · August</small></span><b class="wx-t">27°</b><span class="wx-n"><b>Muggy</b>Dew point over 20°: pick breathable fabrics.</span><img src="/projects/kion/img/summer.webp" alt="" loading="lazy"></button>
-<button type="button" class="wx-card" data-t="0" data-w="cloudy" style="--bg:#C8D3DE"><span class="wx-top"><span class="cap">Sapporo</span><small>Japan</small></span><b class="wx-t">0°</b><span class="wx-n"><b>Icy paths</b>Rain then 0°: shoes with grip, small steps.</span><img src="/projects/kion/img/winter.webp" alt="" loading="lazy"></button>
-<button type="button" class="wx-card" data-t="-22" data-w="cloudy" style="--bg:#9DB0D8"><span class="wx-top"><span class="cap">Toronto</span><small>Canada</small></span><b class="wx-t">−22°</b><span class="wx-n"><b>Very cold</b>Down jacket, insulated boots, thermals and gloves.</span><img src="/projects/kion/img/snow.webp" alt="" loading="lazy"></button>
-<button type="button" class="wx-card" data-t="-35" data-w="windy" style="--bg:#5566B8"><span class="wx-top"><span class="cap">McMurdo Station</span><small>Antarctica</small></span><b class="wx-t">−35°</b><span class="wx-n"><b>Frostbite risk</b>Face cover and insulated trousers; keep time outside short.</span><img src="/projects/kion/img/snow.webp" alt="" loading="lazy"></button>
-</div>
-<ul class="wx-facts" aria-label="What Kion supports"><li>Any city in the world</li><li>°C or °F</li><li>Free, no account</li><li>Works offline with the last forecast</li><li>Your settings stay in your browser</li><li>Extra precise in Japan (JMA)</li></ul>
-<script>
-document.querySelectorAll('.wx-card').forEach(b=>b.addEventListener('click',()=>{window.pgSet&&window.pgSet(+b.dataset.t,b.dataset.w);document.getElementById('pg').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
 </script>
 </section>
 <section class="band block">
