@@ -150,7 +150,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
 <div class="hrs" id="hrs"></div>
 <p class="read" id="read" aria-live="polite"></p>
-<div class="ad" id="ad" hidden><span class="ad-tag">Ad</span><p><b>Kion Plus</b> No ads, your own character, more cities.</p><button type="button" id="adGo">Remove ads</button></div>
+<div class="ad" id="ad" hidden></div>
 <div class="check" id="check" hidden><p>How did today feel in your clothes?</p><div><button type="button" data-v="1">Too cold</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too warm</button></div></div>
 </section>
 
@@ -212,6 +212,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .ad{position:relative;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px dashed #C9CBD3;border-radius:16px;background:#FAFAFC}
 .ad[hidden]{display:none}.ad p{margin:0;flex:1;font-size:13px;line-height:1.35;color:var(--mute)}.ad p b{display:block;color:var(--ink);font-size:14px}
 .ad .ad-tag{position:absolute;top:-8px;left:12px;padding:0 6px;background:#fff;font:700 10px/16px ui-monospace,monospace;letter-spacing:.06em;color:#8A8C96;border-radius:4px}
+.ad p small{display:block;margin-top:3px;font-size:11px;color:#8A8C96}.ad.ad-g{display:block;padding:14px 10px 8px}.ad .ad-btn{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 .ad button{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .ticks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.ticks li{padding-left:24px;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:#1E6E72;font-weight:800}
 .plan-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px}.plan-amt{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.plan-amt small{font-size:14px;font-weight:600;color:var(--mute)}
@@ -524,6 +525,7 @@ if(pl.swing){const sw=pl.swing,lay=[sw.coat&&`outer layer off around ${fmtH(sw.c
 return N.sort((a,b)=>a.r-b.r)}
 function render(){
 const D=W.days[dsel],d=D.date,pl=plan(),g=groups(),hs=D.hours;
+try{renderAd(pl)}catch(e){}
 // scene season follows how it feels, not just the calendar (tropics, poles, odd days)
 const cal=seasonOf(d),frost=pl.top!=='snow'&&(pl.f<=0||Math.min(...hs.slice(0,13).map(x=>x.t))<=0);
 const sk=frost||pl.band==='cold'?'winter':pl.band==='hot'?'summer':pl.band==='mild'?(cal==='winter'?'spring':cal):(cal==='summer'?'autumn':cal);
@@ -760,6 +762,24 @@ return `<p class="lab">ACCOUNT · OPTIONAL</p><p class="why" style="font-size:14
 function wireAcct(){const f=$('acForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('acEmail').value.trim(),b=$('acSend'),m=$('acMsg');b.disabled=true;m.textContent='Sending…';try{await sendLink(em);m.textContent=`Check ${em} and open the link on this device. It expires in an hour.`}catch(err){m.textContent=/rate|seconds/i.test(err.message)?'Too many links sent. Wait a minute and try again.':'Could not send the link. Check the address and try again.';b.disabled=false}};
 const o=$('acOut');if(o)o.onclick=async()=>{await signOut();$('acct').innerHTML=acctHTML();wireAcct();toast('Signed out. Your settings stay on this device.')};
 const s=$('acSync');if(s)s.onclick=async()=>{s.disabled=true;await pushSync();$('acct').innerHTML=acctHTML();wireAcct();toast('Synced')}}
+// --- Ad slot: shopping link for what today needs (affiliate) → Google ad (once approved) → Kion Plus ad. Plus: no ad. ---
+// Fill these in when the accounts are approved; empty = that source is skipped. ?ads=preview shows the shopping card with no tag (earns nothing).
+const ADS={amazon:{jp:{host:'www.amazon.co.jp',tag:''},intl:{host:'www.amazon.com',tag:''}},adsense:{client:'',slot:''}};
+const ADS_PREVIEW=/[?&]ads=preview\b/.test(location.search);
+const SHOP=[[/rain boots/i,'Rain boots','レインブーツ','rain boots','Heavy rain: rain boots keep your feet dry.'],[/waterproof sneakers/i,'Waterproof sneakers','防水スニーカー','waterproof sneakers','Rain today: waterproof sneakers keep your feet dry.'],[/raincoat/i,'Raincoat','レインコート','raincoat','Long, windy rain: a raincoat beats an umbrella.'],
+['umbrella','Umbrella','折りたたみ傘 軽量','compact umbrella','Rain on the way: a light folding umbrella fits any bag.'],['gloves','Gloves','手袋 防寒 スマホ対応','touchscreen gloves','Cold hands today: touchscreen gloves.'],['leggings','Thermal leggings','裏起毛 レギンス','thermal leggings','Very cold: thermal leggings under your jeans.'],
+['sunscreen','Sunscreen','日焼け止め','sunscreen SPF50','Strong sun today: SPF 50 sunscreen.'],['sunglasses','Sunglasses','サングラス UVカット','UV sunglasses','Bright sun: UV-blocking sunglasses.'],['hat','Sun hat','帽子 UV','sun hat','Strong sun: a wide-brim hat.']];
+let adSeen='';
+function shopFor(pl){const jp=/japan/i.test(st.place.country||'')||st.place.name==='Near you'&&/^ja/.test(navigator.language);const m=ADS.amazon[jp?'jp':'intl'];if(!m.tag&&!ADS_PREVIEW)return null;
+for(const [k,name,qj,qe,why] of SHOP){const hit=typeof k==='string'?pl.items.includes(k):pl.wear.some(w=>k.test(w));if(hit)return{name,why,url:`https://${m.host}/s?k=${encodeURIComponent(jp?qj:qe)}${m.tag?'&tag='+encodeURIComponent(m.tag):''}`}}return null}
+function renderAd(pl){const a=$('ad');if(!a)return;if(isPlus()){a.hidden=true;return}a.hidden=false;
+const s=shopFor(pl);let key,html;
+if(s){key='s:'+s.name;html=`<span class="ad-tag">Ad</span><p><b>${esc(s.name)}</b>${esc(s.why)}<small>As an Amazon Associate, Kion earns from qualifying purchases.</small></p><a class="ad-btn" href="${s.url}" target="_blank" rel="sponsored noopener">Shop</a>`}
+else if(ADS.adsense.client){key='g';html=`<span class="ad-tag">Ad</span><ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="${ADS.adsense.client}" data-ad-slot="${ADS.adsense.slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`}
+else{key='p';html=`<span class="ad-tag">Ad</span><p><b>Kion Plus</b> No ads, your own character, more cities.</p><button type="button" id="adGo">Remove ads</button>`}
+if(key===adSeen)return;adSeen=key;a.innerHTML=html;a.classList.toggle('ad-g',key==='g');
+if(key==='p')$('adGo').onclick=plusPage;
+if(key==='g'){if(!document.getElementById('adsbyg')){const sc=document.createElement('script');sc.id='adsbyg';sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.adsense.client;document.head.appendChild(sc)}try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}}
 // ===== Plus, ads, saved cities, travel, character, morning brief, help, privacy =====
 // Plus is not on sale yet: isPlus() is false unless the page is opened with ?plus=preview (design review only, nothing stored).
 const PLUS_PREVIEW=/[?&]plus=preview\b/.test(location.search);
@@ -767,7 +787,7 @@ const isPlus=()=>PLUS_PREVIEW;
 const PRICE={m:'$2.99',y:'$19.99'};
 let plusPer='y';
 const PLUS_LIST=['No ads','Customize your character: hair, skin tone, outfit style','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and items','Voice choice and check-in stats'];
-function refreshPlusUI(){const a=$('ad');if(a)a.hidden=isPlus();const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
+function refreshPlusUI(){adSeen='';try{renderAd(plan())}catch(e){}const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // --- Plus prompt (tapped a Plus feature) ---
 function plusPrompt(feature){open('Kion Plus',`<p class="why"><b>${esc(feature)}</b> is part of Kion Plus.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin-top:10px">From ${PRICE.y} a year or ${PRICE.m} a month, with a 7-day free trial. Today's look, the forecast and every safety warning stay free.</p><div class="btnrow"><button type="button" class="big" id="ppSee">See Plus</button><button type="button" class="big ghost" id="ppNo">Not now</button></div>`,()=>{$('ppSee').onclick=plusPage;$('ppNo').onclick=close})}
@@ -855,7 +875,7 @@ try{const r=await fetch(SB.url+'/rest/v1/kion_feedback',{method:'POST',headers:{
 function openPrivacy(){open('Privacy',`<p class="why" style="font-size:14px"><b>Without an account</b>, your city, clothes and settings are saved only in this browser. Nothing about you is sent to Kion.</p>
 <p class="why" style="font-size:14px"><b>With an account</b>, we store your email and a copy of those settings (Supabase, Tokyo region) so they sync across your devices. Only you can read them.</p>
 <p class="why" style="font-size:14px"><b>Weather</b> comes from Open-Meteo: it receives your city's coordinates, not who you are. <b>Location</b> is used only to find your city, if you allow it.</p>
-<p class="why" style="font-size:14px"><b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan are Kion's own for now; no ad network or tracking.</p>
+<p class="why" style="font-size:14px"><b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan: shopping links for what the weather calls for (Kion earns a small commission, and the shop sees the click), and later Google ads, which use cookies and ask for consent where the law requires. Plus has no ads.</p>
 <p class="why" style="font-size:14px">We don't sell your data. Questions: use Help and feedback.</p>
 <p class="lab">YOUR DATA</p><div class="btnrow" style="margin-top:4px"><button type="button" class="big ghost" id="pvExport">Download my data</button>${sess?'<button type="button" class="big ghost" id="pvDelete" style="color:#B3261E">Delete account</button>':''}</div>`,()=>{
 $('pvExport').onclick=()=>{const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),account:sess?sess.email:null,data:localData()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kion-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
@@ -868,7 +888,6 @@ $('dlGo').onclick=async()=>{const g=$('dlGo'),m=$('dlMsg');g.disabled=true;m.tex
 try{const r=await fetch(SB.url+'/rest/v1/rpc/delete_me',{method:'POST',headers:sbH(t),body:'{}'});if(!r.ok)throw 0;sess=null;localStorage.removeItem('mb:session');localStorage.removeItem('mb:syncAt');close();toast('Account deleted. Your settings stay on this device.')}catch(err){m.textContent='Could not delete right now. Try again later.';g.disabled=false}}})}
 
 // wiring
-$('adGo').onclick=plusPage;
 if(st.trip){const p0=st.place.name;applyTrip(false);if(st.place.name!==p0)load()}
 refreshPlusUI();if(PLUS_PREVIEW)setTimeout(()=>toast('Plus preview: nothing is charged'),900);
 // You: name, where your data lives, quick links
