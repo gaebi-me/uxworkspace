@@ -220,6 +220,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .plan-row{margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips button{min-height:44px;padding:0 16px;border:1.5px solid #D5D6DE;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}.chips button.locked{color:#8A8C96}.chips button.locked[aria-pressed=true]{background:#fff;color:var(--ink)}
+.up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.up-t{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.up-t img{width:100%;height:110px;object-fit:contain;background:#EEF0F4;border-radius:10px}.up-t b{font-size:12px;line-height:1.25}.up-t div{display:flex;gap:4px}.up-t button{flex:1;min-height:36px;border:1.5px solid #D5D6DE;border-radius:18px;background:#fff;font-size:12px;font-weight:700}.up-t button.x{flex:0 0 36px}
 .ch-prev{display:grid;place-items:center;height:200px;border-radius:18px;background:#EEF0F4;overflow:hidden}.ch-prev img{height:190px;width:auto}
 #savedC li.sc{display:flex;align-items:center}#savedC li.sc>button:first-child{flex:1}#savedC .rm{width:44px;height:44px;border:0;background:none;font-size:18px;color:#71727A}
 .faq-s details{border-bottom:1px solid var(--line);padding:12px 2px}.faq-s summary{font-weight:700;font-size:15px;cursor:pointer}.faq-s p{margin:8px 0 0;font-size:14px;color:var(--mute);line-height:1.45}
@@ -386,7 +387,7 @@ const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-
 // Umbrella pictures: share of the image height that is the person (the canopy adds the rest), so they're scaled to match the others
 // women's looks: add the slot name here once img/w/<slot>.webp exists; others fall back to the men's picture
 const WLOOKS=new Set([]);
-const artSrc=k=>'img/'+(st.look==='women'&&WLOOKS.has(k)?'w/':'')+k+'.webp?v=4';
+const artSrc=k=>(window.kionCustom&&window.kionCustom(k))||'img/'+(st.look==='women'&&WLOOKS.has(k)?'w/':'')+k+'.webp?v=4';
 const ART_K={'hot-rain':.9,'mild-rain':.885,'cool-rain':.87,'cold-rain':.88,'cold-rain-coat':.88,'cold-rain-heavy':.88,'rain':.87};
 const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals','mild-rain':'Character in a light jacket and tee with an umbrella','cool-rain':'Character in a jacket, sweater and rain boots with an umbrella','mild-storm':'Character in a hooded rain jacket and trousers','cool-storm':'Character in a hooded rain jacket and rain boots','cold-storm':'Character in a hooded raincoat over a wool coat, with rain boots','cold-windy':'Character in a wool coat and beanie, scarf blowing in the wind','snow':'Character in a down jacket, beanie, gloves and snow boots','hot-windy':'Character in a tee and shorts, hair blowing, holding his cap','cold-rain':'Character in a wool coat, scarf, beanie and waterproof sneakers, with a clear umbrella','cold-rain-coat':'Character in a raincoat over a wool coat, scarf, beanie and waterproof sneakers, with a clear umbrella','very-cold':'Character in a hooded down jacket, scarf, beanie, gloves and insulated boots, breath showing in the cold air','cold-rain-heavy':'Character in a raincoat over a wool coat, scarf, beanie and rain boots, with a clear umbrella'};
 function artFor(band,w){const B=['hot','mild','cool','cold'],i=B.indexOf(band),c=[];
@@ -537,7 +538,7 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=cityNow().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
-const who=$('who'),wsrc=artSrc(pl.who);if(who.getAttribute('src')!==wsrc)who.src=wsrc;who.alt=ART_ALT[pl.who]||'';$('scene').setAttribute('aria-label',`${dsel?dayWord(dsel):'Today'}'s look: ${(ART_ALT[pl.who]||'').replace(/^Character/,'a character')}`);who.style.scale=ART_K[pl.who]?String(+(1/ART_K[pl.who]).toFixed(3)):'';
+const who=$('who'),wsrc=artSrc(pl.who);if(who.getAttribute('src')!==wsrc)who.src=wsrc;who.alt=ART_ALT[pl.who]||'';$('scene').setAttribute('aria-label',`${dsel?dayWord(dsel):'Today'}'s look: ${(ART_ALT[pl.who]||'').replace(/^Character/,'a character')}`);who.style.scale=!wsrc.startsWith('blob:')&&ART_K[pl.who]?String(+(1/ART_K[pl.who]).toFixed(3)):'';
 const cap=innerWidth<1000&&$('scene').offsetHeight<330?3:4,show=pl.items.length>cap+1?pl.items.slice(0,cap):pl.items,more=pl.items.length-show.length;
 $('items').innerHTML=`<li class="cond" id="condTile"></li>`+show.map(k=>`<li><button type="button" class="tile" data-k="${esc(k)}" title="${esc(nameOf(k))}" aria-label="${esc(nameOf(k))}: why it's on today's list">${svg(iconOf(k))}</button></li>`).join('')+(more?`<li class="more"><button type="button" class="tile" data-more="1" aria-label="${more} more items">+${more}</button></li>`:'')+`<li style="background:none"><button class="edit" id="edit" type="button" aria-label="Edit what to bring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>EDIT</button></li>`;
 $('edit').onclick=openEdit;
@@ -756,7 +757,7 @@ async function signOut(){const t=await sbToken();if(t)fetch(SB.url+'/auth/v1/log
 if(h.get('error_description')){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('Sign-in link expired or already used. Send a new one.'),800);return}
 if(!h.get('access_token'))return;history.replaceState(null,'',location.pathname+location.search);
 try{const at=h.get('access_token'),u=await(await fetch(SB.url+'/auth/v1/user',{headers:sbH(at)})).json();sess={at,rt:h.get('refresh_token'),exp:+h.get('expires_at')||Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600),uid:u.id,email:u.email};_set('session',sess);
-if(await pullSync()){location.reload();return}track('signed_in');toast('Signed in. Your settings now sync.')}catch(e){toast('Could not finish signing in. Try the link again.')}})();
+if(await pullSync()){location.reload();return}try{custPull()}catch(e){}track('signed_in');toast('Signed in. Your settings now sync.')}catch(e){toast('Could not finish signing in. Try the link again.')}})();
 addEventListener('online',()=>{if(sess)pushSync()});
 function acctHTML(){if(sess){const at=store.get('syncAt',0);return `<p class="lab">ACCOUNT</p><p class="why" style="font-size:14px">Signed in as <b>${esc(sess.email||'')}</b>. Your city, clothes and settings sync to any device you sign in on.${at?` Last synced ${new Date(at).toLocaleString('en-GB',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'})}.`:''}</p><div class="btnrow"><button type="button" class="big ghost" id="acSync">Sync now</button><button type="button" class="big ghost" id="acOut">Sign out</button></div>`}
 return `<p class="lab">ACCOUNT · OPTIONAL</p><p class="why" style="font-size:14px">Kion works without one: your city, clothes and settings stay in this browser. Sign in to keep them in sync across your phone and laptop.</p><form id="acForm" style="margin-top:10px"><label class="field"><input id="acEmail" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email"></label><button type="submit" class="big" id="acSend">Email me a sign-in link</button><p class="muted" id="acMsg" role="status" style="margin:8px 4px 0"></p></form>`}
@@ -795,7 +796,7 @@ const PLUS_PREVIEW=/[?&]plus=preview\b/.test(location.search);
 const isPlus=()=>PLUS_PREVIEW;
 const PRICE={m:'$2.99',y:'$19.99'};
 let plusPer='y';
-const PLUS_LIST=['No ads','Customize your character: hair, skin tone, outfit style','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and items','Voice choice and check-in stats'];
+const PLUS_LIST=['No ads','Upload your own character','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and items','Voice choice and check-in stats'];
 function refreshPlusUI(){adSeen='';try{renderAd(plan())}catch(e){}const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // --- Plus prompt (tapped a Plus feature) ---
@@ -812,7 +813,7 @@ const f=$('wlForm');if(f)f.onsubmit=async e=>{e.preventDefault();if(!okToSend(f)
 try{const r=await fetch(SB.url+'/rest/v1/kion_waitlist',{method:'POST',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({email:em,plan:plusPer==='y'?'yearly':'monthly',source:'app'})});if(!r.ok)throw 0;track('waitlist',{plan:plusPer});m.textContent=`You're on the list. We'll email ${em} when Plus opens.`}catch(err){m.textContent='Could not save that right now. Try again later.';s.disabled=false}}}
 // --- Welcome to Plus (after checkout) ---
 function welcomePlus(){open('Welcome to Plus',`<p class="why">Your 7-day free trial has started. Ads are gone.</p><p class="lab">TRY THESE FIRST</p>
-<button type="button" class="opt" id="wChar"><span style="flex:1"><b>Make the character yours</b><span>Hair, skin tone and outfit style</span></span>›</button>
+<button type="button" class="opt" id="wChar"><span style="flex:1"><b>Make the character yours</b><span>Upload your own drawings or photos</span></span>›</button>
 <button type="button" class="opt" id="wCity" style="margin-top:8px"><span style="flex:1"><b>Save your cities</b><span>Home, work, family, or a trip</span></span>›</button>
 <button type="button" class="opt" id="wNotif" style="margin-top:8px"><span style="flex:1"><b>Get the 7 AM brief</b><span>Your look, before you open the app</span></span>›</button>`,()=>{$('wChar').onclick=openChar;$('wCity').onclick=()=>{close();$('locBtn').click()};$('wNotif').onclick=openNotif})}
 // --- Manage plan ---
@@ -840,14 +841,41 @@ const d=$('tDel');if(d)d.onclick=()=>{const h=st.trip.home;st.trip=null;store.se
 function applyTrip(reload){const t=st.trip;if(!t)return;const today=iso(new Date());
 if(today>t.to){if(t.home){st.place=t.home;store.set('place',t.home)}st.trip=null;store.set('trip',null);if(reload)load();return}
 if(today>=t.from&&!sameCity(st.place,t.city)){st.place={...t.city};store.set('place',st.place);if(reload)load()}}
-// --- Character editor ---
-st.char=store.get('char',{hair:'short',skin:'medium',style:'classic'});
-const CH={hair:[['short','Short'],['long','Long'],['curly','Curly'],['tied','Tied back']],skin:[['light','Light'],['medium','Medium'],['tan','Tan'],['deep','Deep']],style:[['classic','Classic'],['casual','Casual'],['sporty','Sporty'],['smart','Smart']]};
-function charHTML(){const chips=(k,lab)=>`<p class="lab">${lab}${isPlus()?'':' · PLUS'}</p><div class="chips" data-ck="${k}">${CH[k].map(([v,l])=>`<button type="button" data-cv="${v}" aria-pressed="${st.char[k]===v}"${isPlus()?'':' class="locked"'}>${l}</button>`).join('')}</div>`;
-return `<div class="ch-prev"><img src="${$('who').getAttribute('src')}" alt="Preview of today's look"></div><p class="lab">LOOKS FOR</p>${seg('Look style',[['men','Men'],['women','Women']],st.look)}${chips('hair','HAIR')}${chips('skin','SKIN TONE')}${chips('style','OUTFIT STYLE')}<p class="muted" style="margin-top:12px">New illustrations for hair, skin tone and outfit style are being drawn; your picks apply as they arrive.</p>`}
+// --- Your own character (Plus): pictures per look, kept in IndexedDB on this device and, when signed in, in Supabase Storage (kion-chars/<uid>/<look>.webp) ---
+const LOOKS=[['hot-sun','Hot, sunny'],['summer','Hot, clear'],['hot-windy','Hot, windy'],['hot-rain','Hot, rain'],['hot-storm','Hot, storm'],['spring','Mild, clear'],['mild-windy','Mild, windy'],['mild-rain','Mild, rain'],['mild-storm','Mild, storm'],['autumn','Cool, clear'],['wind','Cool, windy'],['cool-rain','Cool, rain'],['cool-storm','Cool, storm'],['winter','Cold, clear'],['cold-windy','Cold, windy'],['cold-rain','Cold, rain'],['cold-rain-coat','Cold, windy rain'],['cold-rain-heavy','Cold, heavy rain'],['cold-storm','Cold, storm'],['snow','Snow'],['very-cold','Very cold']];
+const CUST={on:store.get('custOn',false),urls:{}};
+window.kionCustom=k=>isPlus()&&CUST.on?(CUST.urls[k]||CUST.urls.all||null):null;
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('kion',1);r.onupgradeneeded=()=>r.result.createObjectStore('chars');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction('chars',mode),os=tx.objectStore('chars');const out=fn(os);tx.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out);tx.onerror=()=>no(tx.error)})}
+async function idbAll(){const db=await idb();return new Promise((ok,no)=>{const o={},c=db.transaction('chars').objectStore('chars').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){o[cur.key]=cur.value;cur.continue()}else ok(o)};c.onerror=()=>no(c.error)})}
+async function loadCustom(){try{const all=await idbAll();Object.values(CUST.urls).forEach(u=>URL.revokeObjectURL(u));CUST.urls={};for(const k in all)CUST.urls[k]=URL.createObjectURL(all[k])}catch(e){}}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const h=Math.min(1000,im.naturalHeight),w=Math.round(im.naturalWidth*h/im.naturalHeight);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('convert')),'image/webp',.86)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('not an image'))};im.src=u})}
+const chPath=k=>`${sess.uid}/${k}.webp`;
+async function custPut(k,blob){await idbDo('readwrite',os=>os.put(blob,k));await loadCustom();const t=await sbToken();if(t)fetch(`${SB.url}/storage/v1/object/kion-chars/${chPath(k)}`,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+t,'x-upsert':'true','Content-Type':blob.type||'image/webp'},body:blob}).catch(()=>{})}
+async function custDel(k){await idbDo('readwrite',os=>os.delete(k));await loadCustom();const t=await sbToken();if(t)fetch(`${SB.url}/storage/v1/object/kion-chars`,{method:'DELETE',headers:sbH(t),body:JSON.stringify({prefixes:[chPath(k)]})}).catch(()=>{})}
+async function custRemoteList(t){const r=await fetch(`${SB.url}/storage/v1/object/list/kion-chars`,{method:'POST',headers:sbH(t),body:JSON.stringify({prefix:sess.uid+'/',limit:100})});return r.ok?(await r.json()).filter(o=>o.name&&o.name.endsWith('.webp')):[]}
+async function custPull(){const t=await sbToken();if(!t)return;try{if(Object.keys(await idbAll()).length)return;const items=await custRemoteList(t);for(const o of items){const r=await fetch(`${SB.url}/storage/v1/object/authenticated/kion-chars/${sess.uid}/${o.name}`,{headers:sbH(t)});if(r.ok){const bl=await r.blob();await idbDo('readwrite',os=>os.put(bl,o.name.replace(/\.webp$/,'')))}}await loadCustom();if(items.length)render()}catch(e){}}
+async function custWipeRemote(){const t=await sbToken();if(!t)return;try{const items=await custRemoteList(t);if(items.length)await fetch(`${SB.url}/storage/v1/object/kion-chars`,{method:'DELETE',headers:sbH(t),body:JSON.stringify({prefixes:items.map(o=>`${sess.uid}/${o.name}`)})})}catch(e){}}
+loadCustom().then(()=>{try{if(W)render()}catch(e){}if(sess)custPull()});
+const defSrc=k=>'img/'+k+'.webp?v=4';
+function charHTML(){const p=isPlus(),own=p&&CUST.on;
+return `<div class="ch-prev"><img src="${$('who').getAttribute('src')}" alt="Preview of today's look"></div><p class="lab">LOOKS FOR</p>${seg('Look style',[['men','Men'],['women','Women']],st.look)}
+<p class="lab">YOUR OWN CHARACTER${p?'':' · PLUS'}</p><p class="muted" style="margin:0 4px 8px">Upload drawings or photos of your own character: full body, standing. A PNG with a transparent background looks best.</p>
+${seg('Character',[['kion',"Kion's"],['own','My own']],own?'own':'kion')}
+${own?`<button type="button" class="big" id="upAll" style="margin-top:12px">${CUST.urls.all?'Replace':'Upload'} one picture for every look</button>${CUST.urls.all?'<button type="button" class="done" id="rmAll" style="margin:6px 0 0">Remove the every-look picture</button>':''}
+<p class="muted" style="margin:12px 4px 8px">Or set a picture for each weather. Looks without one use your every-look picture, then Kion's.</p>
+<div class="up-grid">${LOOKS.map(([k,l])=>`<div class="up-t"><img src="${CUST.urls[k]||CUST.urls.all||defSrc(k)}" alt="" loading="lazy"><b>${l}</b><div><button type="button" data-up="${k}">${CUST.urls[k]?'Replace':'Upload'}</button>${CUST.urls[k]?`<button type="button" class="x" data-rm="${k}" aria-label="Remove ${l} picture">×</button>`:''}</div></div>`).join('')}</div>`:''}
+<input type="file" id="upFile" accept="image/png,image/webp,image/jpeg" hidden>
+<p class="muted" style="margin-top:12px">Only upload pictures you have the right to use. They stay on this device${sess?' and in your account':''}.</p>`}
 function openChar(){open('Your character',charHTML(),wireChar)}
-function wireChar(){const b=$('sheetBody');b.onclick=e=>{const g=e.target.closest('.seg button');if(g){st.look=g.dataset.v;store.set('look',st.look);render();b.innerHTML=charHTML();return}
-const c=e.target.closest('[data-cv]');if(!c)return;if(!isPlus()){plusPrompt('Customizing your character');return}const k=c.parentElement.dataset.ck;st.char={...st.char,[k]:c.dataset.cv};store.set('char',st.char);b.innerHTML=charHTML()}}
+function wireChar(){const b=$('sheetBody');let slot=null;const again=()=>{b.innerHTML=charHTML()};
+b.onclick=e=>{const g=e.target.closest('.seg button');if(g){const grp=g.parentElement.getAttribute('aria-label');
+if(grp==='Look style'){st.look=g.dataset.v;store.set('look',st.look);render();again();return}
+if(grp==='Character'){if(g.dataset.v==='own'&&!isPlus()){plusPrompt('Uploading your own character');return}CUST.on=g.dataset.v==='own';store.set('custOn',CUST.on);render();again();return}}
+const up=e.target.closest('#upAll,[data-up]');if(up){if(!isPlus()){plusPrompt('Uploading your own character');return}slot=up.id==='upAll'?'all':up.dataset.up;$('upFile').click();return}
+const rm=e.target.closest('#rmAll,[data-rm]');if(rm){custDel(rm.id==='rmAll'?'all':rm.dataset.rm).then(()=>{render();again()})}};
+b.onchange=async e=>{if(e.target.id!=='upFile'||!slot)return;const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>15e6){toast('That picture is too big (15 MB max)');return}
+try{toast('Saving picture…');await custPut(slot,await shrink(f));render();again();toast('Picture saved')}catch(err){toast('Could not use that picture. Try a PNG or JPEG.')}}}
 // --- Morning brief notification (Plus) ---
 st.notif=store.get('notif',{on:false,time:'07:00',days:[1,2,3,4,5]});
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -884,7 +912,7 @@ try{const r=await fetch(SB.url+'/rest/v1/kion_feedback',{method:'POST',headers:{
 function openPrivacy(){open('Privacy',`<p class="why" style="font-size:14px"><b>Without an account</b>, your city, clothes and settings are saved only in this browser. Nothing about you is sent to Kion.</p>
 <p class="why" style="font-size:14px"><b>With an account</b>, we store your email and a copy of those settings (Supabase, Tokyo region) so they sync across your devices. Only you can read them.</p>
 <p class="why" style="font-size:14px"><b>Weather</b> comes from Open-Meteo: it receives your city's coordinates, not who you are. <b>Location</b> is used only to find your city, if you allow it.</p>
-<p class="why" style="font-size:14px"><b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan: shopping links for what the weather calls for (Kion earns a small commission, and the shop sees the click), and later Google ads, which use cookies and ask for consent where the law requires. Plus has no ads.</p>
+<p class="why" style="font-size:14px"><b>Your own character pictures</b> (Plus) are saved on this device and, when signed in, privately in your account. <b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan: shopping links for what the weather calls for (Kion earns a small commission, and the shop sees the click), and later Google ads, which use cookies and ask for consent where the law requires. Plus has no ads.</p>
 <p class="why" style="font-size:14px"><b>Usage counts</b>: Kion records that the app was opened (once a day) with a random device code, not your name or email, so we can see if people come back.</p>
 <p class="why" style="font-size:14px">We don't sell your data. Full policy: <a href="/kion/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/kion/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/kion/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>. Questions: use Help and feedback.</p>
 <p class="lab">YOUR DATA</p><div class="btnrow" style="margin-top:4px"><button type="button" class="big ghost" id="pvExport">Download my data</button>${sess?'<button type="button" class="big ghost" id="pvDelete" style="color:#B3261E">Delete account</button>':''}</div>`,()=>{
@@ -894,7 +922,7 @@ function openDelete(){open('Delete account',`<p class="why">This deletes your Ki
 <label class="field" style="margin-top:12px"><input id="dlType" type="text" autocomplete="off" placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm"></label>
 <div class="btnrow"><button type="button" class="big" id="dlGo" disabled style="background:#B3261E">Delete my account</button><button type="button" class="big ghost" id="dlNo">Keep it</button></div><p class="muted" id="dlMsg" role="status" style="margin:8px 4px 0"></p>`,()=>{
 $('dlType').oninput=e=>{$('dlGo').disabled=e.target.value.trim().toUpperCase()!=='DELETE'};$('dlNo').onclick=close;
-$('dlGo').onclick=async()=>{const g=$('dlGo'),m=$('dlMsg');g.disabled=true;m.textContent='Deleting…';const t=await sbToken();
+$('dlGo').onclick=async()=>{const g=$('dlGo'),m=$('dlMsg');g.disabled=true;m.textContent='Deleting…';await custWipeRemote();const t=await sbToken();
 try{const r=await fetch(SB.url+'/rest/v1/rpc/delete_me',{method:'POST',headers:sbH(t),body:'{}'});if(!r.ok)throw 0;sess=null;localStorage.removeItem('mb:session');localStorage.removeItem('mb:syncAt');close();toast('Account deleted. Your settings stay on this device.')}catch(err){m.textContent='Could not delete right now. Try again later.';g.disabled=false}}})}
 
 // wiring
