@@ -621,7 +621,10 @@ u.onstart=()=>setPlaying(true);u.onend=u.onerror=()=>setPlaying(false);sy.cancel
 
 // Sheets
 const sheet=$('sheet');let lastFocus=null,onClose=null;
-function open(title,html,after){lastFocus=document.activeElement;$('sheetTitle').textContent=title;const sb=$('sheetBody');sb.onsubmit=sb.onclick=sb.oninput=sb.onchange=null;sb.innerHTML=html;sheet.hidden=false;onClose=null;after&&after();$('done').focus()}
+let curAfter=null;
+function snapSheet(){if(sheet.hidden)return null;const pn=sheet.querySelector('.panel');return{title:$('sheetTitle').textContent,html:$('sheetBody').innerHTML,after:curAfter,top:pn?pn.scrollTop:0}}
+function goBack(b){open(b.title,b.html,b.after);const pn=sheet.querySelector('.panel');if(pn)pn.scrollTop=b.top}
+function open(title,html,after){curAfter=after||null;lastFocus=document.activeElement;$('sheetTitle').textContent=title;const sb=$('sheetBody');sb.onsubmit=sb.onclick=sb.oninput=sb.onchange=null;sb.innerHTML=html;sheet.hidden=false;onClose=null;after&&after();$('done').focus()}
 function close(){sheet.hidden=true;onClose&&onClose();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('done').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
@@ -802,14 +805,14 @@ const PLUS_LIST=['No ads','Upload your own character','Save several cities, plus
 function refreshPlusUI(){adSeen='';try{renderAd(plan())}catch(e){}const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // --- Plus prompt (tapped a Plus feature) ---
-function plusPrompt(feature){open('Kion Plus',`<p class="why"><b>${esc(feature)}</b> is part of Kion Plus.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin-top:10px">From ${PRICE.y} a year or ${PRICE.m} a month, with a 7-day free trial. Today's look, the forecast and every safety warning stay free.</p><div class="btnrow"><button type="button" class="big" id="ppSee">See Plus</button><button type="button" class="big ghost" id="ppNo">Not now</button></div>`,()=>{$('ppSee').onclick=plusPage;$('ppNo').onclick=close})}
+function plusPrompt(feature){const bk=snapSheet();open('Kion Plus',`<p class="why"><b>${esc(feature)}</b> is part of Kion Plus.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin-top:10px">From ${PRICE.y} a year or ${PRICE.m} a month, with a 7-day free trial. Today's look, the forecast and every safety warning stay free.</p><div class="btnrow"><button type="button" class="big" id="ppSee">See Plus</button><button type="button" class="big ghost" id="ppNo">${bk?'Back to '+esc(bk.title):'Not now'}</button></div>`,()=>{$('ppSee').onclick=()=>plusPage(bk);$('ppNo').onclick=close;if(bk)onClose=()=>goBack(bk)})}
 // --- Plus page ---
 function plusHTML(){const y=plusPer==='y';return `<div class="seg" role="group" aria-label="Billing period" style="margin:4px 0 14px"><button type="button" data-per="y" aria-pressed="${y}">Yearly · save 44%</button><button type="button" data-per="m" aria-pressed="${!y}">Monthly</button></div>
 <div class="plan-card"><p class="plan-amt">${y?PRICE.y:PRICE.m}<small>${y?' / year':' / month'}</small></p><p class="muted" style="margin:2px 0 12px">${y?'About $1.67 a month. ':'Billed monthly. '}7-day free trial, cancel anytime.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
 ${isPlus()?`<button type="button" class="big" id="pTrial">Start 7-day free trial</button><p class="muted" style="margin:8px 4px 0">Preview: no payment is taken.</p>`
 :`<p class="lab">COMING SOON</p><p class="why" style="font-size:14px">Plus isn't on sale yet. Leave your email and we'll tell you when it opens, with the trial.</p><form id="wlForm" style="margin-top:10px">${HP}<label class="field"><input id="wlEmail" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${esc(sess&&sess.email||'')}"></label><button type="submit" class="big" id="wlSend">Tell me when Plus opens</button><p class="muted" id="wlMsg" role="status" style="margin:8px 4px 0"></p></form>`}
 <p class="muted" style="margin-top:14px">Free stays free: today's look, the 7-day forecast, the brief and all safety warnings.</p>`}
-function plusPage(){track('plus_view');open('Kion Plus',plusHTML(),wirePlus)}
+function plusPage(bk){track('plus_view');open('Kion Plus',plusHTML(),()=>{wirePlus();if(bk&&bk.title)onClose=()=>goBack(bk)})}
 function wirePlus(){const b=$('sheetBody');b.onclick=e=>{const p=e.target.closest('[data-per]');if(p){plusPer=p.dataset.per;b.innerHTML=plusHTML();wirePlus()}if(e.target.id==='pTrial')welcomePlus()};
 const f=$('wlForm');if(f)f.onsubmit=async e=>{e.preventDefault();if(!okToSend(f)){$('wlMsg').textContent='Saved. Please wait a moment before sending again.';return}const em=$('wlEmail').value.trim(),m=$('wlMsg'),s=$('wlSend');s.disabled=true;m.textContent='Saving…';
 try{const r=await fetch(SB.url+'/rest/v1/kion_waitlist',{method:'POST',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({email:em,plan:plusPer==='y'?'yearly':'monthly',source:'app'})});if(!r.ok)throw 0;track('waitlist',{plan:plusPer});m.textContent=`You're on the list. We'll email ${em} when Plus opens.`}catch(err){m.textContent='Could not save that right now. Try again later.';s.disabled=false}}}
