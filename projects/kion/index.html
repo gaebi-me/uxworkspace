@@ -208,7 +208,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .addrow input{flex:1;height:44px;padding:0 12px;border:1.5px solid #D5D6DE;border-radius:12px;font-size:16px}
 .addrow button{height:44px;padding:0 16px;border:0;border-radius:22px;background:#1F2024;color:#fff;font-weight:700}
 .setup{position:absolute;inset:0;z-index:30;overflow:auto;background:#fff;padding:24px 20px 28px;display:flex;flex-direction:column;gap:14px}
-.setup[hidden]{display:none}
+.setup[hidden]{display:none}.setup .opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .setup .dots{display:flex;gap:6px}.setup .dots i{width:8px;height:8px;border-radius:4px;background:#D5D6DE}.setup .dots i.on{width:24px;background:#1F2024}
 .setup h2{margin:6px 0 0;font-size:30px;line-height:1.1;font-weight:800}
 .setup p{margin:0;font-size:15px;line-height:21px;color:var(--mute)}
@@ -313,7 +313,7 @@ const RULE={daily:'Every day',hot:'Hot or sunny days',cold:'Cold days',rain:'Rai
 const CITIES=[['Tokyo','Japan',35.68,139.69],['Osaka','Japan',34.69,135.5],['Kyoto','Japan',35.01,135.77],['Sapporo','Japan',43.06,141.35],['Fukuoka','Japan',33.59,130.4],['Naha','Japan',26.21,127.68],['Manila','Philippines',14.6,120.98],['Cebu','Philippines',10.32,123.89],['Seoul','South Korea',37.57,126.98],['Taipei','Taiwan',25.03,121.57],['Singapore','Singapore',1.35,103.82],['London','United Kingdom',51.51,-.13],['New York','United States',40.71,-74.01]];
 const BANDS=[['hot','Hot'],['mild','Mild'],['cool','Cool'],['cold','Cold'],['rain','Rain'],['wind','Wind']];
 
-let st={place:store.get('place',{name:'Tokyo',country:'Japan',lat:35.68,lon:139.69}),unit:store.get('unit','C'),feel:store.get('feel','normal'),name:store.get('name','John'),
+let st={place:store.get('place',{name:'Tokyo',country:'Japan',lat:35.68,lon:139.69}),unit:store.get('unit','C'),feel:store.get('feel','normal'),look:store.get('look','men'),name:store.get('name','John'),
 off:store.get('off2',{}),offDate:store.get('offDate',''),bias:store.get('bias',0),checkin:store.get('checkin',''),played:store.get('played',''),rate:store.get('rate',1),
 cut:store.get('cut',{hot:24,mild:16,cool:9}),rainPct:store.get('rainPct',40),
 mine:store.get('mine',[]),
@@ -367,6 +367,9 @@ idx=dsel?2:Math.max(0,Math.min(18,cityNow().getHours()-6));render()}
 // Illustrations: slot = band-weather. Add a file to ART and it shows up; missing slots fall back to the nearest drawn one.
 const ART={'hot-sun':'hot-sun','hot-clear':'summer','mild-clear':'spring','cool-clear':'autumn','cold-clear':'winter','mild-windy':'mild-windy','cool-windy':'wind','hot-rain':'hot-rain','cold-rain':'cold-rain','hot-storm':'hot-storm','mild-rain':'mild-rain','cool-rain':'cool-rain','mild-storm':'mild-storm','cool-storm':'cool-storm','cold-storm':'cold-storm','cold-windy':'cold-windy','snow':'snow','hot-windy':'hot-windy'};
 // Umbrella pictures: share of the image height that is the person (the canopy adds the rest), so they're scaled to match the others
+// women's looks: add the slot name here once img/w/<slot>.webp exists; others fall back to the men's picture
+const WLOOKS=new Set([]);
+const artSrc=k=>'img/'+(st.look==='women'&&WLOOKS.has(k)?'w/':'')+k+'.webp?v=4';
 const ART_K={'hot-rain':.9,'mild-rain':.885,'cool-rain':.87,'cold-rain':.88,'cold-rain-coat':.88,'cold-rain-heavy':.88,'rain':.87};
 const ART_ALT={'hot-sun':'Character in a tee, shorts and cap, with sunglasses','summer':'Character in a short-sleeve shirt and shorts','spring':'Character in a cardigan and chinos','autumn':'Character in a sherpa jacket and jeans','winter':'Character in a wool coat, beanie and scarf','mild-windy':'Character in a windbreaker and chinos','wind':'Character in a windbreaker and beanie','hot-rain':'Character in a tee and shorts with an umbrella','rain':'Character in a raincoat and rain boots with an umbrella','hot-storm':'Character in a hooded rain poncho and sandals','mild-rain':'Character in a light jacket and tee with an umbrella','cool-rain':'Character in a jacket, sweater and rain boots with an umbrella','mild-storm':'Character in a hooded rain jacket and trousers','cool-storm':'Character in a hooded rain jacket and rain boots','cold-storm':'Character in a hooded raincoat over a wool coat, with rain boots','cold-windy':'Character in a wool coat and beanie, scarf blowing in the wind','snow':'Character in a down jacket, beanie, gloves and snow boots','hot-windy':'Character in a tee and shorts, hair blowing, holding his cap','cold-rain':'Character in a wool coat, scarf, beanie and waterproof sneakers, with a clear umbrella','cold-rain-coat':'Character in a raincoat over a wool coat, scarf, beanie and waterproof sneakers, with a clear umbrella','very-cold':'Character in a hooded down jacket, scarf, beanie, gloves and insulated boots, breath showing in the cold air','cold-rain-heavy':'Character in a raincoat over a wool coat, scarf, beanie and rain boots, with a clear umbrella'};
 function artFor(band,w){const B=['hot','mild','cool','cold'],i=B.indexOf(band),c=[];
@@ -516,7 +519,7 @@ document.querySelectorAll('.leaf').forEach(e=>{e.setAttribute('fill',snowy?'#E6E
 
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
 const hr=cityNow().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+st.name;$('av').textContent=(st.name[0]||'U').toUpperCase();
-const who=$('who');if(!who.getAttribute('src').endsWith('/'+pl.who+'.webp?v=4'))who.src='img/'+pl.who+'.webp?v=4';who.alt=ART_ALT[pl.who]||'';$('scene').setAttribute('aria-label',`${dsel?dayWord(dsel):'Today'}'s look: ${(ART_ALT[pl.who]||'').replace(/^Character/,'a character')}`);who.style.scale=ART_K[pl.who]?String(+(1/ART_K[pl.who]).toFixed(3)):'';
+const who=$('who'),wsrc=artSrc(pl.who);if(who.getAttribute('src')!==wsrc)who.src=wsrc;who.alt=ART_ALT[pl.who]||'';$('scene').setAttribute('aria-label',`${dsel?dayWord(dsel):'Today'}'s look: ${(ART_ALT[pl.who]||'').replace(/^Character/,'a character')}`);who.style.scale=ART_K[pl.who]?String(+(1/ART_K[pl.who]).toFixed(3)):'';
 const cap=innerWidth<1000&&$('scene').offsetHeight<330?3:4,show=pl.items.length>cap+1?pl.items.slice(0,cap):pl.items,more=pl.items.length-show.length;
 $('items').innerHTML=`<li class="cond" id="condTile"></li>`+show.map(k=>`<li><button type="button" class="tile" data-k="${esc(k)}" title="${esc(nameOf(k))}" aria-label="${esc(nameOf(k))}: why it's on today's list">${svg(iconOf(k))}</button></li>`).join('')+(more?`<li class="more"><button type="button" class="tile" data-more="1" aria-label="${more} more items">+${more}</button></li>`:'')+`<li style="background:none"><button class="edit" id="edit" type="button" aria-label="Edit what to bring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>EDIT</button></li>`;
 $('edit').onclick=openEdit;
@@ -660,6 +663,7 @@ toast(`Removed ${gone}`,()=>{st.ward[k].splice(i,0,gone);store.set('ward',st.war
 function seg(name,opts,val){return`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`}
 function stepper(id,val){return`<span class="step"><button type="button" data-s="${id}" data-d="-1" aria-label="Lower">−</button><b id="sv-${id}">${val}</b><button type="button" data-s="${id}" data-d="1" aria-label="Higher">+</button></span>`}
 function settingsHTML(){const c=st.cut;return `<div class="row"><b>Temperature</b>${seg('Temperature unit',[['C','°C'],['F','°F']],st.unit)}</div>
+<div class="row"><b>Show looks for</b>${seg('Look style',[['men','Men'],['women','Women']],st.look)}</div>
 <div class="row"><b>I usually feel</b>${seg('How you feel the cold',[['cold','Cold'],['normal','Normal'],['warm','Warm']],st.feel)}</div>
 <label class="row"><b>Your name</b><input id="nm" type="text" value="${esc(st.name)}" style="width:140px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px"></label>
 <p class="lab">WARMTH CUT-OFFS (FEELS LIKE, °C)</p>
@@ -674,7 +678,7 @@ function settingsHTML(){const c=st.cut;return `<div class="row"><b>Temperature</
 function wireSettings(){const b=$('sheetBody');
 b.onclick=e=>{const sv=e.target.closest('[data-s]'),sg=e.target.closest('.seg button');
 if(sv){const k=sv.dataset.s,dl=+sv.dataset.d;if(k==='rain'){st.rainPct=Math.max(10,Math.min(90,st.rainPct+dl*10));store.set('rainPct',st.rainPct)}else{const c={...st.cut};c[k]+=dl;if(c.hot>c.mild&&c.mild>c.cool&&c.cool>-20&&c.hot<40){st.cut=c;store.set('cut',c)}}b.innerHTML=settingsHTML();render();return}
-if(sg){const grp=sg.parentElement.getAttribute('aria-label'),v=sg.dataset.v;if(grp==='Temperature unit'){st.unit=v;store.set('unit',v)}else if(grp==='Voice speed'){st.rate=+v;store.set('rate',st.rate)}else{st.feel=v;store.set('feel',v)}b.innerHTML=settingsHTML();render();return}
+if(sg){const grp=sg.parentElement.getAttribute('aria-label'),v=sg.dataset.v;if(grp==='Temperature unit'){st.unit=v;store.set('unit',v)}else if(grp==='Voice speed'){st.rate=+v;store.set('rate',st.rate)}else if(grp==='Look style'){st.look=v;store.set('look',v)}else{st.feel=v;store.set('feel',v)}b.innerHTML=settingsHTML();render();return}
 if(e.target.id==='rb'){const prev=st.bias;st.bias=0;store.set('bias',0);b.innerHTML=settingsHTML();render();toast('Check-in learning reset',()=>{st.bias=prev;store.set('bias',prev);render();if(!sheet.hidden)b.innerHTML=settingsHTML()})}
 if(e.target.id==='gb')openEdit();if(e.target.id==='rerun'){close();showSetup()}};
 b.oninput=e=>{if(e.target.id==='nm'){st.name=e.target.value.trim()||'there';store.set('name',st.name);render()}}}
@@ -689,7 +693,7 @@ function paintSetup(){$('setup').innerHTML=setupHTML();if(su.step===1)wireLoc(()
 function setupHTML(){const dots=[1,2,3].map(i=>`<i class="${i===su.step?'on':''}"></i>`).join('');
 const head=t=>`<div style="display:flex;justify-content:space-between;align-items:center"><span class="dots" aria-label="Step ${su.step} of 3">${dots}</span><button class="ghost" type="button" data-act="skip">Skip</button></div><h2>${t}</h2>`;
 if(su.step===1)return head('Where are you?')+`<p>We use it for your local forecast. Nothing else.</p>${locHTML()}<div class="foot"><button class="big" type="button" data-act="next1">Continue with ${esc(st.place.name)}</button></div>`;
-if(su.step===2){const ex={cold:'warmer clothes 3° sooner',normal:'standard cut-offs',warm:'lighter clothes 3° sooner'};return head('How do you feel the cold?')+`<p>Kion picks clothes by how warm it feels to you, not by season.</p>${[['cold','I get cold easily'],['normal','About average'],['warm','I run warm']].map(([v,l])=>`<button class="opt" type="button" data-feel="${v}" aria-pressed="${st.feel===v}"><span style="flex:1"><b>${l}</b><span>${ex[v]}</span></span>${st.feel===v?'✓':''}</button>`).join('')}<div class="foot"><button class="big" type="button" data-act="next">Continue</button></div>`}
+if(su.step===2){const ex={cold:'warmer clothes 3° sooner',normal:'standard cut-offs',warm:'lighter clothes 3° sooner'};return head('About you')+`<p>Kion picks clothes by how warm it feels to you, not by season.</p><b style="font-size:15px">Show looks for</b><div class="opts2" role="group" aria-label="Show looks for">${[['men','Men'],['women','Women']].map(([v,l])=>`<button class="opt" type="button" data-look="${v}" aria-pressed="${st.look===v}"><span style="flex:1"><b>${l}</b></span>${st.look===v?'✓':''}</button>`).join('')}</div><b style="font-size:15px">How do you feel the cold?</b>${[['cold','I get cold easily'],['normal','About average'],['warm','I run warm']].map(([v,l])=>`<button class="opt" type="button" data-feel="${v}" aria-pressed="${st.feel===v}"><span style="flex:1"><b>${l}</b><span>${ex[v]}</span></span>${st.feel===v?'✓':''}</button>`).join('')}<div class="foot"><button class="big" type="button" data-act="next">Continue</button></div>`}
 return head('What do you own?')+`<p>Tap your basics. Kion builds outfits from these. Add more anytime in Styles.</p><div class="grid3">${BASICS.map(([n],i)=>`<button type="button" data-basic="${i}" aria-pressed="${su.picked.has(i)}">${esc(n)}</button>`).join('')}</div><div class="foot"><button class="big" type="button" data-act="finish">See today's look</button></div>`}
 function showSetup(){su={step:1,picked:new Set()};$('setup').hidden=false;paintSetup()}
 function finishSetup(){if(su.picked.size){const w={hot:[],mild:[],cool:[],cold:[],rain:[],wind:[]};su.picked.forEach(i=>w[BASICS[i][1]].push(BASICS[i][0]));Object.keys(w).forEach(k=>{if(w[k].length)st.ward[k]=w[k]});store.set('ward',st.ward)}
@@ -700,6 +704,7 @@ if(a==='geo'){locate(()=>{su.step=2;paintSetup()});return}
 if(b.dataset.city!==undefined){const c=CITIES[+b.dataset.city];st.place={name:c[0],country:c[1],lat:c[2],lon:c[3]};store.set('place',st.place)}
 if(a==='next1')su.step=2;
 if(b.dataset.feel){st.feel=b.dataset.feel;store.set('feel',st.feel)}
+if(b.dataset.look){st.look=b.dataset.look;store.set('look',st.look)}
 if(b.dataset.basic!==undefined){const i=+b.dataset.basic;su.picked.has(i)?su.picked.delete(i):su.picked.add(i)}
 if(a==='next')su.step=3;if(a==='finish'){finishSetup();return}
 paintSetup()};
