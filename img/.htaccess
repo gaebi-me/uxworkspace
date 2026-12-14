@@ -1,0 +1,7 @@
+# Bluehost / Apache: images cached 30 days
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=2592000"
+</IfModule>

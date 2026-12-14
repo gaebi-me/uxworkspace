@@ -213,6 +213,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .ad[hidden]{display:none}.ad p{margin:0;flex:1;font-size:13px;line-height:1.35;color:var(--mute)}.ad p b{display:block;color:var(--ink);font-size:14px}
 .ad .ad-tag{position:absolute;top:-8px;left:12px;padding:0 6px;background:#fff;font:700 10px/16px ui-monospace,monospace;letter-spacing:.06em;color:#8A8C96;border-radius:4px}
 .ad p small{display:block;margin-top:3px;font-size:11px;color:#8A8C96}.ad.ad-g{display:block;padding:14px 10px 8px}.ad .ad-btn{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ad button{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .ticks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.ticks li{padding-left:24px;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:#1E6E72;font-weight:800}
 .plan-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px}.plan-amt{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.plan-amt small{font-size:14px;font-weight:600;color:var(--mute)}
@@ -719,7 +720,7 @@ if(su.step===2){const ex={cold:'warmer clothes 3° sooner',normal:'standard cut-
 return head('What do you own?')+`<p>Tap your basics. Kion builds outfits from these. Add more anytime in Styles.</p><div class="grid3">${BASICS.map(([n],i)=>`<button type="button" data-basic="${i}" aria-pressed="${su.picked.has(i)}">${esc(n)}</button>`).join('')}</div><div class="foot"><button class="big" type="button" data-act="finish">See today's look</button></div>`}
 function showSetup(){su={step:1,picked:new Set()};$('setup').hidden=false;paintSetup()}
 function finishSetup(){if(su.picked.size){const w={hot:[],mild:[],cool:[],cold:[],rain:[],wind:[]};su.picked.forEach(i=>w[BASICS[i][1]].push(BASICS[i][0]));Object.keys(w).forEach(k=>{if(w[k].length)st.ward[k]=w[k]});store.set('ward',st.ward)}
-st.setupDone=true;store.set('setupDone',true);$('setup').hidden=true;load()}
+st.setupDone=true;store.set('setupDone',true);$('setup').hidden=true;track('setup_done',{look:st.look,feel:st.feel});load()}
 $('setup').onclick=e=>{if(e.target.closest('.lc-wrap'))return;const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
 if(a==='skip'){finishSetup();return}
 if(a==='geo'){locate(()=>{su.step=2;paintSetup()});return}
@@ -738,7 +739,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&dkey()
 
 // Accounts (optional): Supabase magic-link sign-in + settings sync. Without an account everything stays in this browser.
 const SB={url:'https://zbtniisaidvehhwifctr.supabase.co',key:'sb_publishable_Yp6TAvqG_k9rJiMoRiu0Xg_hgSa6XuT'};
-const NOSYNC=new Set(['cache','session','syncAt']);
+const NOSYNC=new Set(['cache','session','syncAt','dev','lastOpen']);
 let sess=store.get('session',null),syncT=null;
 const sbH=(t)=>({'apikey':SB.key,'Content-Type':'application/json',...(t?{'Authorization':'Bearer '+t}:{})});
 async function sbToken(){if(!sess)return null;if(Date.now()/1000<sess.exp-60)return sess.at;
@@ -755,13 +756,21 @@ async function signOut(){const t=await sbToken();if(t)fetch(SB.url+'/auth/v1/log
 if(h.get('error_description')){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('Sign-in link expired or already used. Send a new one.'),800);return}
 if(!h.get('access_token'))return;history.replaceState(null,'',location.pathname+location.search);
 try{const at=h.get('access_token'),u=await(await fetch(SB.url+'/auth/v1/user',{headers:sbH(at)})).json();sess={at,rt:h.get('refresh_token'),exp:+h.get('expires_at')||Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600),uid:u.id,email:u.email};_set('session',sess);
-if(await pullSync()){location.reload();return}toast('Signed in. Your settings now sync.')}catch(e){toast('Could not finish signing in. Try the link again.')}})();
+if(await pullSync()){location.reload();return}track('signed_in');toast('Signed in. Your settings now sync.')}catch(e){toast('Could not finish signing in. Try the link again.')}})();
 addEventListener('online',()=>{if(sess)pushSync()});
 function acctHTML(){if(sess){const at=store.get('syncAt',0);return `<p class="lab">ACCOUNT</p><p class="why" style="font-size:14px">Signed in as <b>${esc(sess.email||'')}</b>. Your city, clothes and settings sync to any device you sign in on.${at?` Last synced ${new Date(at).toLocaleString('en-GB',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'})}.`:''}</p><div class="btnrow"><button type="button" class="big ghost" id="acSync">Sync now</button><button type="button" class="big ghost" id="acOut">Sign out</button></div>`}
 return `<p class="lab">ACCOUNT · OPTIONAL</p><p class="why" style="font-size:14px">Kion works without one: your city, clothes and settings stay in this browser. Sign in to keep them in sync across your phone and laptop.</p><form id="acForm" style="margin-top:10px"><label class="field"><input id="acEmail" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email"></label><button type="submit" class="big" id="acSend">Email me a sign-in link</button><p class="muted" id="acMsg" role="status" style="margin:8px 4px 0"></p></form>`}
 function wireAcct(){const f=$('acForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('acEmail').value.trim(),b=$('acSend'),m=$('acMsg');b.disabled=true;m.textContent='Sending…';try{await sendLink(em);m.textContent=`Check ${em} and open the link on this device. It expires in an hour.`}catch(err){m.textContent=/rate|seconds/i.test(err.message)?'Too many links sent. Wait a minute and try again.':'Could not send the link. Check the address and try again.';b.disabled=false}};
 const o=$('acOut');if(o)o.onclick=async()=>{await signOut();$('acct').innerHTML=acctHTML();wireAcct();toast('Signed out. Your settings stay on this device.')};
 const s=$('acSync');if(s)s.onclick=async()=>{s.disabled=true;await pushSync();$('acct').innerHTML=acctHTML();wireAcct();toast('Synced')}}
+// Anonymous usage counts (random id per device, no personal data): used to measure who comes back after 7 days.
+function devId(){let d=store.get('dev','');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('dev',d)}return d}
+function track(event,props){if(!/^https?:$/.test(location.protocol)||/localhost|127\.0\.0\.1/.test(location.hostname)&&!/[?&]track=1\b/.test(location.search))return;
+try{fetch(SB.url+'/rest/v1/kion_events',{method:'POST',keepalive:true,headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({device:devId(),event,props:props||null})}).catch(()=>{})}catch(e){}}
+(()=>{const t=new Date().toDateString();if(store.get('lastOpen','')!==t){store.set('lastOpen',t);track('open',{plus:/[?&]plus=preview/.test(location.search)?1:0,city:st.place.country||''})}})();
+// spam guard for public forms: hidden field + one send per 30 seconds
+let lastSend=0;const okToSend=f=>{const h=f.querySelector('.hp');if(h&&h.value)return false;if(Date.now()-lastSend<30000)return false;lastSend=Date.now();return true};
+const HP='<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
 // --- Ad slot: shopping link for what today needs (affiliate) → Google ad (once approved) → Kion Plus ad. Plus: no ad. ---
 // Fill these in when the accounts are approved; empty = that source is skipped. ?ads=preview shows the shopping card with no tag (earns nothing).
 const ADS={amazon:{jp:{host:'www.amazon.co.jp',tag:''},intl:{host:'www.amazon.com',tag:''}},adsense:{client:'',slot:''}};
@@ -778,7 +787,7 @@ if(s){key='s:'+s.name;html=`<span class="ad-tag">Ad</span><p><b>${esc(s.name)}</
 else if(ADS.adsense.client){key='g';html=`<span class="ad-tag">Ad</span><ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="${ADS.adsense.client}" data-ad-slot="${ADS.adsense.slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`}
 else{key='p';html=`<span class="ad-tag">Ad</span><p><b>Kion Plus</b> No ads, your own character, more cities.</p><button type="button" id="adGo">Remove ads</button>`}
 if(key===adSeen)return;adSeen=key;a.innerHTML=html;a.classList.toggle('ad-g',key==='g');
-if(key==='p')$('adGo').onclick=plusPage;
+if(key==='p')$('adGo').onclick=plusPage;if(key[0]==='s'){const l=a.querySelector('a');if(l)l.onclick=()=>track('shop_click',{item:s.name})}
 if(key==='g'){if(!document.getElementById('adsbyg')){const sc=document.createElement('script');sc.id='adsbyg';sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.adsense.client;document.head.appendChild(sc)}try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}}
 // ===== Plus, ads, saved cities, travel, character, morning brief, help, privacy =====
 // Plus is not on sale yet: isPlus() is false unless the page is opened with ?plus=preview (design review only, nothing stored).
@@ -795,12 +804,12 @@ function plusPrompt(feature){open('Kion Plus',`<p class="why"><b>${esc(feature)}
 function plusHTML(){const y=plusPer==='y';return `<div class="seg" role="group" aria-label="Billing period" style="margin:4px 0 14px"><button type="button" data-per="y" aria-pressed="${y}">Yearly · save 44%</button><button type="button" data-per="m" aria-pressed="${!y}">Monthly</button></div>
 <div class="plan-card"><p class="plan-amt">${y?PRICE.y:PRICE.m}<small>${y?' / year':' / month'}</small></p><p class="muted" style="margin:2px 0 12px">${y?'About $1.67 a month. ':'Billed monthly. '}7-day free trial, cancel anytime.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
 ${isPlus()?`<button type="button" class="big" id="pTrial">Start 7-day free trial</button><p class="muted" style="margin:8px 4px 0">Preview: no payment is taken.</p>`
-:`<p class="lab">COMING SOON</p><p class="why" style="font-size:14px">Plus isn't on sale yet. Leave your email and we'll tell you when it opens, with the trial.</p><form id="wlForm" style="margin-top:10px"><label class="field"><input id="wlEmail" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${esc(sess&&sess.email||'')}"></label><button type="submit" class="big" id="wlSend">Tell me when Plus opens</button><p class="muted" id="wlMsg" role="status" style="margin:8px 4px 0"></p></form>`}
+:`<p class="lab">COMING SOON</p><p class="why" style="font-size:14px">Plus isn't on sale yet. Leave your email and we'll tell you when it opens, with the trial.</p><form id="wlForm" style="margin-top:10px">${HP}<label class="field"><input id="wlEmail" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${esc(sess&&sess.email||'')}"></label><button type="submit" class="big" id="wlSend">Tell me when Plus opens</button><p class="muted" id="wlMsg" role="status" style="margin:8px 4px 0"></p></form>`}
 <p class="muted" style="margin-top:14px">Free stays free: today's look, the 7-day forecast, the brief and all safety warnings.</p>`}
-function plusPage(){open('Kion Plus',plusHTML(),wirePlus)}
+function plusPage(){track('plus_view');open('Kion Plus',plusHTML(),wirePlus)}
 function wirePlus(){const b=$('sheetBody');b.onclick=e=>{const p=e.target.closest('[data-per]');if(p){plusPer=p.dataset.per;b.innerHTML=plusHTML();wirePlus()}if(e.target.id==='pTrial')welcomePlus()};
-const f=$('wlForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('wlEmail').value.trim(),m=$('wlMsg'),s=$('wlSend');s.disabled=true;m.textContent='Saving…';
-try{const r=await fetch(SB.url+'/rest/v1/kion_waitlist',{method:'POST',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({email:em,plan:plusPer==='y'?'yearly':'monthly',source:'app'})});if(!r.ok)throw 0;m.textContent=`You're on the list. We'll email ${em} when Plus opens.`}catch(err){m.textContent='Could not save that right now. Try again later.';s.disabled=false}}}
+const f=$('wlForm');if(f)f.onsubmit=async e=>{e.preventDefault();if(!okToSend(f)){$('wlMsg').textContent='Saved. Please wait a moment before sending again.';return}const em=$('wlEmail').value.trim(),m=$('wlMsg'),s=$('wlSend');s.disabled=true;m.textContent='Saving…';
+try{const r=await fetch(SB.url+'/rest/v1/kion_waitlist',{method:'POST',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({email:em,plan:plusPer==='y'?'yearly':'monthly',source:'app'})});if(!r.ok)throw 0;track('waitlist',{plan:plusPer});m.textContent=`You're on the list. We'll email ${em} when Plus opens.`}catch(err){m.textContent='Could not save that right now. Try again later.';s.disabled=false}}}
 // --- Welcome to Plus (after checkout) ---
 function welcomePlus(){open('Welcome to Plus',`<p class="why">Your 7-day free trial has started. Ads are gone.</p><p class="lab">TRY THESE FIRST</p>
 <button type="button" class="opt" id="wChar"><span style="flex:1"><b>Make the character yours</b><span>Hair, skin tone and outfit style</span></span>›</button>
@@ -864,19 +873,20 @@ function helpHTML(){return `<p class="lab">QUICK ANSWERS</p><div class="faq-s">
 <details><summary>Why is the forecast different from my phone's?</summary><p>Kion uses Open-Meteo, and in Japan the Japan Meteorological Agency's model. Apps can differ by a few degrees or millimetres.</p></details>
 <details><summary>Where are my settings saved?</summary><p>In this browser. Sign in from the J avatar to sync them across devices.</p></details>
 <details><summary>How do I add Kion to my home screen?</summary><p>iPhone: Share, then Add to Home Screen. Android: Install in the browser menu.</p></details></div>
-<p class="lab">SEND FEEDBACK</p><form id="fbForm"><div class="chips" id="fbKind">${[['idea','Idea'],['bug','Something broke'],['outfit','Wrong outfit'],['other','Other']].map(([v,l],i)=>`<button type="button" data-fk="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
+<p class="lab">SEND FEEDBACK</p><form id="fbForm">${HP}<div class="chips" id="fbKind">${[['idea','Idea'],['bug','Something broke'],['outfit','Wrong outfit'],['other','Other']].map(([v,l],i)=>`<button type="button" data-fk="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
 <textarea id="fbMsg" required maxlength="2000" rows="4" placeholder="What happened, or what would help?" aria-label="Your feedback"></textarea>
 <label class="field" style="margin-top:8px"><input id="fbEmail" type="email" autocomplete="email" placeholder="Email, if you'd like a reply (optional)" aria-label="Email for a reply" value="${esc(sess&&sess.email||'')}"></label>
 <button type="submit" class="big" id="fbSend">Send feedback</button><p class="muted" id="fbMsgOut" role="status" style="margin:8px 4px 0"></p></form>`}
 function openHelp(){open('Help and feedback',helpHTML(),()=>{let kind='idea';$('fbKind').onclick=e=>{const b=e.target.closest('[data-fk]');if(!b)return;kind=b.dataset.fk;$('fbKind').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('fbForm').onsubmit=async e=>{e.preventDefault();const s=$('fbSend'),o=$('fbMsgOut'),msg=$('fbMsg').value.trim();if(!msg)return;s.disabled=true;o.textContent='Sending…';const t=await sbToken();
-try{const r=await fetch(SB.url+'/rest/v1/kion_feedback',{method:'POST',headers:{...sbH(t),'Prefer':'return=minimal'},body:JSON.stringify({kind,message:msg,email:$('fbEmail').value.trim()||null,app_info:{city:st.place.name,look:st.look,ua:navigator.userAgent.slice(0,160),w:innerWidth}})});if(!r.ok)throw 0;o.textContent='Thanks, we read every message.';$('fbMsg').value=''}catch(err){o.textContent='Could not send right now. Try again later.'}s.disabled=false}})}
+$('fbForm').onsubmit=async e=>{e.preventDefault();if(!okToSend($('fbForm'))){$('fbMsgOut').textContent='Please wait a moment before sending again.';return}const s=$('fbSend'),o=$('fbMsgOut'),msg=$('fbMsg').value.trim();if(!msg)return;s.disabled=true;o.textContent='Sending…';const t=await sbToken();
+try{const r=await fetch(SB.url+'/rest/v1/kion_feedback',{method:'POST',headers:{...sbH(t),'Prefer':'return=minimal'},body:JSON.stringify({kind,message:msg,email:$('fbEmail').value.trim()||null,app_info:{city:st.place.name,look:st.look,ua:navigator.userAgent.slice(0,160),w:innerWidth}})});if(!r.ok)throw 0;track('feedback',{kind});o.textContent='Thanks, we read every message.';$('fbMsg').value=''}catch(err){o.textContent='Could not send right now. Try again later.'}s.disabled=false}})}
 // --- Privacy, export, delete account ---
 function openPrivacy(){open('Privacy',`<p class="why" style="font-size:14px"><b>Without an account</b>, your city, clothes and settings are saved only in this browser. Nothing about you is sent to Kion.</p>
 <p class="why" style="font-size:14px"><b>With an account</b>, we store your email and a copy of those settings (Supabase, Tokyo region) so they sync across your devices. Only you can read them.</p>
 <p class="why" style="font-size:14px"><b>Weather</b> comes from Open-Meteo: it receives your city's coordinates, not who you are. <b>Location</b> is used only to find your city, if you allow it.</p>
 <p class="why" style="font-size:14px"><b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan: shopping links for what the weather calls for (Kion earns a small commission, and the shop sees the click), and later Google ads, which use cookies and ask for consent where the law requires. Plus has no ads.</p>
-<p class="why" style="font-size:14px">We don't sell your data. Questions: use Help and feedback.</p>
+<p class="why" style="font-size:14px"><b>Usage counts</b>: Kion records that the app was opened (once a day) with a random device code, not your name or email, so we can see if people come back.</p>
+<p class="why" style="font-size:14px">We don't sell your data. Full policy: <a href="/kion/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/kion/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/kion/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>. Questions: use Help and feedback.</p>
 <p class="lab">YOUR DATA</p><div class="btnrow" style="margin-top:4px"><button type="button" class="big ghost" id="pvExport">Download my data</button>${sess?'<button type="button" class="big ghost" id="pvDelete" style="color:#B3261E">Delete account</button>':''}</div>`,()=>{
 $('pvExport').onclick=()=>{const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),account:sess?sess.email:null,data:localData()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kion-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 const d=$('pvDelete');if(d)d.onclick=openDelete})}

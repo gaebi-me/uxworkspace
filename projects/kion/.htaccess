@@ -1,0 +1,13 @@
+# Bluehost / Apache: Kion app. Images cached 30 days; app, service worker and manifest always rechecked.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType image/webp .webp
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|png|jpg|gif|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "(sw\.js|\.webmanifest|\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
