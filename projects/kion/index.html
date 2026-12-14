@@ -385,7 +385,7 @@ const wet=hs.some(isWet),heavy=hs.some(x=>x.c==='heavy'),snow=hs.some(x=>x.c==='
 const rainy=heavy||hs.filter(x=>x.c==='rain'||x.c==='heavy').length>=4;
 const dh=hs.filter(x=>x.h>=7&&x.h<=20),mmMax=Math.max(0,...dh.map(x=>x.mm||0)),mmSum=dh.reduce((a,x)=>a+(x.mm||0),0),gMax=Math.max(0,...dh.map(x=>x.g||0));
 const rainHrs=dh.filter(x=>x.c==='rain'||x.c==='heavy').length;
-const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=25)||mmMax>=20||(gMax>=55&&rainHrs>=1);
+const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=40)||mmMax>=20||(gMax>=55&&rainHrs>=1);
 const gw=dh.filter(x=>(x.g||0)>=25),wind=gMax>=25?{lvl:gMax>=55?'very':gMax>=40?'windy':'breezy',g:gMax,s:gw[0].h,e:gw[gw.length-1].h+1}:null;
 const pw=snow?'snow':(rainHrs>=1&&gMax>=55)?'storm':coatL||bootsL||rainy?'rain':(windy||gMax>=40)?'windy':(bandOf(f)==='hot'&&sunny)?'sun':'clear';
 // extremes: very cold below −10° feels-like, extreme below −25° (after your cold setting)
