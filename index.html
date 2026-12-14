@@ -399,6 +399,57 @@ draw();
 <div><h3>V3 · One glance</h3><p>Sketched from scratch: a seasonal scene, the outfit at the centre, items down the side, the day in one bar.</p></div>
 </div>
 </section>
+<section class="band block" id="kion-flow">
+<p class="cap" style="color:var(--mute)">User flow</p>
+<h2>Three setup steps, then one screen every morning.</h2>
+<p>First run asks only what changes the outfit: where you are, how you feel the cold and what you own. From day two, Kion opens straight on Today. Everything else branches off Today and comes back to it, and Today itself adapts when the weather or the data does.</p>
+<style>.flow{margin-top:32px;overflow-x:auto;-webkit-overflow-scrolling:touch}.flow svg{display:block;width:100%;min-width:900px;height:auto}.flow-hint{display:none;font-size:13px;color:var(--mute);margin-top:8px}@media(max-width:900px){.flow-hint{display:block}}</style>
+<div class="flow" tabindex="0" aria-label="User flow diagram, scrolls sideways on small screens">
+<svg viewBox="0 0 1200 650" role="img" aria-labelledby="flowT flowD" xmlns="http://www.w3.org/2000/svg">
+<title id="flowT">Kion user flow</title><desc id="flowD">First run: open Kion; if it is the first time, three setup steps (location, how you feel the cold, clothes you own) lead to Today; from day two onward Kion opens straight on Today. From Today the person can open Edit today, an item detail, Styles, Settings, the spoken brief, or Location and You, and each returns to Today. Today adapts to five states: a weather warning, a big temperature swing, no clothes yet, offline or an old forecast, and evening.</desc>
+<defs><marker id="fa" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="#8A8B93"/></marker>
+<style>.ft{font:700 15px Satoshi,system-ui,sans-serif}.fs{font:400 12.5px Satoshi,system-ui,sans-serif}.fl{font:500 12.5px Satoshi,system-ui,sans-serif;fill:#62646C}.fh{font:700 14px Satoshi,system-ui,sans-serif;fill:#1F2024}.ln{fill:none;stroke:#8A8B93;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style></defs>
+<rect x="20" y="110" width="150" height="76" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="95.0" y="142.0" text-anchor="middle" class="ft" fill="#1F2024">Open Kion</text><text x="95.0" y="162.0" text-anchor="middle" class="fs" fill="#62646C">every morning</text>
+<polygon points="290,96 365,148 290,200 215,148" fill="#FFE9B8"/><text x="290" y="153" text-anchor="middle" class="ft" fill="#1F2024">First time?</text>
+<rect x="405" y="104" width="170" height="88" rx="12" fill="#EAF4F4" stroke="#85CED1" stroke-width="1.5"/><text x="490.0" y="134.0" text-anchor="middle" class="ft" fill="#1F2024">1 · Location</text><text x="490.0" y="154.0" text-anchor="middle" class="fs" fill="#4E5A5C">search any city</text><text x="490.0" y="170.0" text-anchor="middle" class="fs" fill="#4E5A5C">or use current location</text>
+<rect x="605" y="104" width="170" height="88" rx="12" fill="#EAF4F4" stroke="#85CED1" stroke-width="1.5"/><text x="690.0" y="134.0" text-anchor="middle" class="ft" fill="#1F2024">2 · The cold</text><text x="690.0" y="154.0" text-anchor="middle" class="fs" fill="#4E5A5C">get cold easily,</text><text x="690.0" y="170.0" text-anchor="middle" class="fs" fill="#4E5A5C">average or run warm</text>
+<rect x="805" y="104" width="170" height="88" rx="12" fill="#EAF4F4" stroke="#85CED1" stroke-width="1.5"/><text x="890.0" y="134.0" text-anchor="middle" class="ft" fill="#1F2024">3 · Your clothes</text><text x="890.0" y="154.0" text-anchor="middle" class="fs" fill="#4E5A5C">pick what you own,</text><text x="890.0" y="170.0" text-anchor="middle" class="fs" fill="#4E5A5C">by warmth</text>
+<rect x="1010" y="96" width="170" height="104" rx="12" fill="#1F2024" stroke="#1F2024" stroke-width="1.5"/><text x="1095.0" y="134.0" text-anchor="middle" class="ft" fill="#FFFFFF" style="font-size:18px">Today</text><text x="1095.0" y="154.0" text-anchor="middle" class="fs" fill="#C5C6CC">look · what to bring</text><text x="1095.0" y="170.0" text-anchor="middle" class="fs" fill="#C5C6CC">day bar · 7 days</text>
+<path class="ln" d="M170 148 H210" marker-end="url(#fa)"/>
+<path class="ln" d="M365 148 H399" marker-end="url(#fa)"/>
+<path class="ln" d="M575 148 H599" marker-end="url(#fa)"/>
+<path class="ln" d="M775 148 H799" marker-end="url(#fa)"/>
+<path class="ln" d="M975 148 H1004" marker-end="url(#fa)"/>
+<text x="382" y="140" text-anchor="middle" class="fl">yes</text>
+<path class="ln" d="M290 96 V58 H1095 V90" marker-end="url(#fa)"/>
+<text x="300" y="80" class="fl">no</text>
+<text x="692" y="50" text-anchor="middle" class="fl">day two onward: straight to Today</text>
+<text x="20" y="318" class="fh">From Today</text><text x="20" y="338" class="fl">each one comes back</text><text x="20" y="354" class="fl">to Today</text>
+<path class="ln" d="M1095 200 V250 H245"/>
+<path class="ln" d="M245 250 V284" marker-end="url(#fa)"/>
+<rect x="170" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="245.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Edit today</text><text x="245.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">swap a piece, hide</text><text x="245.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">or add an item</text>
+<path class="ln" d="M415 250 V284" marker-end="url(#fa)"/>
+<rect x="340" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="415.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Item detail</text><text x="415.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">why it was picked,</text><text x="415.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">not needed today</text>
+<path class="ln" d="M585 250 V284" marker-end="url(#fa)"/>
+<rect x="510" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="585.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Styles</text><text x="585.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">clothes by warmth,</text><text x="585.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">add your own</text>
+<path class="ln" d="M755 250 V284" marker-end="url(#fa)"/>
+<rect x="680" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="755.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Settings</text><text x="755.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">°C/°F, rain rules,</text><text x="755.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">voice speed</text>
+<path class="ln" d="M925 250 V284" marker-end="url(#fa)"/>
+<rect x="850" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="925.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Spoken brief</text><text x="925.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">plain-words summary</text><text x="925.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">read aloud</text>
+<path class="ln" d="M1095 250 V284" marker-end="url(#fa)"/>
+<rect x="1020" y="290" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#D6D7DE" stroke-width="1.5"/><text x="1095.0" y="316.0" text-anchor="middle" class="ft" fill="#1F2024">Location · You</text><text x="1095.0" y="336.0" text-anchor="middle" class="fs" fill="#62646C">search any city,</text><text x="1095.0" y="352.0" text-anchor="middle" class="fs" fill="#62646C">name and your data</text>
+<rect x="20" y="420" width="1160" height="220" rx="18" fill="#F4F5F7"/>
+<text x="44" y="466" class="fh">Today adapts to</text><text x="44" y="486" class="fl">one ranked list of notes; the most serious one leads</text>
+<rect x="44" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="130.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">Weather warning</text><text x="130.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">storm, heavy rain,</text><text x="130.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">dangerous heat, frostbite</text>
+<rect x="232" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="318.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">Big swing</text><text x="318.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">cold start, warm</text><text x="318.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">afternoon: layer up</text>
+<rect x="420" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="506.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">Icy or very cold</text><text x="506.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">shoes with grip,</text><text x="506.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">down jacket, thermals</text>
+<rect x="608" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="694.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">No clothes yet</text><text x="694.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">asks you to add</text><text x="694.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">them in Styles</text>
+<rect x="796" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="882.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">Offline or old</text><text x="882.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">last forecast with</text><text x="882.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">Retry or Refresh</text>
+<rect x="984" y="516" width="172" height="90" rx="12" fill="#FFFFFF" stroke="#A9AAB2" stroke-width="1.5" stroke-dasharray="5 4"/><text x="1070.0" y="547.0" text-anchor="middle" class="ft" fill="#1F2024">Evening</text><text x="1070.0" y="567.0" text-anchor="middle" class="fs" fill="#62646C">after 6 PM: Tonight,</text><text x="1070.0" y="583.0" text-anchor="middle" class="fs" fill="#62646C">then tomorrow</text>
+</svg>
+</div>
+<p class="flow-hint">Swipe sideways to see the whole flow.</p>
+</section>
 <section class="band proto" id="kion-wireframes" style="background:#F4F5F7">
 <div class="pwrap">
 <div>
