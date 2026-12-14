@@ -307,7 +307,7 @@ lunch:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M8 9V6.5a4 4 0 
 fan:'<path d="M12 12c0-5 2-8 5-8 2 0 3 1.5 3 3 0 3-4 5-8 5zM12 12c-5 0-8-2-8-5 0-2 1.5-3 3-3 3 0 5 4 5 8zM12 12v9"/>'};
 const svg=(k,size=30,stroke)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${stroke?S.replace('#1F2024',stroke):S} aria-hidden="true">${IC[k]||IC.bottle}</svg>`;
 IC.facecover=IC.mask;IC.water=IC.bottle;
-const ITEM={umbrella:'Umbrella',sunumbrella:'Sun umbrella',sunglasses:'Sunglasses',scarf:'Scarf',gloves:'Gloves',beanie:'Beanie',leggings:'Thermal leggings',facecover:'Face cover',water:'Water',boots:'Waterproof shoes',hat:'Hat',sunscreen:'Sunscreen'};
+const ITEM={umbrella:'Umbrella',sunumbrella:'Sun umbrella',sunglasses:'Sunglasses',scarf:'Scarf',gloves:'Gloves',beanie:'Beanie',leggings:'Thermal leggings',facecover:'Face cover',water:'Water',boots:'Waterproof sneakers',hat:'Hat',sunscreen:'Sunscreen'};
 const PICK=[['bottle','Bottle'],['hat','Hat'],['sunscreen','Sunscreen'],['mask','Mask'],['towel','Towel'],['warmer','Warmer'],['tote','Eco bag'],['battery','Charger'],['keys','Keys'],['card','Pass'],['lunch','Lunch'],['fan','Fan']];
 const RULE={daily:'Every day',hot:'Hot or sunny days',cold:'Cold days',rain:'Rainy days',today:'Only today'};
 const CITIES=[['Tokyo','Japan',35.68,139.69],['Osaka','Japan',34.69,135.5],['Kyoto','Japan',35.01,135.77],['Sapporo','Japan',43.06,141.35],['Fukuoka','Japan',33.59,130.4],['Naha','Japan',26.21,127.68],['Manila','Philippines',14.6,120.98],['Cebu','Philippines',10.32,123.89],['Seoul','South Korea',37.57,126.98],['Taipei','Taiwan',25.03,121.57],['Singapore','Singapore',1.35,103.82],['London','United Kingdom',51.51,-.13],['New York','United States',40.71,-74.01]];
@@ -385,7 +385,7 @@ const wet=hs.some(isWet),heavy=hs.some(x=>x.c==='heavy'),snow=hs.some(x=>x.c==='
 const rainy=heavy||hs.filter(x=>x.c==='rain'||x.c==='heavy').length>=4;
 const dh=hs.filter(x=>x.h>=7&&x.h<=20),mmMax=Math.max(0,...dh.map(x=>x.mm||0)),mmSum=dh.reduce((a,x)=>a+(x.mm||0),0),gMax=Math.max(0,...dh.map(x=>x.g||0));
 const rainHrs=dh.filter(x=>x.c==='rain'||x.c==='heavy').length;
-const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=40)||mmMax>=20||(gMax>=55&&rainHrs>=1);
+const bootsL=snow||mmMax>=10||mmSum>=20,shoesL=!bootsL&&(rainHrs>=1||mmMax>=3||mmSum>=8),coatL=(rainHrs>=3&&gMax>=40)||mmMax>=20||(gMax>=55&&rainHrs>=1);
 const gw=dh.filter(x=>(x.g||0)>=25),wind=gMax>=25?{lvl:gMax>=55?'very':gMax>=40?'windy':'breezy',g:gMax,s:gw[0].h,e:gw[gw.length-1].h+1}:null;
 const pw=snow?'snow':(rainHrs>=1&&gMax>=55)?'storm':coatL||bootsL||rainy?'rain':(windy||gMax>=40)?'windy':(bandOf(f)==='hot'&&sunny)?'sun':'clear';
 // extremes: very cold below −10° feels-like, extreme below −25° (after your cold setting)
@@ -429,7 +429,7 @@ const top=snow?'snow':heavy||wet?'rain':windy?'wind':sunny?'sun':'cloud';
 wear=[...new Set(wear)].slice(0,5);
 const putFoot=v=>{const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=v;else if(wear.length<5)wear.push(v);else wear[4]=v;wear=[...new Set(wear)]};
 const hotDay=bandOf(f)==='hot';
-if(shoesL||(bootsL&&hotDay))putFoot(hotDay?'Waterproof sandals':'Waterproof shoes');
+if(shoesL||(bootsL&&hotDay))putFoot(hotDay?'Waterproof sandals':'Waterproof sneakers');
 if(wind&&wind.lvl==='very'&&coatL){const u=it.indexOf('umbrella');if(u>=0)it.splice(u,1)}
 if(bootsL&&!hotDay){if(rFoot.length){const fi=wear.findIndex(x=>FOOT.test(x));if(fi>=0)wear[fi]=rFoot[0];else if(wear.length<5)wear.push(rFoot[0]);else wear[4]=rFoot[0];wear=[...new Set(wear)]}else it.push('boots')}
 const base=wear.slice();
@@ -484,7 +484,7 @@ open(nameOf(k),`<div class="ihead"><span class="ic">${svg(iconOf(k),28)}</span><
 <div class="btnrow">${today?`<button type="button" class="big ghost" id="iOff">Not needed today</button>`:''}${mine?`<button type="button" class="big ghost" id="iEdit">Edit my list</button>`:''}</div>`,()=>{
 if($('iOff'))$('iOff').onclick=()=>{st.off[k]=true;store.set('off2',st.off);close();render();toast(`${nameOf(k)} hidden for today`,()=>{delete st.off[k];store.set('off2',st.off);render()})};
 if($('iEdit'))$('iEdit').onclick=()=>{close();openEdit()}})}
-const WHYW=[[/down jacket/i,pl=>pl.top==='snow'?'Snow today: a down jacket keeps you warm and dry.':`It feels ${fmtT(pl.f0)}: a wool coat isn't warm enough.`],[/insulated boots/i,()=>'Very cold: insulated boots keep your feet warm.'],[/insulated trousers/i,()=>'Extreme cold: jeans let the cold straight through.'],[/waterproof|rain boot/i,pl=>'Heavy rain today: ordinary shoes will soak through.'],[/raincoat/i,()=>'Long rain with wind today: a raincoat beats an umbrella.'],[/windbreaker/i,()=>'Windy today: a windbreaker blocks the gusts.']];
+const WHYW=[[/down jacket/i,pl=>pl.top==='snow'?'Snow today: a down jacket keeps you warm and dry.':`It feels ${fmtT(pl.f0)}: a wool coat isn't warm enough.`],[/insulated boots/i,()=>'Very cold: insulated boots keep your feet warm.'],[/insulated trousers/i,()=>'Extreme cold: jeans let the cold straight through.'],[/waterproof sneakers/i,()=>'Rain today: waterproof sneakers keep your feet dry.'],[/waterproof|rain boot/i,pl=>'Heavy rain today: ordinary shoes will soak through.'],[/raincoat/i,()=>'Long rain with wind today: a raincoat beats an umbrella.'],[/windbreaker/i,()=>'Windy today: a windbreaker blocks the gusts.']];
 function wearSheet(i){const pl=plan(),w=pl.wear[i],sp=WHYW.find(([re])=>re.test(w)),bl=(BANDS.find(b=>b[0]===pl.band)||[,''])[1];
 const lines=[sp?sp[1](pl):'',`Picked from your ${bl} clothes (feels-like ${rng(pl.band)}). Today feels ${fmtT(pl.f0)}${st.feel==='normal'?'':st.feel==='cold'?', and you get cold easily':', and you run warm'}.`].filter(Boolean);
 open(w,`${lines.map(l=>`<p class="why">${esc(l)}</p>`).join('')}<div class="btnrow">${dsel===0?`<button type="button" class="big" id="wSwap">Swap for today</button>`:''}<button type="button" class="big ghost" id="wStyles">Edit my clothes</button></div>`,()=>{
