@@ -218,8 +218,8 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .ticks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.ticks li{padding-left:24px;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:#1E6E72;font-weight:800}
 .plan-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px}.plan-amt{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.plan-amt small{font-size:14px;font-weight:600;color:var(--mute)}
 .plan-row{margin:0 0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips button{min-height:44px;padding:0 16px;border:1.5px solid #D5D6DE;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
-.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}.chips button.locked{color:#8A8C96}.chips button.locked[aria-pressed=true]{background:#fff;color:var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pick button{min-height:44px;padding:0 16px;border:1.5px solid #D5D6DE;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.up-t{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.up-t img{width:100%;height:110px;object-fit:contain;background:#EEF0F4;border-radius:10px}.up-t b{font-size:12px;line-height:1.25}.up-t div{display:flex;gap:4px}.up-t button{flex:1;min-height:36px;border:1.5px solid #D5D6DE;border-radius:18px;background:#fff;font-size:12px;font-weight:700}.up-t button.x{flex:0 0 36px}
 .ch-prev{display:grid;place-items:center;height:200px;border-radius:18px;background:#EEF0F4;overflow:hidden}.ch-prev img{height:190px;width:auto}
 #savedC li.sc{display:flex;align-items:center}#savedC li.sc>button:first-child{flex:1}#savedC .rm{width:44px;height:44px;border:0;background:none;font-size:18px;color:#71727A}
@@ -832,7 +832,7 @@ function wireSaved(reopen){const s=$('saveCity');if(s)s.onclick=()=>{if(!isPlus(
 $('savedC').onclick=e=>{const a=e.target.closest('[data-sc]'),r=e.target.closest('[data-rm]');if(r){st.cities.splice(+r.dataset.rm,1);store.set('cities',st.cities);reopen();return}
 if(a){st.place={...st.cities[+a.dataset.sc]};store.set('place',st.place);close();load()}};$('travelBtn').onclick=()=>isPlus()?openTrip():plusPrompt('Travel mode')}
 function openTrip(){const t=st.trip,today=iso(new Date());const opts=st.cities.length?st.cities:[st.place];
-open('Travel mode',`<p class="why" style="font-size:14px">On these days Kion uses your trip city, then switches back.</p><p class="lab">WHERE</p><div class="chips" id="tCity">${opts.map((c,i)=>`<button type="button" data-ti="${i}" aria-pressed="${t?sameCity(t.city,c):i===0}">${esc(c.name)}</button>`).join('')}</div><p class="muted" style="margin:6px 4px 0">Save the city first in Your location to see it here.</p>
+open('Travel mode',`<p class="why" style="font-size:14px">On these days Kion uses your trip city, then switches back.</p><p class="lab">WHERE</p><div class="pick" id="tCity">${opts.map((c,i)=>`<button type="button" data-ti="${i}" aria-pressed="${t?sameCity(t.city,c):i===0}">${esc(c.name)}</button>`).join('')}</div><p class="muted" style="margin:6px 4px 0">Save the city first in Your location to see it here.</p>
 <p class="lab">WHEN</p><div class="btnrow" style="margin-top:4px"><label class="field" style="flex:1"><input type="date" id="tFrom" value="${t?t.from:today}" aria-label="From"></label><label class="field" style="flex:1"><input type="date" id="tTo" value="${t?t.to:today}" aria-label="To"></label></div>
 <div class="btnrow"><button type="button" class="big" id="tSave">Save trip</button>${t?'<button type="button" class="big ghost" id="tDel">Remove trip</button>':''}</div>`,()=>{let ci=t?Math.max(0,opts.findIndex(c=>sameCity(c,t.city))):0;
 $('tCity').onclick=e=>{const b=e.target.closest('[data-ti]');if(!b)return;ci=+b.dataset.ti;$('tCity').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -883,7 +883,7 @@ function notifHTML(){const n=st.notif,perm=('Notification' in window)?Notificati
 return `<p class="why" style="font-size:14px">Get today's look and the top warning as a notification, before you open Kion.</p>
 <div class="row"><b>Morning brief</b>${seg('Morning brief',[['on','On'],['off','Off']],n.on?'on':'off')}</div>
 <label class="row"><b>Time</b><input type="time" id="nTime" value="${n.time}" style="height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></label>
-<p class="lab">DAYS</p><div class="chips" id="nDays">${DAYS.map((d,i)=>`<button type="button" data-nd="${i}" aria-pressed="${n.days.includes(i)}">${d}</button>`).join('')}</div>
+<p class="lab">DAYS</p><div class="pick" id="nDays">${DAYS.map((d,i)=>`<button type="button" data-nd="${i}" aria-pressed="${n.days.includes(i)}">${d}</button>`).join('')}</div>
 ${perm==='denied'?'<p class="muted" style="margin-top:12px">Notifications are blocked for this site. Allow them in your browser settings.</p>':perm==='unsupported'?'<p class="muted" style="margin-top:12px">This browser can\'t show notifications. On iPhone, add Kion to your Home Screen first.</p>':''}
 <button type="button" class="big ghost" id="nTest">Send a test now</button>
 <p class="muted" style="margin-top:10px">Scheduled delivery starts when Kion Plus launches; until then, the test shows what you'll get.</p>`}
@@ -901,7 +901,7 @@ function helpHTML(){return `<p class="lab">QUICK ANSWERS</p><div class="faq-s">
 <details><summary>Why is the forecast different from my phone's?</summary><p>Kion uses Open-Meteo, and in Japan the Japan Meteorological Agency's model. Apps can differ by a few degrees or millimetres.</p></details>
 <details><summary>Where are my settings saved?</summary><p>In this browser. Sign in from the J avatar to sync them across devices.</p></details>
 <details><summary>How do I add Kion to my home screen?</summary><p>iPhone: Share, then Add to Home Screen. Android: Install in the browser menu.</p></details></div>
-<p class="lab">SEND FEEDBACK</p><form id="fbForm">${HP}<div class="chips" id="fbKind">${[['idea','Idea'],['bug','Something broke'],['outfit','Wrong outfit'],['other','Other']].map(([v,l],i)=>`<button type="button" data-fk="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
+<p class="lab">SEND FEEDBACK</p><form id="fbForm">${HP}<div class="pick" id="fbKind">${[['idea','Idea'],['bug','Something broke'],['outfit','Wrong outfit'],['other','Other']].map(([v,l],i)=>`<button type="button" data-fk="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
 <textarea id="fbMsg" required maxlength="2000" rows="4" placeholder="What happened, or what would help?" aria-label="Your feedback"></textarea>
 <label class="field" style="margin-top:8px"><input id="fbEmail" type="email" autocomplete="email" placeholder="Email, if you'd like a reply (optional)" aria-label="Email for a reply" value="${esc(sess&&sess.email||'')}"></label>
 <button type="submit" class="big" id="fbSend">Send feedback</button><p class="muted" id="fbMsgOut" role="status" style="margin:8px 4px 0"></p></form>`}
