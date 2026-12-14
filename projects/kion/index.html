@@ -150,6 +150,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 <div class="track"><div class="bar" id="bar"></div><span class="tick" id="tick"></span><span class="knob" id="knob"></span><input type="range" id="slider" min="0" max="18" step="1" value="0" aria-label="Time of day"></div>
 <div class="hrs" id="hrs"></div>
 <p class="read" id="read" aria-live="polite"></p>
+<div class="ad" id="ad" hidden><span class="ad-tag">Ad</span><p><b>Kion Plus</b> No ads, your own character, more cities.</p><button type="button" id="adGo">Remove ads</button></div>
 <div class="check" id="check" hidden><p>How did today feel in your clothes?</p><div><button type="button" data-v="1">Too cold</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too warm</button></div></div>
 </section>
 
@@ -208,6 +209,20 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .addrow input{flex:1;height:44px;padding:0 12px;border:1.5px solid #D5D6DE;border-radius:12px;font-size:16px}
 .addrow button{height:44px;padding:0 16px;border:0;border-radius:22px;background:#1F2024;color:#fff;font-weight:700}
 .setup{position:absolute;inset:0;z-index:30;overflow:auto;background:#fff;padding:24px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.ad{position:relative;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px dashed #C9CBD3;border-radius:16px;background:#FAFAFC}
+.ad[hidden]{display:none}.ad p{margin:0;flex:1;font-size:13px;line-height:1.35;color:var(--mute)}.ad p b{display:block;color:var(--ink);font-size:14px}
+.ad .ad-tag{position:absolute;top:-8px;left:12px;padding:0 6px;background:#fff;font:700 10px/16px ui-monospace,monospace;letter-spacing:.06em;color:#8A8C96;border-radius:4px}
+.ad button{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.ticks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.ticks li{padding-left:24px;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:#1E6E72;font-weight:800}
+.plan-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px}.plan-amt{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.plan-amt small{font-size:14px;font-weight:600;color:var(--mute)}
+.plan-row{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips button{min-height:44px;padding:0 16px;border:1.5px solid #D5D6DE;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}.chips button.locked{color:#8A8C96}.chips button.locked[aria-pressed=true]{background:#fff;color:var(--ink)}
+.ch-prev{display:grid;place-items:center;height:200px;border-radius:18px;background:#EEF0F4;overflow:hidden}.ch-prev img{height:190px;width:auto}
+#savedC li.sc{display:flex;align-items:center}#savedC li.sc>button:first-child{flex:1}#savedC .rm{width:44px;height:44px;border:0;background:none;font-size:18px;color:#71727A}
+.faq-s details{border-bottom:1px solid var(--line);padding:12px 2px}.faq-s summary{font-weight:700;font-size:15px;cursor:pointer}.faq-s p{margin:8px 0 0;font-size:14px;color:var(--mute);line-height:1.45}
+#fbMsg{width:100%;margin-top:10px;padding:12px 14px;border:1.5px solid #C9CBD3;border-radius:16px;font:16px/1.4 system-ui,sans-serif;resize:vertical;box-sizing:border-box}
+.av.plus{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E6E72}
 .setup[hidden]{display:none}.setup .opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .setup .dots{display:flex;gap:6px}.setup .dots i{width:8px;height:8px;border-radius:4px;background:#D5D6DE}.setup .dots i.on{width:24px;background:#1F2024}
 .setup h2{margin:6px 0 0;font-size:30px;line-height:1.1;font-weight:800}
@@ -622,7 +637,7 @@ cl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.stopPro
 q.addEventListener('input',e=>{const v=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{locFound=allCities().filter(c=>!v||(c.name+' '+c.country).toLowerCase().includes(v.toLowerCase()));
 if(v.length>=2){try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=8&language=en`);const j=await r.json();if(j.results)locFound=j.results.map(x=>({name:x.name,country:[x.admin1,x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude}))}catch(err){}}
 $('clLab').textContent=v?'RESULTS':'POPULAR CITIES';cl.innerHTML=cityRows(locFound,v)},250)})}
-$('locBtn').onclick=()=>{locMode=st.place.name==='Near you'?'geo':'city';open('Your location',locHTML(),()=>wireLoc(()=>{close();load()}));$('q').focus()};
+$('locBtn').onclick=()=>{locMode=st.place.name==='Near you'?'geo':'city';open('Your location',savedHTML()+locHTML(),()=>{wireLoc(()=>{close();load()});wireSaved(()=>$('locBtn').click())})};
 
 // Edit: today's items + your own things to bring
 let draft={icon:'bottle',rule:'daily'};
@@ -662,7 +677,8 @@ toast(`Removed ${gone}`,()=>{st.ward[k].splice(i,0,gone);store.set('ward',st.war
 
 function seg(name,opts,val){return`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`}
 function stepper(id,val){return`<span class="step"><button type="button" data-s="${id}" data-d="-1" aria-label="Lower">−</button><b id="sv-${id}">${val}</b><button type="button" data-s="${id}" data-d="1" aria-label="Higher">+</button></span>`}
-function settingsHTML(){const c=st.cut;return `<div class="row"><b>Temperature</b>${seg('Temperature unit',[['C','°C'],['F','°F']],st.unit)}</div>
+function settingsHTML(){const c=st.cut;return `<button type="button" class="opt plan-row" id="planBtn"><span style="flex:1"><b>${isPlus()?'Kion Plus':'Free plan'}</b><span>${isPlus()?'Manage your plan':'Go Plus: no ads, your character, more cities'}</span></span>›</button>
+<div class="row"><b>Temperature</b>${seg('Temperature unit',[['C','°C'],['F','°F']],st.unit)}</div>
 <div class="row"><b>Show looks for</b>${seg('Look style',[['men','Men'],['women','Women']],st.look)}</div>
 <div class="row"><b>I usually feel</b>${seg('How you feel the cold',[['cold','Cold'],['normal','Normal'],['warm','Warm']],st.feel)}</div>
 <label class="row"><b>Your name</b><input id="nm" type="text" value="${esc(st.name)}" style="width:140px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px"></label>
@@ -673,14 +689,18 @@ function settingsHTML(){const c=st.cut;return `<div class="row"><b>Temperature</
 <div class="row"><span><b>Umbrella from</b><small>chance of rain</small></span>${stepper('rain',st.rainPct+'%')}</div>
 <div class="row"><b>Voice speed</b>${seg('Voice speed',[[.9,'0.9×'],[1,'1×'],[1.15,'1.15×']],st.rate)}</div>
 <div class="row"><span><b>Things to bring</b><small>${st.mine.map(m=>esc(m.name)).join(', ')||'None'}</small></span><button class="done" type="button" id="gb">Edit</button></div>
+<div class="row"><span><b>Morning brief</b><small>${st.notif&&st.notif.on?`On at ${st.notif.time}`:'Off'}${isPlus()?'':' · Plus'}</small></span><button class="done" type="button" id="notifBtn">${isPlus()?'Set up':'See'}</button></div>
 <div class="row"><b>First-run setup</b><button class="done" type="button" id="rerun">Run again</button></div>
-<p class="muted" style="margin-top:14px">Saved in this browser only.</p>`}
+<p class="lab">ABOUT</p>
+<div class="row"><b>Help and feedback</b><button class="done" type="button" id="helpBtn">Open</button></div>
+<div class="row"><b>Privacy and your data</b><button class="done" type="button" id="privBtn">Open</button></div>
+<p class="muted" style="margin-top:14px">${sess?'Synced to your account.':'Saved in this browser only.'}</p>`}
 function wireSettings(){const b=$('sheetBody');
 b.onclick=e=>{const sv=e.target.closest('[data-s]'),sg=e.target.closest('.seg button');
 if(sv){const k=sv.dataset.s,dl=+sv.dataset.d;if(k==='rain'){st.rainPct=Math.max(10,Math.min(90,st.rainPct+dl*10));store.set('rainPct',st.rainPct)}else{const c={...st.cut};c[k]+=dl;if(c.hot>c.mild&&c.mild>c.cool&&c.cool>-20&&c.hot<40){st.cut=c;store.set('cut',c)}}b.innerHTML=settingsHTML();render();return}
 if(sg){const grp=sg.parentElement.getAttribute('aria-label'),v=sg.dataset.v;if(grp==='Temperature unit'){st.unit=v;store.set('unit',v)}else if(grp==='Voice speed'){st.rate=+v;store.set('rate',st.rate)}else if(grp==='Look style'){st.look=v;store.set('look',v)}else{st.feel=v;store.set('feel',v)}b.innerHTML=settingsHTML();render();return}
 if(e.target.id==='rb'){const prev=st.bias;st.bias=0;store.set('bias',0);b.innerHTML=settingsHTML();render();toast('Check-in learning reset',()=>{st.bias=prev;store.set('bias',prev);render();if(!sheet.hidden)b.innerHTML=settingsHTML()})}
-if(e.target.id==='gb')openEdit();if(e.target.id==='rerun'){close();showSetup()}};
+if(e.target.id==='gb')openEdit();const nb=e.target.closest('#planBtn');if(nb){openPlan();return}if(e.target.id==='notifBtn'){openNotif();return}if(e.target.id==='helpBtn'){openHelp();return}if(e.target.id==='privBtn'){openPrivacy();return}if(e.target.id==='rerun'){close();showSetup()}};
 b.oninput=e=>{if(e.target.id==='nm'){st.name=e.target.value.trim()||'there';store.set('name',st.name);render()}}}
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='today')return;
@@ -740,13 +760,125 @@ return `<p class="lab">ACCOUNT · OPTIONAL</p><p class="why" style="font-size:14
 function wireAcct(){const f=$('acForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('acEmail').value.trim(),b=$('acSend'),m=$('acMsg');b.disabled=true;m.textContent='Sending…';try{await sendLink(em);m.textContent=`Check ${em} and open the link on this device. It expires in an hour.`}catch(err){m.textContent=/rate|seconds/i.test(err.message)?'Too many links sent. Wait a minute and try again.':'Could not send the link. Check the address and try again.';b.disabled=false}};
 const o=$('acOut');if(o)o.onclick=async()=>{await signOut();$('acct').innerHTML=acctHTML();wireAcct();toast('Signed out. Your settings stay on this device.')};
 const s=$('acSync');if(s)s.onclick=async()=>{s.disabled=true;await pushSync();$('acct').innerHTML=acctHTML();wireAcct();toast('Synced')}}
+// ===== Plus, ads, saved cities, travel, character, morning brief, help, privacy =====
+// Plus is not on sale yet: isPlus() is false unless the page is opened with ?plus=preview (design review only, nothing stored).
+const PLUS_PREVIEW=/[?&]plus=preview\b/.test(location.search);
+const isPlus=()=>PLUS_PREVIEW;
+const PRICE={m:'$2.99',y:'$19.99'};
+let plusPer='y';
+const PLUS_LIST=['No ads','Customize your character: hair, skin tone, outfit style','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and items','Voice choice and check-in stats'];
+function refreshPlusUI(){const a=$('ad');if(a)a.hidden=isPlus();const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// --- Plus prompt (tapped a Plus feature) ---
+function plusPrompt(feature){open('Kion Plus',`<p class="why"><b>${esc(feature)}</b> is part of Kion Plus.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin-top:10px">From ${PRICE.y} a year or ${PRICE.m} a month, with a 7-day free trial. Today's look, the forecast and every safety warning stay free.</p><div class="btnrow"><button type="button" class="big" id="ppSee">See Plus</button><button type="button" class="big ghost" id="ppNo">Not now</button></div>`,()=>{$('ppSee').onclick=plusPage;$('ppNo').onclick=close})}
+// --- Plus page ---
+function plusHTML(){const y=plusPer==='y';return `<div class="seg" role="group" aria-label="Billing period" style="margin:4px 0 14px"><button type="button" data-per="y" aria-pressed="${y}">Yearly · save 44%</button><button type="button" data-per="m" aria-pressed="${!y}">Monthly</button></div>
+<div class="plan-card"><p class="plan-amt">${y?PRICE.y:PRICE.m}<small>${y?' / year':' / month'}</small></p><p class="muted" style="margin:2px 0 12px">${y?'About $1.67 a month. ':'Billed monthly. '}7-day free trial, cancel anytime.</p><ul class="ticks">${PLUS_LIST.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+${isPlus()?`<button type="button" class="big" id="pTrial">Start 7-day free trial</button><p class="muted" style="margin:8px 4px 0">Preview: no payment is taken.</p>`
+:`<p class="lab">COMING SOON</p><p class="why" style="font-size:14px">Plus isn't on sale yet. Leave your email and we'll tell you when it opens, with the trial.</p><form id="wlForm" style="margin-top:10px"><label class="field"><input id="wlEmail" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${esc(sess&&sess.email||'')}"></label><button type="submit" class="big" id="wlSend">Tell me when Plus opens</button><p class="muted" id="wlMsg" role="status" style="margin:8px 4px 0"></p></form>`}
+<p class="muted" style="margin-top:14px">Free stays free: today's look, the 7-day forecast, the brief and all safety warnings.</p>`}
+function plusPage(){open('Kion Plus',plusHTML(),wirePlus)}
+function wirePlus(){const b=$('sheetBody');b.onclick=e=>{const p=e.target.closest('[data-per]');if(p){plusPer=p.dataset.per;b.innerHTML=plusHTML();wirePlus()}if(e.target.id==='pTrial')welcomePlus()};
+const f=$('wlForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('wlEmail').value.trim(),m=$('wlMsg'),s=$('wlSend');s.disabled=true;m.textContent='Saving…';
+try{const r=await fetch(SB.url+'/rest/v1/kion_waitlist',{method:'POST',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify({email:em,plan:plusPer==='y'?'yearly':'monthly',source:'app'})});if(!r.ok)throw 0;m.textContent=`You're on the list. We'll email ${em} when Plus opens.`}catch(err){m.textContent='Could not save that right now. Try again later.';s.disabled=false}}}
+// --- Welcome to Plus (after checkout) ---
+function welcomePlus(){open('Welcome to Plus',`<p class="why">Your 7-day free trial has started. Ads are gone.</p><p class="lab">TRY THESE FIRST</p>
+<button type="button" class="opt" id="wChar"><span style="flex:1"><b>Make the character yours</b><span>Hair, skin tone and outfit style</span></span>›</button>
+<button type="button" class="opt" id="wCity" style="margin-top:8px"><span style="flex:1"><b>Save your cities</b><span>Home, work, family, or a trip</span></span>›</button>
+<button type="button" class="opt" id="wNotif" style="margin-top:8px"><span style="flex:1"><b>Get the 7 AM brief</b><span>Your look, before you open the app</span></span>›</button>`,()=>{$('wChar').onclick=openChar;$('wCity').onclick=()=>{close();$('locBtn').click()};$('wNotif').onclick=openNotif})}
+// --- Manage plan ---
+function openPlan(){const p=isPlus(),ren=new Date(Date.now()+365*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+open('Your plan',p?`<div class="plan-card"><p class="plan-amt" style="font-size:22px">Kion Plus · Yearly</p><p class="muted" style="margin:4px 0 0">Free trial, then ${PRICE.y} on ${ren}. Renews every year.</p></div><div class="btnrow"><button type="button" class="big ghost" id="mpSwitch">Switch to monthly</button><button type="button" class="big ghost" id="mpCancel">Cancel plan</button></div><p class="muted" style="margin-top:12px">Cancel anytime: you keep Plus until the end of the period you paid for.</p>`
+:`<div class="plan-card"><p class="plan-amt" style="font-size:22px">Free</p><p class="muted" style="margin:4px 0 0">Today's look, the 7-day forecast, the brief and every safety warning, with a small ad.</p></div><button type="button" class="big" id="mpSee">See Kion Plus</button>`,
+()=>{const s=$('mpSee');if(s)s.onclick=plusPage;['mpSwitch','mpCancel'].forEach(id=>{const x=$(id);if(x)x.onclick=()=>toast('Preview only: no real plan to change')})})}
+// --- Saved cities + travel mode (Plus) ---
+st.cities=store.get('cities',[]);st.trip=store.get('trip',null);
+const sameCity=(a,b)=>a&&b&&a.name===b.name&&Math.abs(a.lat-b.lat)<.05;
+function savedHTML(){const cur=st.place;const has=st.cities.some(c=>sameCity(c,cur));const t=st.trip;
+return `<p class="lab" style="margin-top:4px">SAVED CITIES${isPlus()?'':' · PLUS'}</p><ul class="list" id="savedC">${st.cities.map((c,i)=>`<li class="sc"><button type="button" data-sc="${i}"><span>${esc(c.name)}<small>${esc(c.country||'')}</small></span>${sameCity(c,cur)?'✓':''}</button><button type="button" class="rm" data-rm="${i}" aria-label="Remove ${esc(c.name)}">×</button></li>`).join('')}</ul>
+${has||cur.name==='Near you'?'':`<button type="button" class="done" id="saveCity" style="margin:8px 0 0">+ Save ${esc(cur.name)}</button>`}
+<button type="button" class="opt" id="travelBtn" style="margin:12px 0 4px"><span style="flex:1"><b>Travel mode${isPlus()?'':' · Plus'}</b><span>${t?`${esc(t.city.name)}, ${t.from} to ${t.to}`:'Switch city automatically on the days you travel'}</span></span>›</button>`}
+function wireSaved(reopen){const s=$('saveCity');if(s)s.onclick=()=>{if(!isPlus()&&st.cities.length>=1){plusPrompt('Saving more than one city');return}st.cities.push({...st.place});store.set('cities',st.cities);reopen()};
+$('savedC').onclick=e=>{const a=e.target.closest('[data-sc]'),r=e.target.closest('[data-rm]');if(r){st.cities.splice(+r.dataset.rm,1);store.set('cities',st.cities);reopen();return}
+if(a){st.place={...st.cities[+a.dataset.sc]};store.set('place',st.place);close();load()}};$('travelBtn').onclick=()=>isPlus()?openTrip():plusPrompt('Travel mode')}
+function openTrip(){const t=st.trip,today=iso(new Date());const opts=st.cities.length?st.cities:[st.place];
+open('Travel mode',`<p class="why" style="font-size:14px">On these days Kion uses your trip city, then switches back.</p><p class="lab">WHERE</p><div class="chips" id="tCity">${opts.map((c,i)=>`<button type="button" data-ti="${i}" aria-pressed="${t?sameCity(t.city,c):i===0}">${esc(c.name)}</button>`).join('')}</div><p class="muted" style="margin:6px 4px 0">Save the city first in Your location to see it here.</p>
+<p class="lab">WHEN</p><div class="btnrow" style="margin-top:4px"><label class="field" style="flex:1"><input type="date" id="tFrom" value="${t?t.from:today}" aria-label="From"></label><label class="field" style="flex:1"><input type="date" id="tTo" value="${t?t.to:today}" aria-label="To"></label></div>
+<div class="btnrow"><button type="button" class="big" id="tSave">Save trip</button>${t?'<button type="button" class="big ghost" id="tDel">Remove trip</button>':''}</div>`,()=>{let ci=t?Math.max(0,opts.findIndex(c=>sameCity(c,t.city))):0;
+$('tCity').onclick=e=>{const b=e.target.closest('[data-ti]');if(!b)return;ci=+b.dataset.ti;$('tCity').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('tSave').onclick=()=>{const from=$('tFrom').value,to=$('tTo').value;if(!from||!to||to<from){toast('Pick an end date on or after the start');return}st.trip={city:{...opts[ci]},from,to,home:st.trip&&st.trip.home||{...st.place}};store.set('trip',st.trip);close();applyTrip(true);toast(`Trip saved: ${opts[ci].name}`)};
+const d=$('tDel');if(d)d.onclick=()=>{const h=st.trip.home;st.trip=null;store.set('trip',null);if(h){st.place=h;store.set('place',h)}close();load()}})}
+function applyTrip(reload){const t=st.trip;if(!t)return;const today=iso(new Date());
+if(today>t.to){if(t.home){st.place=t.home;store.set('place',t.home)}st.trip=null;store.set('trip',null);if(reload)load();return}
+if(today>=t.from&&!sameCity(st.place,t.city)){st.place={...t.city};store.set('place',st.place);if(reload)load()}}
+// --- Character editor ---
+st.char=store.get('char',{hair:'short',skin:'medium',style:'classic'});
+const CH={hair:[['short','Short'],['long','Long'],['curly','Curly'],['tied','Tied back']],skin:[['light','Light'],['medium','Medium'],['tan','Tan'],['deep','Deep']],style:[['classic','Classic'],['casual','Casual'],['sporty','Sporty'],['smart','Smart']]};
+function charHTML(){const chips=(k,lab)=>`<p class="lab">${lab}${isPlus()?'':' · PLUS'}</p><div class="chips" data-ck="${k}">${CH[k].map(([v,l])=>`<button type="button" data-cv="${v}" aria-pressed="${st.char[k]===v}"${isPlus()?'':' class="locked"'}>${l}</button>`).join('')}</div>`;
+return `<div class="ch-prev"><img src="${$('who').getAttribute('src')}" alt="Preview of today's look"></div><p class="lab">LOOKS FOR</p>${seg('Look style',[['men','Men'],['women','Women']],st.look)}${chips('hair','HAIR')}${chips('skin','SKIN TONE')}${chips('style','OUTFIT STYLE')}<p class="muted" style="margin-top:12px">New illustrations for hair, skin tone and outfit style are being drawn; your picks apply as they arrive.</p>`}
+function openChar(){open('Your character',charHTML(),wireChar)}
+function wireChar(){const b=$('sheetBody');b.onclick=e=>{const g=e.target.closest('.seg button');if(g){st.look=g.dataset.v;store.set('look',st.look);render();b.innerHTML=charHTML();return}
+const c=e.target.closest('[data-cv]');if(!c)return;if(!isPlus()){plusPrompt('Customizing your character');return}const k=c.parentElement.dataset.ck;st.char={...st.char,[k]:c.dataset.cv};store.set('char',st.char);b.innerHTML=charHTML()}}
+// --- Morning brief notification (Plus) ---
+st.notif=store.get('notif',{on:false,time:'07:00',days:[1,2,3,4,5]});
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function notifHTML(){const n=st.notif,perm=('Notification' in window)?Notification.permission:'unsupported';
+return `<p class="why" style="font-size:14px">Get today's look and the top warning as a notification, before you open Kion.</p>
+<div class="row"><b>Morning brief</b>${seg('Morning brief',[['on','On'],['off','Off']],n.on?'on':'off')}</div>
+<label class="row"><b>Time</b><input type="time" id="nTime" value="${n.time}" style="height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></label>
+<p class="lab">DAYS</p><div class="chips" id="nDays">${DAYS.map((d,i)=>`<button type="button" data-nd="${i}" aria-pressed="${n.days.includes(i)}">${d}</button>`).join('')}</div>
+${perm==='denied'?'<p class="muted" style="margin-top:12px">Notifications are blocked for this site. Allow them in your browser settings.</p>':perm==='unsupported'?'<p class="muted" style="margin-top:12px">This browser can\'t show notifications. On iPhone, add Kion to your Home Screen first.</p>':''}
+<button type="button" class="big ghost" id="nTest">Send a test now</button>
+<p class="muted" style="margin-top:10px">Scheduled delivery starts when Kion Plus launches; until then, the test shows what you'll get.</p>`}
+function openNotif(){if(!isPlus()){plusPrompt('The 7 AM morning brief');return}open('Morning brief',notifHTML(),wireNotif)}
+async function askNotif(){if(!('Notification' in window))return false;if(Notification.permission==='granted')return true;return(await Notification.requestPermission())==='granted'}
+function wireNotif(){const b=$('sheetBody');const save=()=>{store.set('notif',st.notif)};
+b.onclick=async e=>{const g=e.target.closest('.seg button');if(g){if(g.dataset.v==='on'&&!(await askNotif())){toast('Notifications not allowed');b.innerHTML=notifHTML();return}st.notif={...st.notif,on:g.dataset.v==='on'};save();b.innerHTML=notifHTML();return}
+const d=e.target.closest('[data-nd]');if(d){const i=+d.dataset.nd,ds=new Set(st.notif.days);ds.has(i)?ds.delete(i):ds.add(i);st.notif={...st.notif,days:[...ds].sort()};save();b.innerHTML=notifHTML();return}
+if(e.target.id==='nTest'){if(!(await askNotif())){toast('Notifications not allowed');b.innerHTML=notifHTML();return}const body=($('wear').textContent||'').replace(/\s+/g,' ').trim();const opt={body:body||'Open Kion for today\'s look',icon:'icons/icon-192.png',tag:'kion-brief'};
+try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();r?r.showNotification(`${st.place.name}: ${$('tNow')?$('tNow').textContent:''} today`,opt):new Notification('Kion morning brief',opt)}catch(err){toast('Could not show a test notification')}}};
+b.onchange=e=>{if(e.target.id==='nTime'){st.notif={...st.notif,time:e.target.value||'07:00'};save()}}}
+// --- Help and feedback ---
+function helpHTML(){return `<p class="lab">QUICK ANSWERS</p><div class="faq-s">
+<details><summary>Why this outfit?</summary><p>Kion uses how warm it will feel (wind and humidity included), your cold setting and your check-ins. Tap any piece on the Wear line to see why.</p></details>
+<details><summary>Why is the forecast different from my phone's?</summary><p>Kion uses Open-Meteo, and in Japan the Japan Meteorological Agency's model. Apps can differ by a few degrees or millimetres.</p></details>
+<details><summary>Where are my settings saved?</summary><p>In this browser. Sign in from the J avatar to sync them across devices.</p></details>
+<details><summary>How do I add Kion to my home screen?</summary><p>iPhone: Share, then Add to Home Screen. Android: Install in the browser menu.</p></details></div>
+<p class="lab">SEND FEEDBACK</p><form id="fbForm"><div class="chips" id="fbKind">${[['idea','Idea'],['bug','Something broke'],['outfit','Wrong outfit'],['other','Other']].map(([v,l],i)=>`<button type="button" data-fk="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
+<textarea id="fbMsg" required maxlength="2000" rows="4" placeholder="What happened, or what would help?" aria-label="Your feedback"></textarea>
+<label class="field" style="margin-top:8px"><input id="fbEmail" type="email" autocomplete="email" placeholder="Email, if you'd like a reply (optional)" aria-label="Email for a reply" value="${esc(sess&&sess.email||'')}"></label>
+<button type="submit" class="big" id="fbSend">Send feedback</button><p class="muted" id="fbMsgOut" role="status" style="margin:8px 4px 0"></p></form>`}
+function openHelp(){open('Help and feedback',helpHTML(),()=>{let kind='idea';$('fbKind').onclick=e=>{const b=e.target.closest('[data-fk]');if(!b)return;kind=b.dataset.fk;$('fbKind').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('fbForm').onsubmit=async e=>{e.preventDefault();const s=$('fbSend'),o=$('fbMsgOut'),msg=$('fbMsg').value.trim();if(!msg)return;s.disabled=true;o.textContent='Sending…';const t=await sbToken();
+try{const r=await fetch(SB.url+'/rest/v1/kion_feedback',{method:'POST',headers:{...sbH(t),'Prefer':'return=minimal'},body:JSON.stringify({kind,message:msg,email:$('fbEmail').value.trim()||null,app_info:{city:st.place.name,look:st.look,ua:navigator.userAgent.slice(0,160),w:innerWidth}})});if(!r.ok)throw 0;o.textContent='Thanks, we read every message.';$('fbMsg').value=''}catch(err){o.textContent='Could not send right now. Try again later.'}s.disabled=false}})}
+// --- Privacy, export, delete account ---
+function openPrivacy(){open('Privacy',`<p class="why" style="font-size:14px"><b>Without an account</b>, your city, clothes and settings are saved only in this browser. Nothing about you is sent to Kion.</p>
+<p class="why" style="font-size:14px"><b>With an account</b>, we store your email and a copy of those settings (Supabase, Tokyo region) so they sync across your devices. Only you can read them.</p>
+<p class="why" style="font-size:14px"><b>Weather</b> comes from Open-Meteo: it receives your city's coordinates, not who you are. <b>Location</b> is used only to find your city, if you allow it.</p>
+<p class="why" style="font-size:14px"><b>Feedback</b> you send is stored with the email you give, if any. <b>Ads</b> on the free plan are Kion's own for now; no ad network or tracking.</p>
+<p class="why" style="font-size:14px">We don't sell your data. Questions: use Help and feedback.</p>
+<p class="lab">YOUR DATA</p><div class="btnrow" style="margin-top:4px"><button type="button" class="big ghost" id="pvExport">Download my data</button>${sess?'<button type="button" class="big ghost" id="pvDelete" style="color:#B3261E">Delete account</button>':''}</div>`,()=>{
+$('pvExport').onclick=()=>{const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),account:sess?sess.email:null,data:localData()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kion-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const d=$('pvDelete');if(d)d.onclick=openDelete})}
+function openDelete(){open('Delete account',`<p class="why">This deletes your Kion account and the synced copy of your settings. It can't be undone.</p><p class="why" style="font-size:14px">This device keeps its settings, and you can keep using Kion without an account.</p>
+<label class="field" style="margin-top:12px"><input id="dlType" type="text" autocomplete="off" placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm"></label>
+<div class="btnrow"><button type="button" class="big" id="dlGo" disabled style="background:#B3261E">Delete my account</button><button type="button" class="big ghost" id="dlNo">Keep it</button></div><p class="muted" id="dlMsg" role="status" style="margin:8px 4px 0"></p>`,()=>{
+$('dlType').oninput=e=>{$('dlGo').disabled=e.target.value.trim().toUpperCase()!=='DELETE'};$('dlNo').onclick=close;
+$('dlGo').onclick=async()=>{const g=$('dlGo'),m=$('dlMsg');g.disabled=true;m.textContent='Deleting…';const t=await sbToken();
+try{const r=await fetch(SB.url+'/rest/v1/rpc/delete_me',{method:'POST',headers:sbH(t),body:'{}'});if(!r.ok)throw 0;sess=null;localStorage.removeItem('mb:session');localStorage.removeItem('mb:syncAt');close();toast('Account deleted. Your settings stay on this device.')}catch(err){m.textContent='Could not delete right now. Try again later.';g.disabled=false}}})}
+
+// wiring
+$('adGo').onclick=plusPage;
+if(st.trip){const p0=st.place.name;applyTrip(false);if(st.place.name!==p0)load()}
+refreshPlusUI();if(PLUS_PREVIEW)setTimeout(()=>toast('Plus preview: nothing is charged'),900);
 // You: name, where your data lives, quick links
 function youHTML(){return `<label class="search" style="margin-top:4px"><input id="nmYou" type="text" value="${esc(st.name)}" aria-label="Your name" placeholder="Your name" autocomplete="given-name"></label>
 <p class="muted" style="margin:6px 4px 0">Used in your greeting and spoken brief.</p>
 <div id="acct">${acctHTML()}</div>
-<div class="btnrow"><button type="button" class="big ghost" id="youStyles">My clothes</button><button type="button" class="big ghost" id="youSet">Settings</button></div>`}
+<div class="btnrow"><button type="button" class="big ghost" id="youChar">Your character</button><button type="button" class="big ghost" id="youPriv">Privacy</button></div>
+<div class="btnrow" style="margin-top:8px"><button type="button" class="big ghost" id="youStyles">My clothes</button><button type="button" class="big ghost" id="youSet">Settings</button></div>`}
 $('av').onclick=()=>open('You',youHTML(),()=>{const n=$('nmYou');n.oninput=()=>{st.name=n.value.trim()||'there';store.set('name',st.name);render()};
-wireAcct();$('youStyles').onclick=()=>{close();openStyles()};$('youSet').onclick=()=>{close();open('Settings',settingsHTML(),wireSettings)}});
+wireAcct();$('youChar').onclick=openChar;$('youPriv').onclick=openPrivacy;$('youStyles').onclick=()=>{close();openStyles()};$('youSet').onclick=()=>{close();open('Settings',settingsHTML(),wireSettings)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){e.preventDefault();close()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W&&(!W.at||Date.now()-W.at>30*6e4))load()});addEventListener('online',()=>{if(offline)load()});
 }
