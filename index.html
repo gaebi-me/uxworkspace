@@ -245,12 +245,12 @@ body.casing #home,body.casing .hero{display:none}
 </div>
 </section>
 <section class="looks" aria-label="Six looks from one system">
-<figure style="background:#3F4FA3"><img src="/projects/kion/img/winter.webp" alt="Winter look: wool coat, beanie and scarf"><figcaption class="cap" style="color:#fff">Cold</figcaption></figure>
-<figure style="background:#D6EEF2"><img src="/projects/kion/img/spring.webp" alt="Mild look: cardigan and chinos"><figcaption class="cap">Mild</figcaption></figure>
-<figure style="background:#8FD3CF"><img src="/projects/kion/img/hot-sun.webp" alt="Hot look: tee, shorts, cap and sunglasses"><figcaption class="cap">Hot</figcaption></figure>
-<figure style="background:#F2B27A"><img src="/projects/kion/img/autumn.webp" alt="Cool look: sherpa jacket and jeans"><figcaption class="cap">Cool</figcaption></figure>
-<figure style="background:#9DB0BF"><img src="/projects/kion/img/mild-rain.webp" alt="Rain look: light jacket and umbrella" style="scale:1.13;transform-origin:50% 100%"><figcaption class="cap">Rain</figcaption></figure>
-<figure style="background:#E8A04E"><img src="/projects/kion/img/mild-windy.webp" alt="Wind look: windbreaker and chinos"><figcaption class="cap">Wind</figcaption></figure>
+<figure style="background:#3F4FA3"><img src="/projects/kion/img/winter.webp?v=3" alt="Winter look: wool coat, beanie and scarf"><figcaption class="cap" style="color:#fff">Cold</figcaption></figure>
+<figure style="background:#D6EEF2"><img src="/projects/kion/img/spring.webp?v=3" alt="Mild look: cardigan and chinos"><figcaption class="cap">Mild</figcaption></figure>
+<figure style="background:#8FD3CF"><img src="/projects/kion/img/hot-sun.webp?v=3" alt="Hot look: tee, shorts, cap and sunglasses"><figcaption class="cap">Hot</figcaption></figure>
+<figure style="background:#F2B27A"><img src="/projects/kion/img/autumn.webp?v=3" alt="Cool look: sherpa jacket and jeans"><figcaption class="cap">Cool</figcaption></figure>
+<figure style="background:#9DB0BF"><img src="/projects/kion/img/mild-rain.webp?v=3" alt="Rain look: light jacket and umbrella" style="scale:1.13;transform-origin:50% 100%"><figcaption class="cap">Rain</figcaption></figure>
+<figure style="background:#E8A04E"><img src="/projects/kion/img/mild-windy.webp?v=3" alt="Wind look: windbreaker and chinos"><figcaption class="cap">Wind</figcaption></figure>
 </section>
 <section class="band block" id="kion-looks">
 <p class="cap" style="color:var(--mute)">Illustration system</p>
@@ -298,7 +298,7 @@ body.casing #home,body.casing .hero{display:none}
 @media(prefers-reduced-motion:reduce){.pg-art img,.pg-new,.pg-bar i{transition:none}}
 </style>
 <div class="pg" id="pg">
-<div class="pg-art" id="pgArt"><img id="pgImg" src="/projects/kion/img/spring.webp" alt=""><div class="pg-badge"><b id="pgT">18°</b><span id="pgBand">Mild</span></div><span class="pg-new" id="pgNew" aria-hidden="true">New look found</span><button type="button" class="pg-share" id="pgShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share my look</button></div><div class="pg-toast" id="pgToast" role="status"><span id="pgToastT"></span><a id="pgToastA" href="#" download="kion-look.png">Save image</a></div>
+<div class="pg-art" id="pgArt"><img id="pgImg" src="/projects/kion/img/spring.webp?v=3" alt=""><div class="pg-badge"><b id="pgT">18°</b><span id="pgBand">Mild</span></div><span class="pg-new" id="pgNew" aria-hidden="true">New look found</span><button type="button" class="pg-share" id="pgShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share my look</button></div><div class="pg-toast" id="pgToast" role="status"><span id="pgToastT"></span><a id="pgToastA" href="#" download="kion-look.png">Save image</a></div>
 <div class="pg-ctl">
 <div><div class="lb"><span>Weather</span><button type="button" class="pg-luck" id="pgLuck">Surprise me</button></div><div class="seg" id="pgWx"><button type="button" data-v="sunny" aria-pressed="false">Sunny</button><button type="button" data-v="cloudy" aria-pressed="true">Cloudy</button><button type="button" data-v="windy" aria-pressed="false">Windy</button><button type="button" data-v="rain" aria-pressed="false">Rain</button><button type="button" data-v="storm" aria-pressed="false">Storm</button><button type="button" data-v="snow" aria-pressed="false">Snow</button></div></div>
 <div><div class="lb"><span>Feels like</span><output id="pgTv" for="pgTemp">18°</output></div>
@@ -339,7 +339,7 @@ const lab=(b,a,z)=>b==='xcold'?'≤'+(z-1):b==='heat'?a+'+':''+a;
 $('pgScale').innerHTML=seg.map(([b,a,z])=>`<i style="flex-basis:${pct(z)-pct(a)}%;background:${COL[b]}"></i>`).join('');
 $('pgTicks').innerHTML=seg.map(([b,a,z])=>`<span style="flex-basis:${pct(z)-pct(a)}%" title="${NAME[b]}">${SHORT[b]}<small>${lab(b,a,z).replace(/-/g,'−')}°</small></span>`).join('')}
 $('pgTotal').textContent=N;
-$('pgDex').innerHTML=LOOKS.map(f=>`<button type="button" role="listitem" data-f="${f}"><img src="/projects/kion/img/${f}.webp" alt="" loading="lazy"></button>`).join('');
+$('pgDex').innerHTML=LOOKS.map(f=>`<button type="button" role="listitem" data-f="${f}"><img src="/projects/kion/img/${f}.webp?v=3" alt="" loading="lazy"></button>`).join('');
 function dex(){const n=found.size;$('pgCount').textContent=n===N?`All ${N} found`:`${n} of ${N} found`;$('pgBar').style.width=(n/N*100)+'%';
 $('pgDex').querySelectorAll('button').forEach(b=>{const f=b.dataset.f,ok=found.has(f);b.classList.toggle('lock',!ok);b.classList.toggle('cur',f===cur);b.setAttribute('aria-label',ok?cap[f]:'Not found yet')});
 $('pgDoneT').innerHTML=n===N?`You found every look.<span>Now let Kion pick the right one from your city's forecast each morning.</span>`:`Want the right look for tomorrow?<span>Kion picks it from your city's forecast every morning.</span>`}
@@ -347,7 +347,7 @@ let newT;
 function draw(){const b=band(),c=cuts();
 const ab=artBand(b),k=b==='vcold'||b==='xcold'?'very-cold':wx==='snow'?'snow':ab+'-'+(wx==='sunny'?(ab==='hot'?'sun':'clear'):wx==='cloudy'?'clear':wx),f=ART[k];
 const img=$('pgImg');
-if(f!==cur){img.classList.add('swap');const nx=new Image();nx.src='/projects/kion/img/'+f+'.webp';const show=()=>{img.src=nx.src;img.alt=cap[f]||'';requestAnimationFrame(()=>img.classList.remove('swap'))};nx.decode?nx.decode().then(show,show):show()}
+if(f!==cur){img.classList.add('swap');const nx=new Image();nx.src='/projects/kion/img/'+f+'.webp?v=3';const show=()=>{img.src=nx.src;img.alt=cap[f]||'';requestAnimationFrame(()=>img.classList.remove('swap'))};nx.decode?nx.decode().then(show,show):show()}
 if(cur&&!found.has(f)){$('pgNew').classList.add('on');clearTimeout(newT);newT=setTimeout(()=>$('pgNew').classList.remove('on'),1400)}
 cur=f;found.add(f);try{localStorage.setItem('kion-found',JSON.stringify([...found]))}catch(e){}
 $('pgArt').style.background=BG[wx];$('pgT').textContent=String(t).replace('-','−')+'°';$('pgTv').textContent=String(t).replace('-','−')+'°';$('pgTemp').value=t;$('pgBand').textContent=wx==='snow'?'Snow':NAME[b]+' · '+$('pgWx').querySelector('[aria-pressed=true]').textContent;
@@ -368,7 +368,7 @@ const shareUrl=()=>`${location.origin}/?look=${cur}&t=${t}${feel==='normal'?'':'
 const shareText=()=>{const w=$('pgWx').querySelector('[aria-pressed=true]').textContent.toLowerCase();return wx==='snow'?`My look for a snowy day, picked by Kion. Can you find all ${N}?`:`My look for ${t}° and ${w}, picked by Kion. Can you find all ${N}?`};
 async function card(){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
 x.fillStyle=BG[wx];x.fillRect(0,0,W,H);
-const im=new Image();im.src='/projects/kion/img/'+cur+'.webp';await im.decode();const ih=H*.68,iw=im.width*ih/im.height;
+const im=new Image();im.src='/projects/kion/img/'+cur+'.webp?v=3';await im.decode();const ih=H*.68,iw=im.width*ih/im.height;
 x.save();x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=40;x.shadowOffsetY=24;x.drawImage(im,(W-iw)/2,H-ih-150,iw,ih);x.restore();
 const r=(X,Y,w,h,rad)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rad):x.rect(X,Y,w,h)};
 x.fillStyle='#1F2024';r(64,64,330,190,40);x.fill();x.fillStyle='#fff';x.font='600 104px Satoshi, system-ui, sans-serif';x.fillText(t+'°',100,180);
