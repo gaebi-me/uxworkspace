@@ -217,7 +217,7 @@ nav.tabs button[aria-current]{color:var(--ink);font-weight:800}
 .ad button{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .ticks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.ticks li{padding-left:24px;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:#1E6E72;font-weight:800}
 .plan-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px}.plan-amt{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.plan-amt small{font-size:14px;font-weight:600;color:var(--mute)}
-.plan-row{margin:0 0 6px}
+.plan-row{margin:0 0 6px}.row.lockd .seg,.row.lockd .step{opacity:.45}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pick button{min-height:44px;padding:0 16px;border:1.5px solid #D5D6DE;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
 .pick button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.up-t{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.up-t img{width:100%;height:110px;object-fit:contain;background:#EEF0F4;border-radius:10px}.up-t b{font-size:12px;line-height:1.25}.up-t div{display:flex;gap:4px}.up-t button{flex:1;min-height:36px;border:1.5px solid #D5D6DE;border-radius:18px;background:#fff;font-size:12px;font-weight:700}.up-t button.x{flex:0 0 36px}
@@ -668,31 +668,32 @@ const sw=e.target.closest('[data-swap]'),pk=e.target.closest('[data-pick]');
 if(sw){const i=+sw.dataset.swap;swapI=swapI===i?-1:i;$('sheetBody').innerHTML=editHTML();return}
 if(pk){if(st.wov.date!==dkey())st.wov={date:dkey(),map:{}};const pl=plan(0);if(pk.dataset.pick===pl.base[swapI])delete st.wov.map[swapI];else st.wov.map[swapI]=pk.dataset.pick;store.set('wov',st.wov);swapI=-1;render();$('sheetBody').innerHTML=editHTML();toast('Outfit updated for today');return}
 if(e.target.id==='resetOutfit'){st.wov={date:'',map:{}};store.set('wov',st.wov);render();$('sheetBody').innerHTML=editHTML();return}
+if(e.target.id==='addMine'&&!isPlus()&&st.mine.length>=3){plusPrompt('More than 3 things to bring');return}
 if(e.target.id==='addMine'){const nm=$('nm2'),name=(nm.value.trim()||PICK.find(p=>p[0]===draft.icon)[1]).slice(0,40);
 st.mine.push({id:'m'+Date.now().toString(36),name,icon:draft.icon,rule:draft.rule,day:draft.rule==='today'?dkey():undefined});store.set('mine',st.mine);render();$('sheetBody').innerHTML=editHTML();toast(`Added ${name}`)}}}
 
 // Styles: your wardrobe by warmth
 function rng(k){const c=st.cut,u=v=>fmtT(v);return{hot:`${u(c.hot)} and up`,mild:`${u(c.mild)}–${u(c.hot-1)}`,cool:`${u(c.cool)}–${u(c.mild-1)}`,cold:`below ${u(c.cool)}`,rain:'rainy days',wind:'windy days'}[k]}
-function stylesHTML(){return `<p class="muted" style="margin:0">Sorted by how warm it feels to you. The first item in a band is the main layer.</p>${BANDS.map(([k,l])=>`<p class="lab">${l.toUpperCase()} · ${rng(k)}</p><div class="chips">${(st.ward[k]||[]).map((s,i)=>`<span class="chip">${esc(s)}<button type="button" data-b="${k}" data-i="${i}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||'<span class="muted">Nothing yet</span>'}</div><form class="addrow" data-b="${k}"><input type="text" placeholder="Add to ${l.toLowerCase()}" aria-label="Add to ${l}" maxlength="40"><button type="submit">Add</button></form>`).join('')}`}
+function stylesHTML(){return `<p class="muted" style="margin:0">Sorted by how warm it feels to you. The first item in a band is the main layer.${isPlus()?'':' Free: up to 4 per band; Plus: unlimited.'}</p>${BANDS.map(([k,l])=>`<p class="lab">${l.toUpperCase()} · ${rng(k)}</p><div class="chips">${(st.ward[k]||[]).map((s,i)=>`<span class="chip">${esc(s)}<button type="button" data-b="${k}" data-i="${i}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||'<span class="muted">Nothing yet</span>'}</div><form class="addrow" data-b="${k}"><input type="text" placeholder="Add to ${l.toLowerCase()}" aria-label="Add to ${l}" maxlength="40"><button type="submit">Add</button></form>`).join('')}`}
 function wireStyles(){const b=$('sheetBody');
-b.onsubmit=e=>{e.preventDefault();const f=e.target,k=f.dataset.b,v=f.querySelector('input').value.trim().slice(0,40);if(!v)return;(st.ward[k]=st.ward[k]||[]).push(v);store.set('ward',st.ward);b.innerHTML=stylesHTML();render();b.querySelector(`form[data-b="${k}"] input`).focus()};
+b.onsubmit=e=>{e.preventDefault();const f=e.target,k=f.dataset.b,v=f.querySelector('input').value.trim().slice(0,40);if(!v)return;if(!isPlus()&&(st.ward[k]||[]).length>=4){plusPrompt('More than 4 clothes in a band');return}(st.ward[k]=st.ward[k]||[]).push(v);store.set('ward',st.ward);b.innerHTML=stylesHTML();render();b.querySelector(`form[data-b="${k}"] input`).focus()};
 b.onclick=e=>{const x=e.target.closest('button[data-b]');if(!x)return;const k=x.dataset.b,i=+x.dataset.i,[gone]=st.ward[k].splice(i,1);store.set('ward',st.ward);b.innerHTML=stylesHTML();render();
 toast(`Removed ${gone}`,()=>{st.ward[k].splice(i,0,gone);store.set('ward',st.ward);render();if(!sheet.hidden&&$('sheetTitle').textContent==='Styles')b.innerHTML=stylesHTML()})}}
 
 function seg(name,opts,val){return`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`}
 function stepper(id,val){return`<span class="step"><button type="button" data-s="${id}" data-d="-1" aria-label="Lower">−</button><b id="sv-${id}">${val}</b><button type="button" data-s="${id}" data-d="1" aria-label="Higher">+</button></span>`}
-function settingsHTML(){const c=st.cut;return `<button type="button" class="opt plan-row" id="planBtn"><span style="flex:1"><b>${isPlus()?'Kion Plus':'Free plan'}</b><span>${isPlus()?'Manage your plan':'Go Plus: no ads, your character, more cities'}</span></span>›</button>
+function settingsHTML(){const c=st.cut,P=isPlus(),L=P?'':' lockd',T=P?'':' · PLUS';return `<button type="button" class="opt plan-row" id="planBtn"><span style="flex:1"><b>${isPlus()?'Kion Plus':'Free plan'}</b><span>${isPlus()?'Manage your plan':'Go Plus: no ads, your character, more cities'}</span></span>›</button>
 <div class="row"><b>Temperature</b>${seg('Temperature unit',[['C','°C'],['F','°F']],st.unit)}</div>
 <div class="row"><b>Show looks for</b>${seg('Look style',[['men','Men'],['women','Women']],st.look)}</div>
 <div class="row"><b>I usually feel</b>${seg('How you feel the cold',[['cold','Cold'],['normal','Normal'],['warm','Warm']],st.feel)}</div>
 <label class="row"><b>Your name</b><input id="nm" type="text" value="${esc(st.name)}" style="width:140px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px"></label>
-<p class="lab">WARMTH CUT-OFFS (FEELS LIKE, °C)</p>
-<div class="row"><b>Hot from</b>${stepper('hot',c.hot+'°')}</div><div class="row"><b>Mild from</b>${stepper('mild',c.mild+'°')}</div><div class="row"><span><b>Cool from</b><small>Cold below this</small></span>${stepper('cool',c.cool+'°')}</div>
-<div class="row"><span><b>Learned from your check-ins</b><small>${st.bias===0?'No change yet':st.bias>0?`You run ${st.bias}° colder`:`You run ${-st.bias}° warmer`}</small></span>${st.bias?'<button class="done" type="button" id="rb">Reset</button>':''}</div>
-<p class="lab">RAIN AND VOICE</p>
-<div class="row"><span><b>Umbrella from</b><small>chance of rain</small></span>${stepper('rain',st.rainPct+'%')}</div>
-<div class="row"><b>Voice speed</b>${seg('Voice speed',[[.9,'0.9×'],[1,'1×'],[1.15,'1.15×']],st.rate)}</div>
-<div class="row"><span><b>Things to bring</b><small>${st.mine.map(m=>esc(m.name)).join(', ')||'None'}</small></span><button class="done" type="button" id="gb">Edit</button></div>
+<p class="lab">WARMTH CUT-OFFS (FEELS LIKE, °C)${T}</p>
+<div class="row${L}" data-f="Custom warmth cut-offs"><b>Hot from</b>${stepper('hot',c.hot+'°')}</div><div class="row${L}" data-f="Custom warmth cut-offs"><b>Mild from</b>${stepper('mild',c.mild+'°')}</div><div class="row${L}" data-f="Custom warmth cut-offs"><span><b>Cool from</b><small>Cold below this</small></span>${stepper('cool',c.cool+'°')}</div>
+<div class="row"><span><b>Learned from your check-ins</b><small>${!P?'On: your answers adjust future outfits · stats with Plus':st.bias===0?'No change yet':st.bias>0?`You run ${st.bias}° colder`:`You run ${-st.bias}° warmer`}</small></span>${st.bias?'<button class="done" type="button" id="rb">Reset</button>':''}</div>
+<p class="lab">RAIN AND VOICE${T}</p>
+<div class="row${L}" data-f="Changing when the umbrella shows"><span><b>Umbrella from</b><small>chance of rain</small></span>${stepper('rain',st.rainPct+'%')}</div>
+<div class="row${L}" data-f="Voice speed"><b>Voice speed</b>${seg('Voice speed',[[.9,'0.9×'],[1,'1×'],[1.15,'1.15×']],st.rate)}</div>
+<div class="row"><span><b>Things to bring</b><small>${st.mine.map(m=>esc(m.name)).join(', ')||'None'}${P?'':` · ${Math.min(st.mine.length,3)} of 3 free`}</small></span><button class="done" type="button" id="gb">Edit</button></div>
 <div class="row"><span><b>Morning brief</b><small>${st.notif&&st.notif.on?`On at ${st.notif.time}`:'Off'}${isPlus()?'':' · Plus'}</small></span><button class="done" type="button" id="notifBtn">${isPlus()?'Set up':'See'}</button></div>
 <div class="row"><b>First-run setup</b><button class="done" type="button" id="rerun">Run again</button></div>
 <p class="lab">ABOUT</p>
@@ -700,7 +701,8 @@ function settingsHTML(){const c=st.cut;return `<button type="button" class="opt 
 <div class="row"><b>Privacy and your data</b><button class="done" type="button" id="privBtn">Open</button></div>
 <p class="muted" style="margin-top:14px">${sess?'Synced to your account.':'Saved in this browser only.'}</p>`}
 function wireSettings(){const b=$('sheetBody');
-b.onclick=e=>{const sv=e.target.closest('[data-s]'),sg=e.target.closest('.seg button');
+b.onclick=e=>{const sv=e.target.closest('[data-s]'),sg=e.target.closest('.seg button'),lk=e.target.closest('.lockd');
+if(lk&&(sv||sg)){plusPrompt(lk.dataset.f);return}
 if(sv){const k=sv.dataset.s,dl=+sv.dataset.d;if(k==='rain'){st.rainPct=Math.max(10,Math.min(90,st.rainPct+dl*10));store.set('rainPct',st.rainPct)}else{const c={...st.cut};c[k]+=dl;if(c.hot>c.mild&&c.mild>c.cool&&c.cool>-20&&c.hot<40){st.cut=c;store.set('cut',c)}}b.innerHTML=settingsHTML();render();return}
 if(sg){const grp=sg.parentElement.getAttribute('aria-label'),v=sg.dataset.v;if(grp==='Temperature unit'){st.unit=v;store.set('unit',v)}else if(grp==='Voice speed'){st.rate=+v;store.set('rate',st.rate)}else if(grp==='Look style'){st.look=v;store.set('look',v)}else{st.feel=v;store.set('feel',v)}b.innerHTML=settingsHTML();render();return}
 if(e.target.id==='rb'){const prev=st.bias;st.bias=0;store.set('bias',0);b.innerHTML=settingsHTML();render();toast('Check-in learning reset',()=>{st.bias=prev;store.set('bias',prev);render();if(!sheet.hidden)b.innerHTML=settingsHTML()})}
@@ -796,7 +798,7 @@ const PLUS_PREVIEW=/[?&]plus=preview\b/.test(location.search);
 const isPlus=()=>PLUS_PREVIEW;
 const PRICE={m:'$2.99',y:'$19.99'};
 let plusPer='y';
-const PLUS_LIST=['No ads','Upload your own character','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and items','Voice choice and check-in stats'];
+const PLUS_LIST=['No ads','Upload your own character','Save several cities, plus travel mode','7 AM morning brief notification','Unlimited clothes and things to bring','Fine-tune warmth cut-offs, umbrella and voice','Check-in stats'];
 function refreshPlusUI(){adSeen='';try{renderAd(plan())}catch(e){}const v=$('av');if(v)v.classList.toggle('plus',isPlus())}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // --- Plus prompt (tapped a Plus feature) ---
